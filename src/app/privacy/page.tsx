@@ -87,7 +87,7 @@ export default function Privacy() {
 
       <H>Contact</H>
       <p className="mt-2">
-        Learning Bear, India. Questions or complaints about your data:{" "}
+        Learning Bear, Plot No 1/C, Sy No 83/1, Raidurgam, Knowledge City Rd, Panmaktha, Hyderabad, Serilingampalle (M), Telangana 500032, India. Questions or complaints about your data:{" "}
         <a className="font-semibold underline" href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
     </main>

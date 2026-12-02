@@ -83,5 +83,7 @@ WHERE event = 'report_viewed' GROUP BY code ORDER BY count DESC;
 
 ## Deploy
 
-Vercel, framework preset Next.js. `/` is prerendered as a static page. Only the
-two `/api/*` routes run as functions.
+Vercel project `learning-bear-diagnostic`, live at https://fractions.learningbear.app
+(DNS in Cloudflare: CNAME `fractions`, DNS only). `/` is prerendered as a static page
+and served from the CDN. Only the two `/api/*` routes run as functions, pinned to
+`fra1` (Frankfurt) in `vercel.json` to sit next to the Neon database in eu-central-1.

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "What the Learning Bear fractions check collects, why, and how to have it deleted.",
 };
 
-const CONTACT = "siva@nalavenkata.com";
+const CONTACT = "siva@hotcode.app";
 const UPDATED = "3 December 2026";
 
 function H({ children }: { children: React.ReactNode }) {

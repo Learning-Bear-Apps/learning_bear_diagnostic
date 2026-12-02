@@ -19,12 +19,29 @@ const ITEMS = itemsJson as Scene[];
 type Step = "landing" | "grade" | "handoff" | "test" | "done" | "report" | "early" | "thanks";
 
 /** Price comes from the ad URL, e.g. ?p=499 or ?p=19&c=USD, one value per ad set. */
+// Price test: with no ?p= in the link, each visitor is randomly given one of
+// these prices, kept in localStorage so a returning visitor sees the same one.
+const INR_PRICES = [499, 999, 1499];
+
+function assignedPrice(): number {
+  try {
+    const saved = Number(localStorage.getItem("lb_price"));
+    if (INR_PRICES.includes(saved)) return saved;
+    const pick = INR_PRICES[Math.floor(Math.random() * INR_PRICES.length)];
+    localStorage.setItem("lb_price", String(pick));
+    return pick;
+  } catch {
+    return 999;
+  }
+}
+
 function usePrice() {
   const sp = useSearchParams();
   const currency = sp.get("c")?.toUpperCase() === "USD" ? "USD" : "INR";
-  const fallback = currency === "USD" ? 19 : 999;
   const raw = Number(sp.get("p"));
-  const amount = Number.isFinite(raw) && raw > 0 && raw < 100000 ? Math.round(raw) : fallback;
+  const fromUrl = Number.isFinite(raw) && raw > 0 && raw < 100000 ? Math.round(raw) : null;
+  const [random] = useState(() => (currency === "INR" && fromUrl === null ? assignedPrice() : null));
+  const amount = fromUrl ?? random ?? 19;
   const label = currency === "USD" ? `$${amount}` : `₹${amount.toLocaleString("en-IN")}`;
   return { amount, currency, label, variant: sp.get("v") ?? undefined };
 }

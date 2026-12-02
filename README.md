@@ -21,15 +21,20 @@ npm run dev            # http://localhost:3000
 npm run build && npx next start
 ```
 
-## Price variants (one per ad set)
+## Price test
+
+With no `?p=` in the link, each visitor is randomly shown ₹499, ₹999 or ₹1499
+(`INR_PRICES` in `Flow.tsx`). The pick is kept in `localStorage` (`lb_price`), so a
+returning visitor sees the same price. Every event records the price shown.
 
 | URL | Button shows |
 |---|---|
-| `/` | ₹999 (default) |
-| `/?p=499&v=adset-a` | ₹499 |
+| `/?v=ad-quiz` | random ₹499 / ₹999 / ₹1499 |
+| `/?p=499&v=x` | ₹499 (fixed; overrides the random price) |
 | `/?p=19&c=USD&v=us-1` | $19 |
 
-`v` is a free-text variant label that is logged with every event.
+`v` is a free-text label, one per ad, logged with every event. Funnel by ad and
+price: group the query below by `variant, price`.
 
 ## Content
 

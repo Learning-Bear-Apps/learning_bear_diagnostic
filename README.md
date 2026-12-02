@@ -43,7 +43,7 @@ npm run build && npx next start
 
 ## Data and privacy
 
-- **No child identity.** Only the class (5/6/7) is asked.
+- **No child identity.** Only the class (6 or 7) is asked.
 - **Funnel events** (`POST /api/event`): anonymous session id, step, price variant,
   answers and timings.
 - **Sign-ups** (`POST /api/early-access`): the parent's WhatsApp number or email,

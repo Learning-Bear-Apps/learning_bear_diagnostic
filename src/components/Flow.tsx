@@ -99,7 +99,7 @@ export function Flow() {
         </div>
         <ul className="space-y-2 text-base">
           <li>✅ 14 quick picture questions</li>
-          <li>✅ For children in Class 5, 6 or 7</li>
+          <li>✅ For children in Class 6 or 7</li>
           <li>✅ Free, no sign-up needed</li>
         </ul>
       </Screen>
@@ -112,8 +112,8 @@ export function Flow() {
         <Brand />
         <h1 className="mt-6 text-2xl font-extrabold">Which class is your child in?</h1>
         <p className="mt-1 text-[var(--lb-muted)]">We only ask for the class. No names.</p>
-        <div className="mt-6 grid grid-cols-3 gap-3">
-          {["5", "6", "7"].map((g) => (
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          {["6", "7"].map((g) => (
             <button key={g} type="button" onClick={() => setGrade(g)} aria-pressed={grade === g}
               className={`rounded-2xl border-2 py-5 text-2xl font-bold ${grade === g ? "border-[var(--lb-teal)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)] bg-[var(--lb-card)]"}`}>
               {g}

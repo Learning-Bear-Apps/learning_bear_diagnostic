@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import logo from "@/assets/logo.png";
 import itemsJson from "@/content/fractions-g6.items.json";
@@ -115,6 +116,9 @@ export function Flow() {
           <li>✅ For children in Class 6 or 7</li>
           <li>✅ Free, no sign-up needed</li>
         </ul>
+        <p className="mt-auto pt-8 text-center text-sm text-[var(--lb-muted)]">
+          <Link href="/privacy" className="underline">Privacy</Link>
+        </p>
       </Screen>
     );
   }
@@ -343,7 +347,7 @@ function EarlyAccess({ price, grade, found, onDone }: {
         />
         <label className="mt-4 flex items-start gap-3 text-sm">
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 accent-[var(--lb-teal)]" />
-          <span>I&apos;m the parent or guardian, and Learning Bear can contact me about the fractions program. No spam. Unsubscribe any time.</span>
+          <span>I&apos;m the parent or guardian, and Learning Bear can contact me about the fractions program. No spam. Unsubscribe any time. <Link href="/privacy" target="_blank" className="underline">Privacy</Link></span>
         </label>
         {state === "error" && <p className="mt-3 text-sm font-semibold text-red-600">That didn&apos;t save. Please try again.</p>}
       </Screen>

@@ -1,0 +1,122 @@
+# Ad campaign 1: fractions check demand test
+
+Started 3 December 2026. Status at writing: all three ads approved, "Preparing"
+(about to start delivering).
+
+The question this campaign answers: **will parents of Class 6–7 children take a
+free fractions check from an ad, and then click a price to fix what it finds?**
+There is no product yet. The price button leads to an early-access sign-up that
+takes no money.
+
+## Setup
+
+| | |
+|---|---|
+| Ad account | `learning bear` (25863958829940416), business 1582200706426376 |
+| Facebook Page | Learning Bear (930741420130208): logo, cover photo, bio and link set up |
+| Instagram | @learning_bear_app (17841477323656556) |
+| Pixel | 1119699551029883 (in `layout.tsx`, automatic button events off). The old "lb" pixel is renamed "DO NOT USE". |
+| Domain | learningbear.app verified in Meta (DNS TXT in Cloudflare) |
+| Campaign | "Fractions check – demand test" (120253034763840626), objective **Leads**, Advantage+ campaign budget **₹2,000/day**, highest volume |
+| Ad set | "India – parents – Lead" (120253034766860626). Optimises for the pixel **Lead** event (= early-access sign-up). India, Advantage+ audience with a 28–45 age suggestion, Advantage+ placements. Start 3 Dec 2026, 01:01 IST, no end date. |
+
+### The three ads (same campaign, same ad set, so Meta splits the budget between them)
+
+| Ad | ID | Hook | Link label |
+|---|---|---|---|
+| A – Which is bigger (quiz) | 120253034778080626 | "Which is bigger: 1/4 or 1/8?" | `?v=ad-a-quiz` |
+| B – 1/2 + 1/3 = 2/5? (addition) | 120253034778300626 | "If your child adds tops and bottoms, it isn't carelessness" | `?v=ad-b-addition` |
+| C – 14 questions, 5 minutes (simple) | 120253034778410626 | "Does your child really get fractions?" | `?v=ad-c-simple` |
+
+- Images (1080×1350) and their 9:16 versions are in `ads/` (`ad-*.png`, `ad-*-story.png`), with the HTML they were rendered from. Instagram Reels uses the 9:16 version; all other placements use the 4:5 image.
+- English only. Call to action: Learn more.
+- No price in the links: each visitor is randomly shown ₹499, ₹999 or ₹1,499 (see README, "Price test").
+
+## What happened during launch
+
+1. Created the campaign, ad set and three ads as drafts through the Meta Ads connector.
+2. The Page needed a logo, a cover photo (`ads/fb-cover.png`), a bio and a website link before it looked like a real business.
+3. Publishing from inside the ad editor published only the open ad (C). A and B stayed as drafts.
+4. A and B showed two errors: no Instagram account chosen in the editor, and "images for in-stream ads cannot be portrait". Fixed by picking @learning_bear_app under Identity in each ad. All three were then published.
+5. Ads Manager previews showed Instagram's bar covering the image's "Take the free check" button on Reels. Made 9:16 versions with the content in the safe zone and set them for Instagram Reels. (Ad A briefly had B's image selected; caught before saving, checked afterwards through the API.)
+6. Tested the full flow on an iPhone in Chrome and in Instagram's in-app browser. Both work end to end.
+7. **Bug found in the phone test:** a reload without `?v=` lost the ad label, so the sign-up was not credited to any ad. Fixed: the label is now kept in `localStorage` (`lb_v`). Verified on the live site.
+8. All three ads approved at about 01:30 IST.
+
+## Rules while it runs
+
+- **Do not edit the ads, ad set or budget for the first 3–4 days** (about ₹6–8k of spend). Every edit sends ads back to review and resets Meta's learning.
+- Ignore Meta's "recommendations" for now; applying one changes a single ad and breaks the comparison.
+- Expect the first day or two to be uneven while Meta explores. Meta will move budget toward whichever ad brings sign-ups, so spend per ad will not be equal. Compare rates, not totals.
+
+## What to track
+
+### Noise to exclude
+
+- `test-ig` and any other label not starting with `ad-`: our own tests.
+- Visits with no `?v=` label: direct visits and link previews.
+- **Bots and link previews.** Meta's review system and Instagram's link previews load the landing page (about 20 such visits on 3 Dec between 01:03 and 01:10, before any ad ran). They never start the check, so **measure the funnel from `test_started`, not from `landing_viewed`.** Use Meta's "Link clicks" / "Landing page views" for the top of the funnel.
+
+### The funnel (Neon, database `learning_bear_leads`)
+
+```sql
+-- Funnel by ad. Only real ad traffic; started = denominator.
+SELECT variant,
+  count(DISTINCT sid) FILTER (WHERE event = 'test_started')     AS started,
+  count(DISTINCT sid) FILTER (WHERE event = 'test_finished')    AS finished,
+  count(DISTINCT sid) FILTER (WHERE event = 'price_clicked')    AS price_clicks,
+  count(DISTINCT sid) FILTER (WHERE event = 'signup_submitted') AS signups
+FROM funnel_events
+WHERE variant LIKE 'ad-%'
+GROUP BY variant ORDER BY variant;
+
+-- Price test: same funnel by price, all ads together.
+SELECT price,
+  count(DISTINCT sid) FILTER (WHERE event = 'report_viewed')    AS saw_price,
+  count(DISTINCT sid) FILTER (WHERE event = 'price_clicked')    AS price_clicks,
+  count(DISTINCT sid) FILTER (WHERE event = 'signup_submitted') AS signups
+FROM funnel_events
+WHERE variant LIKE 'ad-%'
+GROUP BY price ORDER BY price;
+
+-- Sign-ups (contact details stay in the database; don't paste them anywhere).
+SELECT variant, price, grade, found, created_at FROM leads
+WHERE variant LIKE 'ad-%' ORDER BY created_at;
+
+-- Which misconceptions ad traffic actually has.
+SELECT code, count(*) FROM funnel_events, jsonb_array_elements_text(props->'found') AS code
+WHERE event = 'report_viewed' AND variant LIKE 'ad-%' GROUP BY code ORDER BY count DESC;
+```
+
+### From Ads Manager, per ad
+
+Amount spent, impressions, CTR (link), cost per link click, landing page views,
+and Results (= pixel Lead = sign-ups) with cost per result.
+
+### The numbers that answer the question
+
+| Step | Metric | What it tells us |
+|---|---|---|
+| Ad → site | Link CTR, cost per landing page view | Which hook makes parents curious |
+| Site → check | `started` / landing page views | Whether the landing page earns the 5 minutes |
+| Check → report | `finished` / `started` | Whether children get through 14 questions |
+| Report → price | `price_clicks` / `finished`, **by price** | **Demand: would they pay to fix it, and at what price** |
+| Price → sign-up | `signups` / `price_clicks` | Whether they trust us with a contact |
+| Overall | Spend / sign-ups (cost per lead), by ad | What a paying-intent parent costs |
+
+Sample sizes will be small. With roughly ₹8k of spend expect a few hundred site
+visits and a few dozen finished checks, enough to see large differences (one ad
+clearly ahead, a price that kills clicks), not small ones.
+
+### Check-ins
+
+- **Day 1:** ads Active, spend starting, no errors; the first `ad-*` events appear in the database.
+- **Day 3–4:** first read of the table above. Decide whether to stop a clearly losing ad and whether the price test needs more traffic.
+- **Day 7:** full read: best hook, price response, cost per sign-up. Decide the next step (more budget, new hooks, Hindi or other languages, or a rethink of the offer).
+
+## Still open
+
+- Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).
+- Pushes to `main` may not auto-deploy (the Vercel GitHub app for the org was pending approval). If a push does not show up, deploy with `vercel deploy --prod --yes`.
+- AI-disclosure setting on the ads was left unset.
+- Move the leads database out of the "Learning Bear – DEV" Neon project (see README).

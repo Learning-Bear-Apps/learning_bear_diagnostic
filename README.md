@@ -21,6 +21,10 @@ npm run dev            # http://localhost:3000
 npm run build && npx next start
 ```
 
+## Ad campaigns
+
+- [Campaign 1](docs/ad-campaign-1.md): setup, what happened at launch, and what to track.
+
 ## Price test
 
 With no `?p=` in the link, each visitor is randomly shown ₹499, ₹999 or ₹1499

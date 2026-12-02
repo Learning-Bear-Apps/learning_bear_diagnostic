@@ -1,0 +1,62 @@
+// Funnel tracking. No personal data goes through here: only an anonymous
+// session id, the price variant and step names. Contact details are sent only
+// by the early-access form, to /api/early-access.
+
+export type FunnelEvent =
+  | "landing_viewed"
+  | "test_started"
+  | "item_answered"
+  | "test_finished"
+  | "report_viewed"
+  | "price_clicked"
+  | "signup_submitted";
+
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+  }
+}
+
+let sessionId: string | null = null;
+
+export function getSessionId(): string {
+  if (sessionId) return sessionId;
+  try {
+    sessionId = sessionStorage.getItem("lb_sid");
+    if (!sessionId) {
+      sessionId = crypto.randomUUID();
+      sessionStorage.setItem("lb_sid", sessionId);
+    }
+  } catch {
+    sessionId = crypto.randomUUID();
+  }
+  return sessionId;
+}
+
+// Meta standard events, so ad sets can optimise for them.
+const META_EVENTS: Partial<Record<FunnelEvent, string>> = {
+  test_started: "ViewContent",
+  price_clicked: "InitiateCheckout",
+  signup_submitted: "Lead",
+};
+
+export function track(event: FunnelEvent, props: Record<string, unknown> = {}) {
+  const body = JSON.stringify({
+    event,
+    sid: getSessionId(),
+    ts: Date.now(),
+    path: location.pathname + location.search,
+    ...props,
+  });
+  try {
+    if (!navigator.sendBeacon?.("/api/event", new Blob([body], { type: "application/json" }))) {
+      void fetch("/api/event", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } });
+    }
+  } catch {
+    // Tracking must never break the test.
+  }
+  const meta = META_EVENTS[event];
+  if (meta && window.fbq) {
+    window.fbq("track", meta, { value: props.price, currency: props.currency });
+  }
+}

@@ -1,0 +1,327 @@
+[
+  {
+    "id": "fr6.part_part.1",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "What fraction of the roti is shaded?",
+    "state": {
+      "picture": { "model": { "shape": "circle" }, "value": { "numerator": 3, "denominator": 8 }, "size": 180 },
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "3/5" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "3/8" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "5/8" } }
+        ]
+      }
+    },
+    "widgets": [
+      { "id": "picture", "mode": "view", "type": "FractionVisualizer" },
+      { "id": "answerSelect", "mode": "task", "type": "SelectWidget" }
+    ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "picture" }, { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["b"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.PART_PART", "optionMisconceptions": { "a": "FR.PART_PART" } }
+  },
+  {
+    "id": "fr6.bigger_denom.1",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Which is bigger?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "1/4" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "1/8" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "Same", "fontSize": 20 } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["a"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.BIGGER_DENOM", "optionMisconceptions": { "b": "FR.BIGGER_DENOM" } }
+  },
+  {
+    "id": "fr6.unequal_parts.1",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Which roti is cut into thirds?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "FractionVisualizer", "props": { "model": { "shape": "circle", "parts": [5, 2, 3] }, "value": { "numerator": 0, "denominator": 3 }, "size": 88 } },
+          { "id": "b", "type": "FractionVisualizer", "props": { "model": { "shape": "circle" }, "value": { "numerator": 0, "denominator": 3 }, "size": 88 } },
+          { "id": "c", "type": "FractionVisualizer", "props": { "model": { "shape": "circle" }, "value": { "numerator": 0, "denominator": 4 }, "size": 88 } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["b"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.UNEQUAL_PARTS", "optionMisconceptions": { "a": "FR.UNEQUAL_PARTS" } }
+  },
+  {
+    "id": "fr6.two_numbers.1",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Which is bigger?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "1/2" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "3/8" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "Same", "fontSize": 20 } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["a"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.TWO_NUMBERS", "optionMisconceptions": { "b": "FR.TWO_NUMBERS" } }
+  },
+  {
+    "id": "fr6.equiv_different.1",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Which shows more roti?",
+    "description": "Both rotis are the same size.",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "FractionVisualizer", "props": { "model": { "shape": "circle" }, "value": { "numerator": 1, "denominator": 2 }, "size": 100 } },
+          { "id": "b", "type": "FractionVisualizer", "props": { "model": { "shape": "circle" }, "value": { "numerator": 2, "denominator": 4 }, "size": 100 } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "Both are the same", "fontSize": 18 } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["c"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.EQUIV_DIFFERENT", "optionMisconceptions": { "a": "FR.EQUIV_DIFFERENT", "b": "FR.EQUIV_DIFFERENT" } }
+  },
+  {
+    "id": "fr6.not_above_one.1",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Each roti is one whole. How much roti is shaded?",
+    "state": {
+      "picture": { "model": { "shape": "circle" }, "value": { "numerator": 5, "denominator": 4 }, "size": 130 },
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "5/8" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "5/4" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "1/4" } }
+        ]
+      }
+    },
+    "widgets": [
+      { "id": "picture", "mode": "view", "type": "FractionVisualizer" },
+      { "id": "answerSelect", "mode": "task", "type": "SelectWidget" }
+    ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "picture" }, { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["b"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.NOT_ABOVE_ONE", "optionMisconceptions": { "a": "FR.NOT_ABOVE_ONE" } }
+  },
+  {
+    "id": "fr6.add_across.1",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "1/2 + 1/3 = ?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "2/5" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "5/6" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "1/6" } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["b"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.ADD_ACROSS", "optionMisconceptions": { "a": "FR.ADD_ACROSS" } }
+  },
+  {
+    "id": "fr6.unequal_parts.2",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "What fraction of this chocolate bar is shaded?",
+    "state": {
+      "picture": { "model": { "shape": "bar", "parts": [1, 3, 2, 2] }, "value": { "numerator": 1, "denominator": 4 }, "size": 260 },
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "column", "spacing": 10 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "1/4" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "Not 1/4: the pieces aren't equal", "fontSize": 17 } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "1/3" } }
+        ]
+      }
+    },
+    "widgets": [
+      { "id": "picture", "mode": "view", "type": "FractionVisualizer" },
+      { "id": "answerSelect", "mode": "task", "type": "SelectWidget" }
+    ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "picture" }, { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["b"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.UNEQUAL_PARTS", "optionMisconceptions": { "a": "FR.UNEQUAL_PARTS" } }
+  },
+  {
+    "id": "fr6.bigger_denom.2",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Riya gets 1/3 of a pizza. Sam gets 1/6 of the same pizza. Who gets more?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "Riya", "fontSize": 20 } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "Sam", "fontSize": 20 } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "Same", "fontSize": 20 } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["a"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.BIGGER_DENOM", "optionMisconceptions": { "b": "FR.BIGGER_DENOM" } }
+  },
+  {
+    "id": "fr6.part_part.2",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "What fraction of the bar is shaded?",
+    "state": {
+      "picture": { "model": { "shape": "bar" }, "value": { "numerator": 2, "denominator": 6 }, "size": 260 },
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "2/6" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "2/4" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "4/6" } }
+        ]
+      }
+    },
+    "widgets": [
+      { "id": "picture", "mode": "view", "type": "FractionVisualizer" },
+      { "id": "answerSelect", "mode": "task", "type": "SelectWidget" }
+    ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "picture" }, { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["a"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.PART_PART", "optionMisconceptions": { "b": "FR.PART_PART" } }
+  },
+  {
+    "id": "fr6.two_numbers.2",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Which is bigger?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "7/12" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "5/6" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "Same", "fontSize": 20 } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["b"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.TWO_NUMBERS", "optionMisconceptions": { "a": "FR.TWO_NUMBERS" } }
+  },
+  {
+    "id": "fr6.equiv_different.2",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Which fraction is the same amount as 3/4?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "4/5" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "6/8" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "3/8" } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["b"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.EQUIV_DIFFERENT", "optionMisconceptions": { "a": "FR.EQUIV_DIFFERENT" } }
+  },
+  {
+    "id": "fr6.not_above_one.2",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "Can a fraction be more than 1?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "column", "spacing": 10 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "Yes, like 7/4", "fontSize": 18 } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "No, a fraction is always less than 1", "fontSize": 18 } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "Only when it's a decimal", "fontSize": 18 } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["a"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.NOT_ABOVE_ONE", "optionMisconceptions": { "b": "FR.NOT_ABOVE_ONE" } }
+  },
+  {
+    "id": "fr6.add_across.2",
+    "dslVersion": "2.1",
+    "type": "scene",
+    "mode": "task",
+    "title": "1/4 + 1/4 = ?",
+    "state": {
+      "answerSelect": {
+        "mode": "single",
+        "layout": { "type": "row", "spacing": 12 },
+        "options": [
+          { "id": "a", "type": "TextWidget", "props": { "text": "1/2" } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "2/8" } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "1/16" } }
+        ]
+      }
+    },
+    "widgets": [ { "id": "answerSelect", "mode": "task", "type": "SelectWidget" } ],
+    "layout": { "type": "column", "spacing": 20, "children": [ { "type": "widgetRef", "ref": "answerSelect" } ] },
+    "validation": { "type": "optionEquals", "target": "answerSelect", "correctOptionIds": ["a"], "feedback": { "mode": "deferred" } },
+    "diagnosis": { "probes": "FR.ADD_ACROSS", "optionMisconceptions": { "b": "FR.ADD_ACROSS" } }
+  }
+]

@@ -1,0 +1,339 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import itemsJson from "@/content/fractions-g6.items.json";
+import { MISCONCEPTION_BY_CODE } from "@/content/misconceptions";
+import { FractionVisualizer } from "@/components/FractionVisualizer";
+import { MathText } from "@/components/MathText";
+import { SceneView } from "@/components/SceneView";
+import { diagnose, type Answer } from "@/lib/diagnose";
+import type { OptionWidget, Scene, SelectState } from "@/lib/scene";
+import { track } from "@/lib/track";
+
+const ITEMS = itemsJson as Scene[];
+
+type Step = "landing" | "grade" | "handoff" | "test" | "done" | "report" | "early" | "thanks";
+
+/** Price comes from the ad URL, e.g. ?p=499 or ?p=19&c=USD, one value per ad set. */
+function usePrice() {
+  const sp = useSearchParams();
+  const currency = sp.get("c")?.toUpperCase() === "USD" ? "USD" : "INR";
+  const fallback = currency === "USD" ? 19 : 999;
+  const raw = Number(sp.get("p"));
+  const amount = Number.isFinite(raw) && raw > 0 && raw < 100000 ? Math.round(raw) : fallback;
+  const label = currency === "USD" ? `$${amount}` : `₹${amount.toLocaleString("en-IN")}`;
+  return { amount, currency, label, variant: sp.get("v") ?? undefined };
+}
+
+function Button({ children, onClick, disabled, kind = "primary", type = "button" }: {
+  children: React.ReactNode; onClick?: () => void; disabled?: boolean; kind?: "primary" | "ghost"; type?: "button" | "submit";
+}) {
+  const base = "w-full rounded-2xl py-4 px-5 text-lg font-bold transition active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100";
+  const look = kind === "primary"
+    ? "bg-[var(--lb-teal)] text-white shadow-[0_6px_0_var(--lb-teal-dark)] active:shadow-none active:translate-y-[3px]"
+    : "text-[var(--lb-teal-dark)]";
+  return <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${look}`}>{children}</button>;
+}
+
+function Screen({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-6 pb-5">
+      <div className="flex-1 flex flex-col">{children}</div>
+      {footer && <div className="pt-4 sticky bottom-0 bg-[var(--lb-bg)] pb-[env(safe-area-inset-bottom)]">{footer}</div>}
+    </main>
+  );
+}
+
+function Brand() {
+  return <p className="text-sm font-bold tracking-wide text-[var(--lb-teal-dark)]">🐻 Learning Bear</p>;
+}
+
+function optionText(item: Scene, optionId: string): OptionWidget | undefined {
+  const select = item.state[item.validation.target] as SelectState;
+  return select.options.find((o) => o.id === optionId);
+}
+
+export function Flow() {
+  const price = usePrice();
+  const [step, setStep] = useState<Step>("landing");
+  const [grade, setGrade] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  const shownAt = useRef(0);
+  const base = { price: price.amount, currency: price.currency, variant: price.variant, grade };
+
+  useEffect(() => {
+    track("landing_viewed", { price: price.amount, currency: price.currency, variant: price.variant });
+  }, [price.amount, price.currency, price.variant]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (step === "test") shownAt.current = performance.now();
+  }, [step, index]);
+
+  const result = useMemo(() => (step === "report" || step === "early" || step === "thanks" ? diagnose(ITEMS, answers) : null), [step, answers]);
+
+  useEffect(() => {
+    if (step === "report" && result) {
+      track("report_viewed", { ...base, found: result.found.map((f) => f.code), correct: result.correct });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  if (step === "landing") {
+    return (
+      <Screen footer={<Button onClick={() => setStep("grade")}>Start the free 5-minute check</Button>}>
+        <Brand />
+        <h1 className="mt-6 text-[2rem] font-extrabold leading-tight">
+          Does your child <span className="text-[var(--lb-teal-dark)]">really</span> understand fractions?
+        </h1>
+        <p className="mt-3 text-lg text-[var(--lb-muted)]">
+          Most fraction mistakes come from one wrong idea, not carelessness. This check finds the exact idea, not just a score.
+        </p>
+        <div className="my-7 flex justify-center gap-4">
+          <FractionVisualizer model={{ shape: "circle" }} value={{ numerator: 1, denominator: 4 }} size={96} />
+          <span className="self-center text-3xl font-bold text-[var(--lb-muted)]">vs</span>
+          <FractionVisualizer model={{ shape: "circle" }} value={{ numerator: 1, denominator: 8 }} size={96} />
+        </div>
+        <ul className="space-y-2 text-base">
+          <li>✅ 14 quick picture questions</li>
+          <li>✅ For children in Class 5, 6 or 7</li>
+          <li>✅ Free, no sign-up needed</li>
+        </ul>
+      </Screen>
+    );
+  }
+
+  if (step === "grade") {
+    return (
+      <Screen footer={<Button disabled={!grade} onClick={() => setStep("handoff")}>Next</Button>}>
+        <Brand />
+        <h1 className="mt-6 text-2xl font-extrabold">Which class is your child in?</h1>
+        <p className="mt-1 text-[var(--lb-muted)]">We only ask for the class. No names.</p>
+        <div className="mt-6 grid grid-cols-3 gap-3">
+          {["5", "6", "7"].map((g) => (
+            <button key={g} type="button" onClick={() => setGrade(g)} aria-pressed={grade === g}
+              className={`rounded-2xl border-2 py-5 text-2xl font-bold ${grade === g ? "border-[var(--lb-teal)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)] bg-[var(--lb-card)]"}`}>
+              {g}
+            </button>
+          ))}
+        </div>
+      </Screen>
+    );
+  }
+
+  if (step === "handoff") {
+    return (
+      <Screen footer={<Button onClick={() => { track("test_started", base); setStep("test"); }}>I&apos;m ready! Let&apos;s go</Button>}>
+        <div className="flex-1 flex flex-col items-center justify-center text-center">
+          <p className="text-6xl">🐻</p>
+          <h1 className="mt-4 text-2xl font-extrabold">Now hand the phone to your child</h1>
+          <p className="mt-3 text-lg text-[var(--lb-muted)]">
+            Hi! 14 quick questions about fractions. It&apos;s not a test you can fail. Just pick what you think is right. No help from grown-ups!
+          </p>
+        </div>
+      </Screen>
+    );
+  }
+
+  if (step === "test") {
+    const item = ITEMS[index];
+    const next = () => {
+      if (!selected) return;
+      const ms = Math.round(performance.now() - shownAt.current);
+      const all = [...answers, { itemId: item.id, optionId: selected, ms }];
+      setAnswers(all);
+      track("item_answered", { ...base, item: item.id, index, option: selected, ms });
+      setSelected(null);
+      if (index + 1 < ITEMS.length) setIndex(index + 1);
+      else {
+        track("test_finished", base);
+        setStep("done");
+      }
+    };
+    return (
+      <Screen footer={<Button disabled={!selected} onClick={next}>{index + 1 < ITEMS.length ? "Next" : "Finish"}</Button>}>
+        <div className="flex items-center gap-3">
+          <div className="h-3 flex-1 rounded-full bg-[var(--lb-border)] overflow-hidden">
+            <div className="h-full rounded-full bg-[var(--lb-teal)] transition-all" style={{ width: `${(index / ITEMS.length) * 100}%` }} />
+          </div>
+          <span className="text-sm font-semibold text-[var(--lb-muted)] tabular-nums">{index + 1}/{ITEMS.length}</span>
+        </div>
+        <div className="mt-8">
+          <SceneView key={item.id} scene={item} selected={selected} onSelect={setSelected} />
+        </div>
+      </Screen>
+    );
+  }
+
+  if (step === "done") {
+    return (
+      <Screen footer={<Button onClick={() => setStep("report")}>Show my child&apos;s report</Button>}>
+        <div className="flex-1 flex flex-col items-center justify-center text-center">
+          <p className="text-6xl">🎉</p>
+          <h1 className="mt-4 text-2xl font-extrabold">All done, great work!</h1>
+          <p className="mt-3 text-lg text-[var(--lb-muted)]">Please give the phone back to your parent.</p>
+        </div>
+      </Screen>
+    );
+  }
+
+  if (step === "report" && result) {
+    const n = result.found.length;
+    const cta = n > 0 ? `Fix ${n === 1 ? "this" : "these"} in 2 weeks: ${price.label}` : `Keep them ahead: ${price.label}`;
+    return (
+      <Screen footer={<Button onClick={() => { track("price_clicked", { ...base, found: result.found.map((f) => f.code) }); setStep("early"); }}>{cta}</Button>}>
+        <Brand />
+        <h1 className="mt-4 text-2xl font-extrabold">
+          {n === 0 ? "No hidden gaps found 🎉" : `We found ${n} hidden ${n === 1 ? "gap" : "gaps"} in fractions`}
+        </h1>
+        <p className="mt-1 text-[var(--lb-muted)]">
+          {n === 0
+            ? `${result.correct} of ${result.total} right. Your child has the core fraction ideas in place.`
+            : "These aren't careless slips. Each one is a wrong idea your child is using consistently."}
+        </p>
+
+        <div className="mt-5 space-y-4">
+          {result.found.map((f) => {
+            const m = MISCONCEPTION_BY_CODE[f.code];
+            const ev = f.evidence[0];
+            const picked = optionText(ev.item, ev.optionId);
+            return (
+              <section key={f.code} className="rounded-2xl border-2 border-[var(--lb-warn-border)] bg-[var(--lb-warn-bg)] p-4">
+                <h2 className="text-lg font-extrabold">{m.title}</h2>
+                <p className="mt-1"><MathText text={m.belief} /></p>
+                <div className="mt-3 rounded-xl bg-[var(--lb-card)] p-3 text-sm">
+                  <p className="text-[var(--lb-muted)]">In the check:</p>
+                  <p className="font-semibold"><MathText text={ev.item.title} /></p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span>Your child chose:</span>
+                    {picked?.type === "TextWidget" ? (
+                      <strong><MathText text={picked.props.text} /></strong>
+                    ) : picked ? (
+                      <FractionVisualizer {...picked.props} size={52} />
+                    ) : null}
+                  </div>
+                </div>
+                <p className="mt-3 text-sm"><strong>Why it matters:</strong> <MathText text={m.whyItMatters} /></p>
+              </section>
+            );
+          })}
+        </div>
+
+        {result.strengths.length > 0 && (
+          <section className="mt-5">
+            <h2 className="font-extrabold">What&apos;s already strong</h2>
+            <ul className="mt-2 space-y-1">
+              {result.strengths.map((c) => <li key={c}>✅ {MISCONCEPTION_BY_CODE[c].strength}</li>)}
+            </ul>
+          </section>
+        )}
+
+        <section className="mt-6 rounded-2xl bg-[var(--lb-teal-soft)] p-4">
+          <h2 className="text-lg font-extrabold">
+            {n > 0 ? "Fix the idea, not just the answers" : "Stay ahead of Class 7"}
+          </h2>
+          <p className="mt-1">
+            {n > 0
+              ? "10 minutes a day of hands-on fraction play, built around exactly these gaps. Your child cuts, shades and builds fractions until the right idea clicks, then we check again."
+              : "Hands-on fraction play that builds the ideas Class 7 depends on: comparing, adding and fractions above 1."}
+          </p>
+        </section>
+      </Screen>
+    );
+  }
+
+  if (step === "early" && result) {
+    return <EarlyAccess price={price} grade={grade} found={result.found.map((f) => f.code)} onDone={() => setStep("thanks")} />;
+  }
+
+  if (step === "thanks") {
+    return (
+      <Screen>
+        <div className="flex-1 flex flex-col items-center justify-center text-center">
+          <p className="text-6xl">🐻</p>
+          <h1 className="mt-4 text-2xl font-extrabold">You&apos;re on the early list</h1>
+          <p className="mt-3 text-lg text-[var(--lb-muted)]">
+            We&apos;ll message you when it opens. Your price of {price.label} is saved for you.
+          </p>
+          <div className="mt-6 w-full">
+            <Button kind="ghost" onClick={() => setStep("report")}>Back to the report</Button>
+          </div>
+        </div>
+      </Screen>
+    );
+  }
+
+  return null;
+}
+
+function EarlyAccess({ price, grade, found, onDone }: {
+  price: ReturnType<typeof usePrice>; grade: string | null; found: string[]; onDone: () => void;
+}) {
+  const [contact, setContact] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "error">("idle");
+  const trimmed = contact.trim();
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+  const isPhone = /^\+?[\d\s-]{8,16}$/.test(trimmed);
+  const valid = (isEmail || isPhone) && consent;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!valid) return;
+    setState("sending");
+    try {
+      const res = await fetch("/api/early-access", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contact: trimmed,
+          contactType: isEmail ? "email" : "whatsapp",
+          consent,
+          grade,
+          found,
+          price: price.amount,
+          currency: price.currency,
+          variant: price.variant,
+          sid: sessionStorage.getItem("lb_sid"),
+        }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      track("signup_submitted", { price: price.amount, currency: price.currency, variant: price.variant, grade, contactType: isEmail ? "email" : "whatsapp" });
+      onDone();
+    } catch {
+      setState("error");
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="contents">
+      <Screen footer={<Button type="submit" disabled={!valid || state === "sending"}>{state === "sending" ? "Saving…" : `Save my spot at ${price.label}`}</Button>}>
+        <Brand />
+        <h1 className="mt-4 text-2xl font-extrabold">We&apos;re not open yet. You&apos;re early!</h1>
+        <p className="mt-2 text-lg text-[var(--lb-muted)]">
+          The fractions program opens to a small group of families first. Join the early list and you&apos;ll get it at <strong className="text-[var(--lb-fg)]">{price.label}</strong> when it opens.
+        </p>
+        <p className="mt-2 font-semibold">No payment now.</p>
+
+        <label className="mt-6 block font-semibold" htmlFor="contact">WhatsApp number or email</label>
+        <input
+          id="contact"
+          inputMode="email"
+          autoComplete="email"
+          value={contact}
+          onChange={(e) => setContact(e.target.value)}
+          placeholder="+91 98xxx xxxxx or you@email.com"
+          className="mt-2 w-full rounded-2xl border-2 border-[var(--lb-border)] bg-[var(--lb-card)] px-4 py-4 text-lg outline-none focus:border-[var(--lb-teal)]"
+        />
+        <label className="mt-4 flex items-start gap-3 text-sm">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 accent-[var(--lb-teal)]" />
+          <span>I&apos;m the parent or guardian, and Learning Bear can contact me about the fractions program. No spam. Unsubscribe any time.</span>
+        </label>
+        {state === "error" && <p className="mt-3 text-sm font-semibold text-red-600">That didn&apos;t save. Please try again.</p>}
+      </Screen>
+    </form>
+  );
+}

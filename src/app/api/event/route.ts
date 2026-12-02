@@ -1,0 +1,49 @@
+// Anonymous funnel events, stored in the `funnel_events` table.
+// Never contains contact details: those only go to /api/early-access.
+
+import { sql } from "@/lib/db";
+
+const MAX_BODY = 2_000;
+const EVENTS = new Set([
+  "landing_viewed",
+  "test_started",
+  "item_answered",
+  "test_finished",
+  "report_viewed",
+  "price_clicked",
+  "signup_submitted",
+]);
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : null);
+
+export async function POST(request: Request) {
+  const text = await request.text();
+  if (text.length > MAX_BODY) return new Response(null, { status: 413 });
+
+  let body: Record<string, unknown>;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const event = str(body.event, 40);
+  const sid = str(body.sid, 64);
+  if (!event || !EVENTS.has(event) || !sid) return new Response(null, { status: 400 });
+
+  const { event: _e, sid: _s, price, currency, variant, grade, ts: _t, ...rest } = body;
+  void _e; void _s; void _t;
+
+  const db = sql();
+  if (!db) return new Response(null, { status: 204 });
+  try {
+    await db`
+      INSERT INTO funnel_events (event, sid, price, currency, variant, grade, props)
+      VALUES (${event}, ${sid},
+              ${typeof price === "number" ? Math.round(price) : null},
+              ${str(currency, 3)}, ${str(variant, 40)}, ${str(grade, 4)},
+              ${JSON.stringify(rest)}::jsonb)`;
+  } catch (e) {
+    console.error("event: insert failed", e);
+  }
+  return new Response(null, { status: 204 });
+}

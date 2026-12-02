@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Light only: the check is a single, bright, child-friendly theme everywhere. */
+:root {
+  color-scheme: light;
+  --lb-bg: #f6faf9;
+  --lb-fg: #13221f;
+  --lb-muted: #5b6e6a;
+  --lb-card: #ffffff;
+  --lb-border: #dbe7e4;
+  --lb-teal: #00b3a4;
+  --lb-teal-dark: #00897d;
+  --lb-teal-soft: #e0f5f2;
+  --lb-empty: #ffffff;
+  --lb-line: #2f5f59;
+  --lb-warn-bg: #fff8e6;
+  --lb-warn-border: #f5d98b;
+}
+
+@theme inline {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--lb-bg);
+  color: var(--lb-fg);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}

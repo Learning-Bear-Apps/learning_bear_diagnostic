@@ -35,6 +35,20 @@ function assignedPrice(): number {
   }
 }
 
+// Ad label (?v=): remembered so a reload, back-navigation or a later return
+// without the query string is still credited to the ad the visitor came from.
+function adVariant(fromUrl: string | null): string | undefined {
+  try {
+    if (fromUrl) {
+      localStorage.setItem("lb_v", fromUrl.slice(0, 40));
+      return fromUrl;
+    }
+    return localStorage.getItem("lb_v") ?? undefined;
+  } catch {
+    return fromUrl ?? undefined;
+  }
+}
+
 function usePrice() {
   const sp = useSearchParams();
   const currency = sp.get("c")?.toUpperCase() === "USD" ? "USD" : "INR";
@@ -43,7 +57,9 @@ function usePrice() {
   const [random] = useState(() => (currency === "INR" && fromUrl === null ? assignedPrice() : null));
   const amount = fromUrl ?? random ?? 19;
   const label = currency === "USD" ? `$${amount}` : `₹${amount.toLocaleString("en-IN")}`;
-  return { amount, currency, label, variant: sp.get("v") ?? undefined };
+  const v = sp.get("v");
+  const [variant] = useState(() => adVariant(v));
+  return { amount, currency, label, variant: v ?? variant };
 }
 
 function Button({ children, onClick, disabled, kind = "primary", type = "button" }: {

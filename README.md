@@ -33,7 +33,9 @@ returning visitor sees the same price. Every event records the price shown.
 | `/?p=499&v=x` | ₹499 (fixed; overrides the random price) |
 | `/?p=19&c=USD&v=us-1` | $19 |
 
-`v` is a free-text label, one per ad, logged with every event. Funnel by ad and
+`v` is a free-text label, one per ad, logged with every event. It is kept in
+`localStorage` (`lb_v`), so a reload or a return visit without `?v=` still counts
+for the ad the visitor first came from (the latest `v` wins). Funnel by ad and
 price: group the query below by `variant, price`.
 
 ## Content

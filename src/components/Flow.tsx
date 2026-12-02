@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+import logo from "@/assets/logo.png";
 import itemsJson from "@/content/fractions-g6.items.json";
 import { MISCONCEPTION_BY_CODE } from "@/content/misconceptions";
 import { FractionVisualizer } from "@/components/FractionVisualizer";
@@ -45,8 +47,19 @@ function Screen({ children, footer }: { children: React.ReactNode; footer?: Reac
   );
 }
 
+function Logo({ size }: { size: number }) {
+  return (
+    <Image src={logo} alt="Learning Bear" width={size} height={size} priority
+      className="rounded-[22%] shadow-sm" style={{ width: size, height: size }} />
+  );
+}
+
 function Brand() {
-  return <p className="text-sm font-bold tracking-wide text-[var(--lb-teal-dark)]">🐻 Learning Bear</p>;
+  return (
+    <p className="flex items-center gap-2 text-base font-extrabold tracking-wide text-[var(--lb-teal-dark)]">
+      <Logo size={32} /> Learning Bear
+    </p>
+  );
 }
 
 function optionText(item: Scene, optionId: string): OptionWidget | undefined {
@@ -128,7 +141,7 @@ export function Flow() {
     return (
       <Screen footer={<Button onClick={() => { track("test_started", base); setStep("test"); }}>I&apos;m ready! Let&apos;s go</Button>}>
         <div className="flex-1 flex flex-col items-center justify-center text-center">
-          <p className="text-6xl">🐻</p>
+          <Logo size={96} />
           <h1 className="mt-4 text-2xl font-extrabold">Now hand the phone to your child</h1>
           <p className="mt-3 text-lg text-[var(--lb-muted)]">
             Hi! 14 quick questions about fractions. It&apos;s not a test you can fail. Just pick what you think is right. No help from grown-ups!
@@ -253,7 +266,7 @@ export function Flow() {
     return (
       <Screen>
         <div className="flex-1 flex flex-col items-center justify-center text-center">
-          <p className="text-6xl">🐻</p>
+          <Logo size={96} />
           <h1 className="mt-4 text-2xl font-extrabold">You&apos;re on the early list</h1>
           <p className="mt-3 text-lg text-[var(--lb-muted)]">
             We&apos;ll message you when it opens. Your price of {price.label} is saved for you.

@@ -36,6 +36,7 @@ export function getSessionId(): string {
 // Meta standard events, so ad sets can optimise for them.
 const META_EVENTS: Partial<Record<FunnelEvent, string>> = {
   test_started: "ViewContent",
+  test_finished: "CompleteRegistration", // all 14 answered; an ad goal with more volume than sign-ups
   price_clicked: "InitiateCheckout",
   signup_submitted: "Lead",
 };

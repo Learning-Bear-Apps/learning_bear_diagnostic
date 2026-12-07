@@ -114,6 +114,10 @@ clearly ahead, a price that kills clicks), not small ones.
 - **Day 3–4:** first read of the table above. Decide whether to stop a clearly losing ad and whether the price test needs more traffic.
 - **Day 7:** full read: best hook, price response, cost per sign-up. Decide the next step (more budget, new hooks, Hindi or other languages, or a rethink of the offer).
 
+## Changes after launch
+
+- **7 Dec 2026 (day 5): paused ad C.** Of ₹755 spent in total, C had ₹57. Ad traffic from C: 7 started the check, 1 finished, 0 price clicks. Meta had already mostly stopped showing it. A and B keep running.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

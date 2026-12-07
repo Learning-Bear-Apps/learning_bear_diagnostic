@@ -124,6 +124,16 @@ clearly ahead, a price that kills clicks), not small ones.
   - Goal: pixel `CompleteRegistration` (check finished). `InitiateCheckout` (price click) is not allowed under the Leads objective.
   - Ads: copies of A (120253109555350626) and B (120253109555850626), same creatives and `?v=` labels, so the funnel queries still count them.
   - Old ad set "India – parents – Lead" paused. Compare before and after by date: 3–7 Dec India-wide, from 7 Dec West Hyderabad.
+- **7 Dec 2026: "Who's taking the check?" step.** After "Start", visitors choose *My child*, *Me first* (child will take it later) or *Just me, I'm curious*. Stored as `props->>'taker'` (`child`, `parent_preview`, `curious`) on every event from then on, plus a `taker_chosen` event. Adults skip the hand-off and "give the phone back" screens, see a note that the report is about their own answers, and get "Send the check to my WhatsApp for later" (`later_shared`, a wa.me link that keeps the `?v=` label) above a smaller price link. `curious` finishes are not sent to Meta as `CompleteRegistration`. Judge demand (price clicks per finish) on `taker = 'child'` only. Sessions before this change have no `taker`.
+
+  ```sql
+  SELECT coalesce(props->>'taker','(before 7 Dec)') AS taker,
+    count(DISTINCT sid) FILTER (WHERE event = 'test_finished') AS finished,
+    count(DISTINCT sid) FILTER (WHERE event = 'price_clicked') AS price_clicks,
+    count(DISTINCT sid) FILTER (WHERE event = 'later_shared')  AS saved_for_later,
+    count(DISTINCT sid) FILTER (WHERE event = 'signup_submitted') AS signups
+  FROM funnel_events WHERE variant LIKE 'ad-%' GROUP BY 1 ORDER BY 1;
+  ```
 
 ## Still open
 

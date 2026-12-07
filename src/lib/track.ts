@@ -4,12 +4,14 @@
 
 export type FunnelEvent =
   | "landing_viewed"
+  | "taker_chosen"
   | "test_started"
   | "item_answered"
   | "test_finished"
   | "report_viewed"
   | "price_clicked"
-  | "signup_submitted";
+  | "signup_submitted"
+  | "later_shared";
 
 declare global {
   interface Window {
@@ -57,6 +59,9 @@ export function track(event: FunnelEvent, props: Record<string, unknown> = {}) {
     // Tracking must never break the test.
   }
   const meta = META_EVENTS[event];
+  // "Just curious" adults are not who the ads should look for, so their
+  // finishes are not reported to Meta as an ad goal.
+  if (event === "test_finished" && props.taker === "curious") return;
   if (meta && window.fbq) {
     window.fbq("track", meta, { value: props.price, currency: props.currency });
   }

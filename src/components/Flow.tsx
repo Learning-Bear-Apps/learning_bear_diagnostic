@@ -16,7 +16,7 @@ import { track } from "@/lib/track";
 
 const ITEMS = itemsJson as Scene[];
 
-type Step = "landing" | "grade" | "handoff" | "test" | "done" | "report" | "early" | "thanks";
+type Step = "landing" | "who" | "grade" | "handoff" | "test" | "done" | "report" | "early" | "thanks";
 
 /** Price comes from the ad URL, e.g. ?p=499 or ?p=19&c=USD, one value per ad set. */
 // Price test: with no ?p= in the link, each visitor is randomly given one of
@@ -96,6 +96,23 @@ function Brand() {
   );
 }
 
+// Who is answering. Adults often try the check themselves first (the child may
+// not be around), and their report says nothing about a child, so their
+// answers and price clicks are kept apart in the data.
+type Taker = "child" | "parent_preview" | "curious";
+
+const TAKERS: { id: Taker; label: string; hint: string }[] = [
+  { id: "child", label: "My child", hint: "They're with me now" },
+  { id: "parent_preview", label: "Me first", hint: "My child will take it later" },
+  { id: "curious", label: "Just me, I'm curious", hint: "" },
+];
+
+function laterLink(variant: string | undefined): string {
+  const url = `https://fractions.learningbear.app/?v=${encodeURIComponent(variant ?? "later")}`;
+  const text = `Free 5-minute fractions check for my child (Class 6-7): ${url}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
 function optionText(item: Scene, optionId: string): OptionWidget | undefined {
   const select = item.state[item.validation.target] as SelectState;
   return select.options.find((o) => o.id === optionId);
@@ -104,12 +121,14 @@ function optionText(item: Scene, optionId: string): OptionWidget | undefined {
 export function Flow() {
   const price = usePrice();
   const [step, setStep] = useState<Step>("landing");
+  const [taker, setTaker] = useState<Taker | null>(null);
   const [grade, setGrade] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const shownAt = useRef(0);
-  const base = { price: price.amount, currency: price.currency, variant: price.variant, grade };
+  const base = { price: price.amount, currency: price.currency, variant: price.variant, grade, taker };
+  const isChild = taker === "child";
 
   useEffect(() => {
     track("landing_viewed", { price: price.amount, currency: price.currency, variant: price.variant });
@@ -131,7 +150,7 @@ export function Flow() {
 
   if (step === "landing") {
     return (
-      <Screen footer={<Button onClick={() => setStep("grade")}>Start the free 5-minute check</Button>}>
+      <Screen footer={<Button onClick={() => setStep("who")}>Start the free 5-minute check</Button>}>
         <Brand />
         <h1 className="mt-6 text-[2rem] font-extrabold leading-tight">
           Does your child <span className="text-[var(--lb-teal-dark)]">really</span> understand fractions?
@@ -156,6 +175,30 @@ export function Flow() {
     );
   }
 
+  if (step === "who") {
+    const choose = () => {
+      if (!taker) return;
+      track("taker_chosen", { price: price.amount, currency: price.currency, variant: price.variant, taker });
+      setStep(taker === "curious" ? "handoff" : "grade");
+    };
+    return (
+      <Screen footer={<Button disabled={!taker} onClick={choose}>Next</Button>}>
+        <Brand />
+        <h1 className="mt-6 text-2xl font-extrabold">Who&apos;s taking the check?</h1>
+        <p className="mt-1 text-[var(--lb-muted)]">Lots of parents try it themselves first. That&apos;s fine.</p>
+        <div className="mt-6 space-y-3">
+          {TAKERS.map((t) => (
+            <button key={t.id} type="button" onClick={() => setTaker(t.id)} aria-pressed={taker === t.id}
+              className={`w-full rounded-2xl border-2 px-5 py-4 text-left ${taker === t.id ? "border-[var(--lb-teal)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)] bg-[var(--lb-card)]"}`}>
+              <span className="block text-lg font-bold">{t.label}</span>
+              {t.hint && <span className="block text-sm text-[var(--lb-muted)]">{t.hint}</span>}
+            </button>
+          ))}
+        </div>
+      </Screen>
+    );
+  }
+
   if (step === "grade") {
     return (
       <Screen footer={<Button disabled={!grade} onClick={() => setStep("handoff")}>Next</Button>}>
@@ -175,6 +218,19 @@ export function Flow() {
   }
 
   if (step === "handoff") {
+    if (!isChild) {
+      return (
+        <Screen footer={<Button onClick={() => { track("test_started", base); setStep("test"); }}>Start</Button>}>
+          <div className="flex-1 flex flex-col items-center justify-center text-center">
+            <Logo size={96} />
+            <h1 className="mt-4 text-2xl font-extrabold">Here&apos;s what your child will see</h1>
+            <p className="mt-3 text-lg text-[var(--lb-muted)]">
+              14 picture questions. At the end you&apos;ll see the kind of report a parent gets. Your answers stay separate from children&apos;s results.
+            </p>
+          </div>
+        </Screen>
+      );
+    }
     return (
       <Screen footer={<Button onClick={() => { track("test_started", base); setStep("test"); }}>I&apos;m ready! Let&apos;s go</Button>}>
         <div className="flex-1 flex flex-col items-center justify-center text-center">
@@ -200,7 +256,7 @@ export function Flow() {
       if (index + 1 < ITEMS.length) setIndex(index + 1);
       else {
         track("test_finished", base);
-        setStep("done");
+        setStep(isChild ? "done" : "report");
       }
     };
     return (
@@ -233,16 +289,36 @@ export function Flow() {
   if (step === "report" && result) {
     const n = result.found.length;
     const cta = n > 0 ? `Fix ${n === 1 ? "this" : "these"} in 2 weeks: ${price.label}` : `Keep them ahead: ${price.label}`;
+    const clickPrice = () => { track("price_clicked", { ...base, found: result.found.map((f) => f.code) }); setStep("early"); };
+    const shareLater = () => {
+      track("later_shared", base);
+      window.open(laterLink(price.variant), "_blank", "noopener");
+    };
+    const footer = isChild ? (
+      <Button onClick={clickPrice}>{cta}</Button>
+    ) : (
+      <div className="space-y-1">
+        <Button onClick={shareLater}>Send the check to my WhatsApp for later</Button>
+        <Button kind="ghost" onClick={clickPrice}>See the program: {price.label}</Button>
+      </div>
+    );
     return (
-      <Screen footer={<Button onClick={() => { track("price_clicked", { ...base, found: result.found.map((f) => f.code) }); setStep("early"); }}>{cta}</Button>}>
+      <Screen footer={footer}>
         <Brand />
+        {!isChild && (
+          <p className="mt-4 rounded-2xl bg-[var(--lb-teal-soft)] p-3 text-sm">
+            This report is about <strong>your</strong> answers. When your child takes the check, it shows the exact wrong ideas <strong>they</strong> are using, with their own answers as proof.
+          </p>
+        )}
         <h1 className="mt-4 text-2xl font-extrabold">
           {n === 0 ? "No hidden gaps found 🎉" : `We found ${n} hidden ${n === 1 ? "gap" : "gaps"} in fractions`}
         </h1>
         <p className="mt-1 text-[var(--lb-muted)]">
           {n === 0
-            ? `${result.correct} of ${result.total} right. Your child has the core fraction ideas in place.`
-            : "These aren't careless slips. Each one is a wrong idea your child is using consistently."}
+            ? `${result.correct} of ${result.total} right. ${isChild ? "Your child has" : "You have"} the core fraction ideas in place.`
+            : isChild
+              ? "These aren't careless slips. Each one is a wrong idea your child is using consistently."
+              : "In a child's report, each of these is a wrong idea they use consistently, not a careless slip."}
         </p>
 
         <div className="mt-5 space-y-4">
@@ -258,7 +334,7 @@ export function Flow() {
                   <p className="text-[var(--lb-muted)]">In the check:</p>
                   <p className="font-semibold"><MathText text={ev.item.title} /></p>
                   <div className="mt-1 flex items-center gap-2">
-                    <span>Your child chose:</span>
+                    <span>{isChild ? "Your child chose:" : "You chose:"}</span>
                     {picked?.type === "TextWidget" ? (
                       <strong><MathText text={picked.props.text} /></strong>
                     ) : picked ? (

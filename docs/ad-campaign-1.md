@@ -117,6 +117,13 @@ clearly ahead, a price that kills clicks), not small ones.
 ## Changes after launch
 
 - **7 Dec 2026 (day 5): paused ad C.** Of ₹755 spent in total, C had ₹57. Ad traffic from C: 7 started the check, 1 finished, 0 price clicks. Meta had already mostly stopped showing it. A and B keep running.
+- **7 Dec 2026: site sends `CompleteRegistration` to Meta when the check is finished** (`test_finished`), so an ad set can aim for finishes (51 in the first 5 days) instead of sign-ups (3).
+- **7 Dec 2026: new ad set, old one paused.** Spend had been about ₹150–250/day against the ₹2,000 budget (Meta's own daily limit is ₹1,870, so billing was not the cap). Likely cause: too few sign-ups for Meta to learn from. New ad set "West Hyderabad – parents 32–50 – check finished" (120253109553970626) in the same campaign:
+  - Areas: 3 km circles around Gachibowli, Kondapur, Madhapur/Hitech City, Manikonda, Narsingi/Kokapet, Tellapur, Nallagandla, Miyapur, KPHB/Kukatpally, Chandanagar (live there or recently there).
+  - Age 32–50 as a hard limit (Advantage+ audience off).
+  - Goal: pixel `CompleteRegistration` (check finished). `InitiateCheckout` (price click) is not allowed under the Leads objective.
+  - Ads: copies of A (120253109555350626) and B (120253109555850626), same creatives and `?v=` labels, so the funnel queries still count them.
+  - Old ad set "India – parents – Lead" paused. Compare before and after by date: 3–7 Dec India-wide, from 7 Dec West Hyderabad.
 
 ## Still open
 

@@ -134,6 +134,17 @@ clearly ahead, a price that kills clicks), not small ones.
     count(DISTINCT sid) FILTER (WHERE event = 'signup_submitted') AS signups
   FROM funnel_events WHERE variant LIKE 'ad-%' GROUP BY 1 ORDER BY 1;
   ```
+- **7 Dec 2026: sign-up screen reworked** (17 of the first 20 price-clickers left without signing up). The ask is now "Get my free practice sheet": three ~10-minute home activities per gap found (`src/content/practice.ts`; two "stay ahead" sets when none are found), shown right after sign-up with "Save this sheet to my WhatsApp" (a wa.me link to `/practice?c=…`). Early access at the visitor's price is still offered on the same screen. The field is WhatsApp-first (+91 fixed, number keypad, 10-digit check, stored as `+91XXXXXXXXXX`) with "Use email instead". The consent checkbox is replaced by a consent line directly above the button; tapping the button is the consent. New events: `signup_viewed`, `contact_started`, `signup_failed` (`props->>'reason'`: `invalid` or `server`), `practice_opened` (`from`: `signup` or `link`), `practice_saved`. Compare price click → sign-up before and after 7 Dec.
+
+  ```sql
+  -- Where parents drop on the sign-up screen (from 7 Dec).
+  SELECT count(DISTINCT sid) FILTER (WHERE event = 'signup_viewed')    AS saw_form,
+         count(DISTINCT sid) FILTER (WHERE event = 'contact_started')  AS started_typing,
+         count(DISTINCT sid) FILTER (WHERE event = 'signup_failed')    AS hit_an_error,
+         count(DISTINCT sid) FILTER (WHERE event = 'signup_submitted') AS signed_up,
+         count(DISTINCT sid) FILTER (WHERE event = 'practice_saved')   AS saved_sheet
+  FROM funnel_events WHERE variant LIKE 'ad-%' AND created_at >= '2026-12-07';
+  ```
 
 ## Still open
 

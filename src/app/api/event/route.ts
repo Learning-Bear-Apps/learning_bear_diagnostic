@@ -14,6 +14,11 @@ const EVENTS = new Set([
   "price_clicked",
   "signup_submitted",
   "later_shared",
+  "signup_viewed",
+  "contact_started",
+  "signup_failed",
+  "practice_opened",
+  "practice_saved",
 ]);
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : null);

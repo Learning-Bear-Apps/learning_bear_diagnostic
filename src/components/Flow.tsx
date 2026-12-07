@@ -9,6 +9,7 @@ import itemsJson from "@/content/fractions-g6.items.json";
 import { MISCONCEPTION_BY_CODE } from "@/content/misconceptions";
 import { FractionVisualizer } from "@/components/FractionVisualizer";
 import { MathText } from "@/components/MathText";
+import { PracticeSheet } from "@/components/PracticeSheet";
 import { SceneView } from "@/components/SceneView";
 import { diagnose, type Answer } from "@/lib/diagnose";
 import type { OptionWidget, Scene, SelectState } from "@/lib/scene";
@@ -372,53 +373,95 @@ export function Flow() {
   }
 
   if (step === "early" && result) {
-    return <EarlyAccess price={price} grade={grade} found={result.found.map((f) => f.code)} onDone={() => setStep("thanks")} />;
+    return <EarlyAccess price={price} base={base} found={result.found.map((f) => f.code)} onDone={() => setStep("thanks")} />;
   }
 
-  if (step === "thanks") {
-    return (
-      <Screen>
-        <div className="flex-1 flex flex-col items-center justify-center text-center">
-          <Logo size={96} />
-          <h1 className="mt-4 text-2xl font-extrabold">You&apos;re on the early list</h1>
-          <p className="mt-3 text-lg text-[var(--lb-muted)]">
-            We&apos;ll message you when it opens. Your price of {price.label} is saved for you.
-          </p>
-          <div className="mt-6 w-full">
-            <Button kind="ghost" onClick={() => setStep("report")}>Back to the report</Button>
-          </div>
-        </div>
-      </Screen>
-    );
+  if (step === "thanks" && result) {
+    const codes = result.found.map((f) => f.code);
+    return <Thanks price={price} base={base} codes={codes} onBack={() => setStep("report")} />;
   }
 
   return null;
 }
 
-function EarlyAccess({ price, grade, found, onDone }: {
-  price: ReturnType<typeof usePrice>; grade: string | null; found: string[]; onDone: () => void;
+type Base = Record<string, unknown>;
+
+function practiceUrl(codes: string[]): string {
+  return `https://fractions.learningbear.app/practice${codes.length ? `?c=${codes.join(",")}` : ""}`;
+}
+
+function Thanks({ price, base, codes, onBack }: {
+  price: ReturnType<typeof usePrice>; base: Base; codes: string[]; onBack: () => void;
 }) {
+  useEffect(() => {
+    track("practice_opened", { ...base, found: codes, from: "signup" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const save = () => {
+    track("practice_saved", { ...base, found: codes });
+    const text = `Fractions practice sheet from Learning Bear: ${practiceUrl(codes)}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+  return (
+    <Screen footer={<Button onClick={save}>Save this sheet to my WhatsApp</Button>}>
+      <Brand />
+      <h1 className="mt-4 text-2xl font-extrabold">Here&apos;s your free practice sheet</h1>
+      <p className="mt-1 text-[var(--lb-muted)]">
+        About 10 minutes each. Do one a day. Ask &quot;how do you know?&quot; more than you tell.
+      </p>
+      <p className="mt-3 rounded-2xl bg-[var(--lb-teal-soft)] p-3 text-sm">
+        You&apos;re also on the early list for the full program at <strong>{price.label}</strong>. We&apos;ll send one WhatsApp message when it opens.
+      </p>
+      <div className="mt-6"><PracticeSheet codes={codes} /></div>
+      <div className="mt-6"><Button kind="ghost" onClick={onBack}>Back to the report</Button></div>
+    </Screen>
+  );
+}
+
+function EarlyAccess({ price, base, found, onDone }: {
+  price: ReturnType<typeof usePrice>; base: Base; found: string[]; onDone: () => void;
+}) {
+  const [mode, setMode] = useState<"whatsapp" | "email">("whatsapp");
   const [contact, setContact] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [state, setState] = useState<"idle" | "sending" | "error">("idle");
-  const trimmed = contact.trim();
-  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
-  const isPhone = /^\+?[\d\s-]{8,16}$/.test(trimmed);
-  const valid = (isEmail || isPhone) && consent;
+  const [state, setState] = useState<"idle" | "sending" | "invalid" | "error">("idle");
+  const typed = useRef(false);
+
+  useEffect(() => {
+    track("signup_viewed", { ...base, found });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const digits = contact.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+  const phoneOk = /^[6-9]\d{9}$/.test(digits);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
+  const valid = mode === "whatsapp" ? phoneOk : emailOk;
+
+  const onType = (v: string) => {
+    if (!typed.current && v) {
+      typed.current = true;
+      track("contact_started", { ...base, contactType: mode });
+    }
+    setContact(v);
+    if (state === "invalid") setState("idle");
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!valid) return;
+    if (!valid) {
+      setState("invalid");
+      track("signup_failed", { ...base, reason: "invalid", contactType: mode });
+      return;
+    }
     setState("sending");
     try {
       const res = await fetch("/api/early-access", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contact: trimmed,
-          contactType: isEmail ? "email" : "whatsapp",
-          consent,
-          grade,
+          contact: mode === "whatsapp" ? `+91${digits}` : contact.trim(),
+          contactType: mode,
+          consent: true, // given by tapping the button under the consent line
+          grade: base.grade,
           found,
           price: price.amount,
           currency: price.currency,
@@ -427,37 +470,67 @@ function EarlyAccess({ price, grade, found, onDone }: {
         }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      track("signup_submitted", { price: price.amount, currency: price.currency, variant: price.variant, grade, contactType: isEmail ? "email" : "whatsapp" });
+      track("signup_submitted", { ...base, contactType: mode });
       onDone();
     } catch {
       setState("error");
+      track("signup_failed", { ...base, reason: "server", contactType: mode });
     }
   };
 
+  const n = found.length;
   return (
     <form onSubmit={submit} className="contents">
-      <Screen footer={<Button type="submit" disabled={!valid || state === "sending"}>{state === "sending" ? "Saving…" : `Save my spot at ${price.label}`}</Button>}>
+      <Screen footer={
+        <div>
+          <p className="mb-3 text-center text-xs text-[var(--lb-muted)]">
+            By tapping, you confirm you&apos;re the parent or guardian and agree Learning Bear may message you about this program. No spam, no calls. <Link href="/privacy" target="_blank" className="underline">Privacy</Link>
+          </p>
+          <Button type="submit" disabled={state === "sending"}>{state === "sending" ? "Saving…" : "Get my free practice sheet"}</Button>
+        </div>
+      }>
         <Brand />
-        <h1 className="mt-4 text-2xl font-extrabold">We&apos;re not open yet. You&apos;re early!</h1>
+        <h1 className="mt-4 text-2xl font-extrabold">
+          {n > 0 ? `Start today: a free practice sheet for ${n === 1 ? "this gap" : "these gaps"}` : "Start today: a free practice sheet"}
+        </h1>
         <p className="mt-2 text-lg text-[var(--lb-muted)]">
-          The fractions program opens to a small group of families first. Join the early list and you&apos;ll get it at <strong className="text-[var(--lb-fg)]">{price.label}</strong> when it opens.
+          Short activities with things you have at home, like a roti and a strip of paper. About 10 minutes a day.
         </p>
-        <p className="mt-2 font-semibold">No payment now.</p>
+        <p className="mt-3 rounded-2xl bg-[var(--lb-teal-soft)] p-3">
+          The full 2-week program opens soon to a small group of families. Early families get it at <strong>{price.label}</strong>. <strong>No payment now.</strong>
+        </p>
 
-        <label className="mt-6 block font-semibold" htmlFor="contact">WhatsApp number or email</label>
-        <input
-          id="contact"
-          inputMode="email"
-          autoComplete="email"
-          value={contact}
-          onChange={(e) => setContact(e.target.value)}
-          placeholder="+91 98xxx xxxxx or you@email.com"
-          className="mt-2 w-full rounded-2xl border-2 border-[var(--lb-border)] bg-[var(--lb-card)] px-4 py-4 text-lg outline-none focus:border-[var(--lb-teal)]"
-        />
-        <label className="mt-4 flex items-start gap-3 text-sm">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-5 w-5 accent-[var(--lb-teal)]" />
-          <span>I&apos;m the parent or guardian, and Learning Bear can contact me about the fractions program. No spam. Unsubscribe any time. <Link href="/privacy" target="_blank" className="underline">Privacy</Link></span>
+        <label className="mt-6 block font-semibold" htmlFor="contact">
+          {mode === "whatsapp" ? "Your WhatsApp number" : "Your email"}
         </label>
+        {mode === "whatsapp" ? (
+          <div className="mt-2 flex items-stretch rounded-2xl border-2 border-[var(--lb-border)] bg-[var(--lb-card)] focus-within:border-[var(--lb-teal)]">
+            <span className="flex items-center pl-4 pr-2 text-lg font-semibold text-[var(--lb-muted)]">+91</span>
+            <input
+              id="contact" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={14}
+              value={contact} onChange={(e) => onType(e.target.value)} placeholder="98xxx xxxxx"
+              className="w-full rounded-r-2xl bg-transparent py-4 pr-4 text-lg outline-none"
+            />
+          </div>
+        ) : (
+          <input
+            id="contact" type="email" inputMode="email" autoComplete="email"
+            value={contact} onChange={(e) => onType(e.target.value)} placeholder="you@email.com"
+            className="mt-2 w-full rounded-2xl border-2 border-[var(--lb-border)] bg-[var(--lb-card)] px-4 py-4 text-lg outline-none focus:border-[var(--lb-teal)]"
+          />
+        )}
+        {state === "invalid" && (
+          <p className="mt-2 text-sm font-semibold text-red-600">
+            {mode === "whatsapp" ? "Please enter a 10-digit mobile number." : "Please enter a valid email."}
+          </p>
+        )}
+        <button type="button" className="mt-3 self-start text-sm font-semibold text-[var(--lb-teal-dark)] underline"
+          onClick={() => { setMode(mode === "whatsapp" ? "email" : "whatsapp"); setContact(""); setState("idle"); }}>
+          {mode === "whatsapp" ? "Use email instead" : "Use WhatsApp instead"}
+        </button>
+        <p className="mt-4 text-sm text-[var(--lb-muted)]">
+          What happens next: you see the sheet right away. We send one message when the program opens. That&apos;s it.
+        </p>
         {state === "error" && <p className="mt-3 text-sm font-semibold text-red-600">That didn&apos;t save. Please try again.</p>}
       </Screen>
     </form>

@@ -11,7 +11,12 @@ export type FunnelEvent =
   | "report_viewed"
   | "price_clicked"
   | "signup_submitted"
-  | "later_shared";
+  | "later_shared"
+  | "signup_viewed"
+  | "contact_started"
+  | "signup_failed"
+  | "practice_opened"
+  | "practice_saved";
 
 declare global {
   interface Window {

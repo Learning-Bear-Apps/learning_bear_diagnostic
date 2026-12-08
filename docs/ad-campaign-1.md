@@ -145,6 +145,10 @@ clearly ahead, a price that kills clicks), not small ones.
          count(DISTINCT sid) FILTER (WHERE event = 'practice_saved')   AS saved_sheet
   FROM funnel_events WHERE variant LIKE 'ad-%' AND created_at >= '2026-12-07';
   ```
+- **8 Dec 2026: West Hyderabad ad set never delivered; replaced with one aimed at "check started".** The "check finished" ad set (120253109553970626) showed 0 impressions and ₹0 spent in its first ~28 hours, though the campaign, ad set and ads were all Active and Meta reported no errors. Likely cause: the pixel had sent `CompleteRegistration` for only a few hours (from 7 Dec 15:17, with almost no ad traffic after), so Meta had nothing to learn from, on top of a small audience. Meta doesn't allow changing the conversion event of a published ad set, so a new ad set was created with the same targeting and ads, aimed at pixel `ViewContent` (`test_started`, firing since 3 Dec):
+  - "West Hyderabad – parents 32–50 – check started" (120253144804040626). Ads: A (120253144806060626) and B (120253144807280626), same creatives and `?v=` labels.
+  - The "check finished" West Hyderabad ad set is paused.
+  - Plan: move back to `CompleteRegistration` once it has a few dozen events. If this ad set also doesn't deliver within about 12 hours, widen the audience (5 km circles, or Advantage+ audience on with 32–50 as a suggestion).
 
 ## Still open
 

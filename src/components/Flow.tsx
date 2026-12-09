@@ -13,7 +13,7 @@ import { PracticeSheet } from "@/components/PracticeSheet";
 import { SceneView } from "@/components/SceneView";
 import { diagnose, type Answer } from "@/lib/diagnose";
 import type { OptionWidget, Scene, SelectState } from "@/lib/scene";
-import { track } from "@/lib/track";
+import { track, watchErrors } from "@/lib/track";
 
 const ITEMS = itemsJson as Scene[];
 
@@ -130,6 +130,10 @@ export function Flow() {
   const shownAt = useRef(0);
   const base = { price: price.amount, currency: price.currency, variant: price.variant, grade, taker };
   const isChild = taker === "child";
+  const stepRef = useRef<Step>(step);
+
+  useEffect(() => watchErrors(() => stepRef.current), []);
+  useEffect(() => { stepRef.current = step; }, [step]);
 
   useEffect(() => {
     track("landing_viewed", { price: price.amount, currency: price.currency, variant: price.variant });
@@ -151,7 +155,7 @@ export function Flow() {
 
   if (step === "landing") {
     return (
-      <Screen footer={<Button onClick={() => setStep("who")}>Start the free 5-minute check</Button>}>
+      <Screen footer={<Button onClick={() => { track("start_tapped", { price: price.amount, currency: price.currency, variant: price.variant }); setStep("who"); }}>Start the free 5-minute check</Button>}>
         <Brand />
         <h1 className="mt-6 text-[2rem] font-extrabold leading-tight">
           Does your child <span className="text-[var(--lb-teal-dark)]">really</span> understand fractions?

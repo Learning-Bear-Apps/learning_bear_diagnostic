@@ -6,6 +6,7 @@ import { sql } from "@/lib/db";
 const MAX_BODY = 2_000;
 const EVENTS = new Set([
   "landing_viewed",
+  "start_tapped",
   "taker_chosen",
   "test_started",
   "item_answered",
@@ -19,6 +20,7 @@ const EVENTS = new Set([
   "signup_failed",
   "practice_opened",
   "practice_saved",
+  "client_error",
 ]);
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : null);

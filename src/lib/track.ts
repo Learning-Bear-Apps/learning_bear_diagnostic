@@ -4,6 +4,7 @@
 
 export type FunnelEvent =
   | "landing_viewed"
+  | "start_tapped"
   | "taker_chosen"
   | "test_started"
   | "item_answered"
@@ -16,7 +17,8 @@ export type FunnelEvent =
   | "contact_started"
   | "signup_failed"
   | "practice_opened"
-  | "practice_saved";
+  | "practice_saved"
+  | "client_error";
 
 declare global {
   interface Window {
@@ -48,12 +50,24 @@ const META_EVENTS: Partial<Record<FunnelEvent, string>> = {
   signup_submitted: "Lead",
 };
 
+/**
+ * Which browser the visit came through: ad clicks open inside the Facebook or
+ * Instagram app's own browser, which behaves differently from Chrome/Safari.
+ */
+function browserInfo(): { inapp: string; os: string } {
+  const ua = navigator.userAgent;
+  const inapp = /Instagram/i.test(ua) ? "instagram" : /FBAN|FBAV|FB_IAB|FBIOS|FB4A/.test(ua) ? "facebook" : "none";
+  const os = /iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : "other";
+  return { inapp, os };
+}
+
 export function track(event: FunnelEvent, props: Record<string, unknown> = {}) {
   const body = JSON.stringify({
     event,
     sid: getSessionId(),
     ts: Date.now(),
-    path: location.pathname + location.search,
+    path: (location.pathname + location.search).slice(0, 300),
+    ...browserInfo(),
     ...props,
   });
   try {
@@ -70,4 +84,26 @@ export function track(event: FunnelEvent, props: Record<string, unknown> = {}) {
   if (meta && window.fbq) {
     window.fbq("track", meta, { value: props.price, currency: props.currency });
   }
+}
+
+let errorsSent = 0;
+
+/**
+ * Report uncaught browser errors as funnel events (at most 3 per page load),
+ * so a page that breaks only in some browsers shows up in the data.
+ */
+export function watchErrors(step: () => string): () => void {
+  const report = (message: string, source?: string, line?: number) => {
+    if (errorsSent >= 3) return;
+    errorsSent += 1;
+    track("client_error", { message: message.slice(0, 300), source: source?.slice(0, 200), line, step: step() });
+  };
+  const onError = (e: ErrorEvent) => report(e.message || String(e.error), e.filename, e.lineno);
+  const onRejection = (e: PromiseRejectionEvent) => report(`unhandled rejection: ${String(e.reason)}`);
+  window.addEventListener("error", onError);
+  window.addEventListener("unhandledrejection", onRejection);
+  return () => {
+    window.removeEventListener("error", onError);
+    window.removeEventListener("unhandledrejection", onRejection);
+  };
 }

@@ -162,6 +162,12 @@ clearly ahead, a price that kills clicks), not small ones.
   FROM funnel_events WHERE variant LIKE 'ad-%' AND created_at >= '2026-12-09 03:00+00'
   GROUP BY 1, 2 ORDER BY landed DESC;
   ```
+- **9 Dec 2026: "check started" ad set stalled too; moved to a Traffic campaign aimed at landing page views.** It spent ₹276 on the evening of 8 Dec (5,515 impressions, 27 link clicks, 0 "check started" results), then ₹0 on 9 Dec up to ~15:00. Same pattern as the "check finished" ad set: with no results, Meta stops bidding. A campaign with one shared budget needs every ad set to aim for the same thing, so a landing-page-views ad set needed its own campaign:
+  - Campaign "Fractions check – demand test (page views)" (120253156795320626), objective Traffic, **₹1,000/day** campaign budget.
+  - Ad set "West Hyderabad – parents 32–50 – landing page views" (120253156798520626): same 10 areas, age 32–50 hard, Advantage+ audience off. Goal: landing page views (no pixel event needed).
+  - Ads A (120253156799970626) and B (120253156800760626), same creatives and `?v=` labels, so the funnel queries still count them.
+  - The original campaign "Fractions check – demand test" (120253034763840626) is paused, including all its ad sets.
+  - If this one also stalls, the next step is the audience: 32–50 as a suggestion (Advantage+ audience on) or 5 km circles.
 
 ## Still open
 

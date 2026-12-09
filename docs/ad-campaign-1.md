@@ -149,6 +149,19 @@ clearly ahead, a price that kills clicks), not small ones.
   - "West Hyderabad – parents 32–50 – check started" (120253144804040626). Ads: A (120253144806060626) and B (120253144807280626), same creatives and `?v=` labels.
   - The "check finished" West Hyderabad ad set is paused.
   - Plan: move back to `CompleteRegistration` once it has a few dozen events. If this ad set also doesn't deliver within about 12 hours, widen the audience (5 km circles, or Advantage+ audience on with 32–50 as a suggestion).
+- **9 Dec 2026: no ad visitor started the check, so more tracking was added.** By 08:15 IST the "check started" ad set had spent ₹276 (5,515 impressions, 27 link clicks, 14 page loads per Meta). About 22 ad visits reached the landing page since 8 Dec 20:21 and none recorded `taker_chosen`, against ~6 in 10 page loads starting the week before. The flow worked in a phone-sized Chrome test. New events from 9 Dec ~08:20: `start_tapped` (Start on the landing page), `client_error` (uncaught browser errors, at most 3 per page load, with the `step`), and on every event `props->>'inapp'` (`facebook`, `instagram`, `none`) and `props->>'os'` (`ios`, `android`, `other`).
+
+  ```sql
+  -- Where ad visitors stop, by browser (from 9 Dec).
+  SELECT props->>'inapp' AS browser, props->>'os' AS os,
+    count(DISTINCT sid) FILTER (WHERE event = 'landing_viewed') AS landed,
+    count(DISTINCT sid) FILTER (WHERE event = 'start_tapped')   AS tapped_start,
+    count(DISTINCT sid) FILTER (WHERE event = 'taker_chosen')   AS chose_taker,
+    count(DISTINCT sid) FILTER (WHERE event = 'test_started')   AS started,
+    count(DISTINCT sid) FILTER (WHERE event = 'client_error')   AS had_error
+  FROM funnel_events WHERE variant LIKE 'ad-%' AND created_at >= '2026-12-09 03:00+00'
+  GROUP BY 1, 2 ORDER BY landed DESC;
+  ```
 
 ## Still open
 

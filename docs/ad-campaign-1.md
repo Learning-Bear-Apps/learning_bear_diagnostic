@@ -168,6 +168,7 @@ clearly ahead, a price that kills clicks), not small ones.
   - Ads A (120253156799970626) and B (120253156800760626), same creatives and `?v=` labels, so the funnel queries still count them.
   - The original campaign "Fractions check – demand test" (120253034763840626) is paused, including all its ad sets.
   - If this one also stalls, the next step is the audience: 32–50 as a suggestion (Advantage+ audience on) or 5 km circles.
+- **10 Dec 2026: Audience Network removed.** The page-views campaign cleared review overnight and spent ₹389 by 14:00 (117 landing page views, about ₹3.30 each). Audience Network (ads inside third-party apps) took ₹178 of it for 68 of the page views; Instagram took ₹209 for 47. In our funnel, 125 of 193 ad landings were plain Android browsers with no Instagram or Facebook app, which matches Audience Network. Only 6 visitors tapped Start, two of them 0 seconds after the page loaded, and 1 started the check (Class 7, left before answering). The ad set is now Facebook (feed, Stories, Reels) and Instagram (feed, Stories, Reels) only, with no Audience Network, Messenger or WhatsApp. Funnel numbers from before about 14:30 IST on 10 Dec include that app traffic, so read them separately.
 
 ## Still open
 

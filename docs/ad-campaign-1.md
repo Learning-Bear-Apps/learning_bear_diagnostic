@@ -169,6 +169,25 @@ clearly ahead, a price that kills clicks), not small ones.
   - The original campaign "Fractions check – demand test" (120253034763840626) is paused, including all its ad sets.
   - If this one also stalls, the next step is the audience: 32–50 as a suggestion (Advantage+ audience on) or 5 km circles.
 - **10 Dec 2026: Audience Network removed.** The page-views campaign cleared review overnight and spent ₹389 by 14:00 (117 landing page views, about ₹3.30 each). Audience Network (ads inside third-party apps) took ₹178 of it for 68 of the page views; Instagram took ₹209 for 47. In our funnel, 125 of 193 ad landings were plain Android browsers with no Instagram or Facebook app, which matches Audience Network. Only 6 visitors tapped Start, two of them 0 seconds after the page loaded, and 1 started the check (Class 7, left before answering). The ad set is now Facebook (feed, Stories, Reels) and Instagram (feed, Stories, Reels) only, with no Audience Network, Messenger or WhatsApp. Funnel numbers from before about 14:30 IST on 10 Dec include that app traffic, so read them separately.
+- **10 Dec 2026 (~14:45 IST): India-wide and West Hyderabad run side by side.** The first 4½ days (India-wide, broad audience, ₹755) gave 68 starts, 51 finishes, 20 price clicks and 3 sign-ups. The three West Hyderabad setups since 8 Dec (~₹1,700) gave 1 start. To learn which targeting to use next, both now run at the same time:
+  - **India-wide:** campaign "Fractions check – demand test" (120253034763840626) turned back on, budget lowered from ₹2,000 to **₹1,000/day**. Only "India – parents – Lead" (120253034766860626) is on, with ads A and B (labels `ad-a-quiz`, `ad-b-addition`). The two West Hyderabad ad sets in this campaign stay paused.
+  - **West Hyderabad:** campaign "Fractions check – demand test (page views)" (120253156795320626), ₹1,000/day, Facebook and Instagram only. New ads with their own labels: A (120253173717970626, `ad-a-quiz-wh`) and B (120253173718060626, `ad-b-addition-wh`), the same images and text (new creatives 1632390328206517 and 1862716151667735). The earlier two ads in this ad set are paused.
+  - **From now on, `ad-a-quiz` / `ad-b-addition` means India-wide and `*-wh` means West Hyderabad.** Before this point, the unlabelled ads were shared by both.
+  - **How to judge:** cost per finished check (with `taker = 'child'`) and cost per price click, from our database. Don't use Meta's "results", because the two campaigns optimise for different things. Read after ~4 days or ~15 finishes each. If West Hyderabad is within ~2× India-wide's cost, a local pilot through ads is realistic; if it's much worse, advertise broadly now and go local later through schools or WhatsApp groups.
+  - The audiences overlap a little (India-wide includes West Hyderabad). That's left as is, because excluding it would restart the India-wide ad set's learning.
+
+  ```sql
+  SELECT CASE WHEN variant LIKE '%-wh' THEN 'west-hyd' ELSE 'india' END AS arm,
+    count(DISTINCT sid) FILTER (WHERE event = 'start_tapped')  AS tapped_start,
+    count(DISTINCT sid) FILTER (WHERE event = 'test_started')  AS started,
+    count(DISTINCT sid) FILTER (WHERE event = 'test_finished') AS finished,
+    count(DISTINCT sid) FILTER (WHERE event = 'test_finished' AND props->>'taker' = 'child') AS finished_child,
+    count(DISTINCT sid) FILTER (WHERE event = 'price_clicked') AS price_clicked,
+    count(DISTINCT sid) FILTER (WHERE event = 'signup_submitted') AS signed_up
+  FROM funnel_events WHERE variant LIKE 'ad-%' AND created_at >= '2026-12-10 09:15+00'
+  GROUP BY 1;
+  ```
+  Divide each campaign's Meta spend over the same period by these counts.
 
 ## Still open
 

@@ -84,4 +84,4 @@ export function buildPlan(gaps: MisconceptionCode[], fixed: MisconceptionCode | 
  * One line on who made the program, shown under the plan. Leave null until the
  * real wording is agreed: an invented "about us" line would be worse than none.
  */
-export const MAKER_LINE: string | null = null;
+export const MAKER_LINE: string | null = "Made by Siva Prasad, an engineer and a parent of a Class 6 child.";

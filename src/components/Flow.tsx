@@ -18,6 +18,10 @@ import { track, watchErrors } from "@/lib/track";
 
 const ITEMS = itemsJson as Scene[];
 
+// Free first fix (docs/free-first-fix.md). Off for ad visitors until tested in
+// the Instagram and Facebook in-app browsers; test links (?v=test-…) always get it.
+const FIX_LIVE = false;
+
 type Step =
   | "landing" | "who" | "grade" | "handoff" | "test" | "done" | "report" | "early" | "thanks"
   // Free first fix (docs/free-first-fix.md): the child fixes one gap right after the report.
@@ -187,8 +191,10 @@ export function Flow() {
 
   const result = useMemo(() => (step === "report" || step === "early" || step === "thanks" || step.startsWith("fix_") || step === "fix" ? diagnose(ITEMS, answers) : null), [step, answers]);
 
-  // The gap the free fix targets: the first one in the report that has a cure. Children only.
-  const fixCode: MisconceptionCode | null = isChild && result ? (result.found.find((f) => CURES[f.code])?.code ?? null) : null;
+  // The gap the free fix targets: the first one in the report that has a cure. Children only,
+  // and until FIX_LIVE is switched on, only for test links (?v=test-…).
+  const fixEnabled = FIX_LIVE || !!price.variant?.startsWith("test-");
+  const fixCode: MisconceptionCode | null = fixEnabled && isChild && result ? (result.found.find((f) => CURES[f.code])?.code ?? null) : null;
   const cure = fixCode ? CURES[fixCode]! : null;
 
   useEffect(() => {

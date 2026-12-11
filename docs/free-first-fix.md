@@ -1,5 +1,10 @@
 # Plan: free first fix (draft, 11 Dec 2026)
 
+**Status (11 Dec):** v1 (FR.NOT_ABOVE_ONE) is built and on main, but shown only
+to test links (`?v=test-…`) while it is checked in the Instagram and Facebook
+in-app browsers. To launch it for ad visitors, set `FIX_LIVE = true` in
+`src/components/Flow.tsx` and log the date in `ad-campaign-1.md`.
+
 After the report, the child fixes their first gap on the spot, free, in about
 5 minutes. The parent sees a before/after, and only then do we ask them to pay
 for the rest.

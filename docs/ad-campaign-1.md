@@ -193,6 +193,10 @@ clearly ahead, a price that kills clicks), not small ones.
   - **West Hyderabad:** a campaign can hold only one goal, so this is a new campaign, "Fractions check – West Hyderabad (check started)" (120253194551080626), objective Leads, ₹1,000/day. Ad set 120253194551850626: same 10 areas, 32–50 hard, Facebook and Instagram feeds, Stories and Reels. Ads A (120253194552500626, `ad-a-quiz-wh`) and B (120253194552660626, `ad-b-addition-wh`). The page-views campaign (120253156795320626) is paused.
   - The comparison query and the decision rule above still apply. Count from `2026-12-11 11:30+00`.
   - If West Hyderabad stalls on this goal again (as on 8–9 Dec), that itself answers the targeting question: the area is too small for ads to find parents who start the check.
+- **11 Dec 2026 (evening): offer made concrete; free fix live for test links only.** Two site changes. Neither touches the ad goal ("check started" fires before both):
+  - **Concrete program (all visitors whose child took the check):** the report's vague "10 minutes a day…" box is replaced by "Your child's 2-week plan", built from the child's own gaps. Days 1–12 cover the gaps in prerequisite order, at most 4 days each, with spare days going to Class 7 topics. Day 13 is a mixed review and day 14 a re-check. Code: `src/content/plan.ts`. Price clicks and sign-ups from here on are under the new offer, so compare them with earlier days with that in mind. Parents previewing the check see the old box.
+  - **Free first fix** (`docs/free-first-fix.md`): on `main`, but shown only to `?v=test-…` links (`FIX_LIVE = false`). Log the date here when it is switched on.
+  - Answer cards in the report now also show the question's picture.
 
 ## Still open
 

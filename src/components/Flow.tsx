@@ -10,6 +10,7 @@ import { CURES } from "@/content/cures";
 import { MISCONCEPTION_BY_CODE, type MisconceptionCode } from "@/content/misconceptions";
 import { FractionVisualizer } from "@/components/FractionVisualizer";
 import { MathText } from "@/components/MathText";
+import { Plan } from "@/components/Plan";
 import { PracticeSheet } from "@/components/PracticeSheet";
 import { SceneView } from "@/components/SceneView";
 import { diagnose, isCorrect, type Answer } from "@/lib/diagnose";
@@ -430,6 +431,11 @@ export function Flow() {
           </section>
         )}
 
+        {isChild ? (
+          <div className="mt-6">
+            <Plan gaps={result.found.map((f) => f.code)} fixed={fixed ? fixCode : null} />
+          </div>
+        ) : (
         <section className="mt-6 rounded-2xl bg-[var(--lb-teal-soft)] p-4">
           <h2 className="text-lg font-extrabold">
             {n > 0 ? "Fix the idea, not just the answers" : "Stay ahead of Class 7"}
@@ -440,6 +446,7 @@ export function Flow() {
               : "Hands-on fraction play that builds the ideas Class 7 depends on: comparing, adding and fractions above 1."}
           </p>
         </section>
+        )}
       </Screen>
     );
   }
@@ -580,12 +587,9 @@ export function Flow() {
             </ul>
           </section>
         )}
-        <section className="mt-5 rounded-2xl bg-[var(--lb-teal-soft)] p-4">
-          <h2 className="text-lg font-extrabold">The 2-week program</h2>
-          <p className="mt-1">
-            10 minutes a day, like what your child just did, built around their gaps. Then we check again, so you can see what&apos;s fixed.
-          </p>
-        </section>
+        <div className="mt-5">
+          <Plan gaps={result.found.map((f) => f.code)} fixed={passed ? fixCode : null} />
+        </div>
       </Screen>
     );
   }

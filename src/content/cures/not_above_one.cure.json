@@ -333,11 +333,11 @@
     {
       "beat": "check",
       "scene": {
-        "id": "cure.not_above_one.check.1",
+        "id": "cure.not_above_one.check.1b",
         "dslVersion": "2.1",
         "type": "scene",
         "mode": "task",
-        "title": "Each roti is one whole. How much roti is shaded?",
+        "title": "Each piece is 1/6 of a roti. How much roti is shaded?",
         "state": {
           "picture": {
             "model": {
@@ -352,29 +352,32 @@
           "answerSelect": {
             "mode": "single",
             "layout": {
-              "type": "row",
-              "spacing": 12
+              "type": "column",
+              "spacing": 10
             },
             "options": [
               {
                 "id": "a",
                 "type": "TextWidget",
                 "props": {
-                  "text": "7/12"
+                  "text": "7/12 of a roti",
+                  "fontSize": 20
                 }
               },
               {
                 "id": "b",
                 "type": "TextWidget",
                 "props": {
-                  "text": "7/6"
+                  "text": "7/6 of a roti",
+                  "fontSize": 20
                 }
               },
               {
                 "id": "c",
                 "type": "TextWidget",
                 "props": {
-                  "text": "1/6"
+                  "text": "1/6 of a roti",
+                  "fontSize": 20
                 }
               }
             ]

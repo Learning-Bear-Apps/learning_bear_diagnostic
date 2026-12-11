@@ -115,20 +115,20 @@
     "diagnosis": { "probes": "FR.EQUIV_DIFFERENT", "optionMisconceptions": { "a": "FR.EQUIV_DIFFERENT", "b": "FR.EQUIV_DIFFERENT" } }
   },
   {
-    "id": "fr6.not_above_one.1",
+    "id": "fr6.not_above_one.1b",
     "dslVersion": "2.1",
     "type": "scene",
     "mode": "task",
-    "title": "Each roti is one whole. How much roti is shaded?",
+    "title": "Each piece is 1/4 of a roti. How much roti is shaded?",
     "state": {
       "picture": { "model": { "shape": "circle" }, "value": { "numerator": 5, "denominator": 4 }, "size": 130 },
       "answerSelect": {
         "mode": "single",
-        "layout": { "type": "row", "spacing": 12 },
+        "layout": { "type": "column", "spacing": 10 },
         "options": [
-          { "id": "a", "type": "TextWidget", "props": { "text": "5/8" } },
-          { "id": "b", "type": "TextWidget", "props": { "text": "5/4" } },
-          { "id": "c", "type": "TextWidget", "props": { "text": "1/4" } }
+          { "id": "a", "type": "TextWidget", "props": { "text": "5/8 of a roti", "fontSize": 20 } },
+          { "id": "b", "type": "TextWidget", "props": { "text": "5/4 of a roti", "fontSize": 20 } },
+          { "id": "c", "type": "TextWidget", "props": { "text": "1/4 of a roti", "fontSize": 20 } }
         ]
       }
     },

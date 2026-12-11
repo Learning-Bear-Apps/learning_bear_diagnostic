@@ -197,6 +197,7 @@ clearly ahead, a price that kills clicks), not small ones.
   - **Concrete program (all visitors whose child took the check):** the report's vague "10 minutes a day…" box is replaced by "Your child's 2-week plan", built from the child's own gaps. Days 1–12 cover the gaps in prerequisite order, at most 4 days each, with spare days going to Class 7 topics. Day 13 is a mixed review and day 14 a re-check. Code: `src/content/plan.ts`. Price clicks and sign-ups from here on are under the new offer, so compare them with earlier days with that in mind. Parents previewing the check see the old box.
   - **Free first fix** (`docs/free-first-fix.md`): on `main`, but shown only to `?v=test-…` links (`FIX_LIVE = false`). Log the date here when it is switched on.
   - Answer cards in the report now also show the question's picture.
+- **11 Dec 2026 (~21:15 IST): Q6 reworded.** Of 54 real visitors, only 9 (17%) answered the old Q6 ("Each roti is one whole. How much roti is shaded?", picture 5/4) correctly: 28 chose 1/4 and 17 chose 5/8. For 11 of the 18 children flagged with FR.NOT_ABOVE_ONE, the flag came from 1/4 on Q6 plus "No" on Q13. So the old item was confusing, not only probing the belief. New item `fr6.not_above_one.1b`: "Each piece is 1/4 of a roti. How much roti is shaded?", with answers "5/8 / 5/4 / 1/4 of a roti". The lesson's check question was reworded the same way (`cure.not_above_one.check.1b`). The new ids keep old and new answers apart: don't pool them, and expect FR.NOT_ABOVE_ONE to be flagged less often from here on.
 
 ## Still open
 

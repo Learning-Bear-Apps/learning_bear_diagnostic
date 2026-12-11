@@ -188,6 +188,11 @@ clearly ahead, a price that kills clicks), not small ones.
   GROUP BY 1;
   ```
   Divide each campaign's Meta spend over the same period by these counts.
+- **11 Dec 2026 (~17:00 IST): both arms switched to aim for "check started".** In the first ~26 hours of the side-by-side test, India-wide (aimed at sign-ups) spent only ₹5, and West Hyderabad (aimed at landing page views) spent ₹81 for 31 real Instagram/Facebook visits, 1 Start tap and 0 starts. The landing page was checked on a 360×640 Android-sized screen: it loads and Start works. Likely cause: page-view optimisation finds people who tap and leave, while sign-up optimisation has too few events (3) to deliver. Both arms now optimise for pixel `ViewContent` (= `test_started`, ~70 real events from 3–7 Dec), so the audience is the only difference:
+  - **India-wide:** new ad set "India – parents – check started" (120253194548690626) in "Fractions check – demand test" (₹1,000/day). Same audience as the original (India, Advantage+ audience with a 28–45 suggestion, Advantage+ placements). Ads A (120253194548880626, `ad-a-quiz`) and B (120253194549190626, `ad-b-addition`). "India – parents – Lead" is paused.
+  - **West Hyderabad:** a campaign can hold only one goal, so this is a new campaign, "Fractions check – West Hyderabad (check started)" (120253194551080626), objective Leads, ₹1,000/day. Ad set 120253194551850626: same 10 areas, 32–50 hard, Facebook and Instagram feeds, Stories and Reels. Ads A (120253194552500626, `ad-a-quiz-wh`) and B (120253194552660626, `ad-b-addition-wh`). The page-views campaign (120253156795320626) is paused.
+  - The comparison query and the decision rule above still apply. Count from `2026-12-11 11:30+00`.
+  - If West Hyderabad stalls on this goal again (as on 8–9 Dec), that itself answers the targeting question: the area is too small for ads to find parents who start the check.
 
 ## Still open
 

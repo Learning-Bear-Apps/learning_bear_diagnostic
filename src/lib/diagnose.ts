@@ -25,7 +25,7 @@ export interface Diagnosis {
 }
 
 export const isCorrect = (item: Scene, optionId: string) =>
-  item.validation.correctOptionIds.includes(optionId);
+  item.validation.type === "optionEquals" && item.validation.correctOptionIds.includes(optionId);
 
 /**
  * Rule from proposals/test-and-cure.md, section 3:

@@ -18,6 +18,11 @@ export type FunnelEvent =
   | "signup_failed"
   | "practice_opened"
   | "practice_saved"
+  | "fix_offered"
+  | "fix_started"
+  | "fix_answered"
+  | "fix_finished"
+  | "fix_skipped"
   | "client_error";
 
 declare global {

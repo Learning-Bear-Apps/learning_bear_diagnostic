@@ -6,18 +6,24 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import logo from "@/assets/logo.png";
 import itemsJson from "@/content/fractions-g6.items.json";
-import { MISCONCEPTION_BY_CODE } from "@/content/misconceptions";
+import { CURES } from "@/content/cures";
+import { MISCONCEPTION_BY_CODE, type MisconceptionCode } from "@/content/misconceptions";
 import { FractionVisualizer } from "@/components/FractionVisualizer";
 import { MathText } from "@/components/MathText";
 import { PracticeSheet } from "@/components/PracticeSheet";
 import { SceneView } from "@/components/SceneView";
-import { diagnose, type Answer } from "@/lib/diagnose";
-import type { OptionWidget, Scene, SelectState } from "@/lib/scene";
+import { diagnose, isCorrect, type Answer } from "@/lib/diagnose";
+import type { Beat, FractionProps, FractionValue, OptionWidget, Scene, SelectState } from "@/lib/scene";
 import { track, watchErrors } from "@/lib/track";
 
 const ITEMS = itemsJson as Scene[];
 
-type Step = "landing" | "who" | "grade" | "handoff" | "test" | "done" | "report" | "early" | "thanks";
+type Step =
+  | "landing" | "who" | "grade" | "handoff" | "test" | "done" | "report" | "early" | "thanks"
+  // Free first fix (docs/free-first-fix.md): the child fixes one gap right after the report.
+  | "fix_handoff" | "fix" | "fix_done" | "fix_result";
+
+interface FixAnswer { itemId: string; beat: Beat; optionId: string | null; correct: boolean }
 
 /** Price comes from the ad URL, e.g. ?p=499 or ?p=19&c=USD, one value per ad set. */
 // Price test: with no ?p= in the link, each visitor is randomly given one of
@@ -119,6 +125,35 @@ function optionText(item: Scene, optionId: string): OptionWidget | undefined {
   return select.options.find((o) => o.id === optionId);
 }
 
+/** One answer shown in the report or the before/after card: the question, its picture and what was chosen. */
+function AnswerCard({ label, item, optionId, who, mark }: {
+  label: string; item: Scene; optionId: string; who: string; mark?: "right" | "wrong";
+}) {
+  const picked = optionText(item, optionId);
+  const picture = item.state.picture as FractionProps | undefined;
+  return (
+    <div className="rounded-xl bg-[var(--lb-card)] p-3 text-sm">
+      <p className="text-[var(--lb-muted)]">{label}</p>
+      <p className="font-semibold"><MathText text={item.title} /></p>
+      {picture && <div className="mt-2 flex justify-start"><FractionVisualizer {...picture} size={56} /></div>}
+      <div className="mt-1 flex items-center gap-2">
+        <span>{who}</span>
+        {picked?.type === "TextWidget" ? (
+          <strong><MathText text={picked.props.text} /></strong>
+        ) : picked ? (
+          <FractionVisualizer {...picked.props} size={52} />
+        ) : null}
+        {mark && <span aria-label={mark === "right" ? "right" : "wrong"}>{mark === "right" ? "✅" : "❌"}</span>}
+      </div>
+    </div>
+  );
+}
+
+const isCorrectOption = (scene: Scene, optionId: string | null) => !!optionId && isCorrect(scene, optionId);
+
+const sameValue = (a: FractionValue | null, b: FractionValue) =>
+  !!a && a.numerator === b.numerator && a.denominator === b.denominator;
+
 export function Flow() {
   const price = usePrice();
   const [step, setStep] = useState<Step>("landing");
@@ -127,8 +162,14 @@ export function Flow() {
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
+  const [fixIndex, setFixIndex] = useState(0);
+  const [fixValue, setFixValue] = useState<FractionValue | null>(null);
+  const [fixRevealed, setFixRevealed] = useState(false);
+  const [fixAnswers, setFixAnswers] = useState<FixAnswer[]>([]);
+  const [fixOutcome, setFixOutcome] = useState<"passed" | "not_yet" | null>(null);
+  const fixOffered = useRef(false);
   const shownAt = useRef(0);
-  const base = { price: price.amount, currency: price.currency, variant: price.variant, grade, taker };
+  const base = { price: price.amount, currency: price.currency, variant: price.variant, grade, taker, ...(fixOutcome ? { fix: fixOutcome } : {}) };
   const isChild = taker === "child";
   const stepRef = useRef<Step>(step);
 
@@ -141,14 +182,22 @@ export function Flow() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (step === "test") shownAt.current = performance.now();
-  }, [step, index]);
+    if (step === "test" || step === "fix") shownAt.current = performance.now();
+  }, [step, index, fixIndex]);
 
-  const result = useMemo(() => (step === "report" || step === "early" || step === "thanks" ? diagnose(ITEMS, answers) : null), [step, answers]);
+  const result = useMemo(() => (step === "report" || step === "early" || step === "thanks" || step.startsWith("fix_") || step === "fix" ? diagnose(ITEMS, answers) : null), [step, answers]);
+
+  // The gap the free fix targets: the first one in the report that has a cure. Children only.
+  const fixCode: MisconceptionCode | null = isChild && result ? (result.found.find((f) => CURES[f.code])?.code ?? null) : null;
+  const cure = fixCode ? CURES[fixCode]! : null;
 
   useEffect(() => {
     if (step === "report" && result) {
       track("report_viewed", { ...base, found: result.found.map((f) => f.code), correct: result.correct });
+      if (fixCode && !fixOffered.current) {
+        fixOffered.current = true;
+        track("fix_offered", { ...base, code: fixCode });
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
@@ -293,14 +342,26 @@ export function Flow() {
 
   if (step === "report" && result) {
     const n = result.found.length;
-    const cta = n > 0 ? `Fix ${n === 1 ? "this" : "these"} in 2 weeks: ${price.label}` : `Keep them ahead: ${price.label}`;
+    const fixed = fixOutcome === "passed";
+    const left = fixed ? n - 1 : n;
+    const cta = fixed
+      ? left > 0 ? `Fix the other ${left === 1 ? "one" : left} in 2 weeks: ${price.label}` : `Make it stick in 2 weeks: ${price.label}`
+      : n > 0 ? `Fix ${n === 1 ? "this" : "these"} in 2 weeks: ${price.label}` : `Keep them ahead: ${price.label}`;
     const clickPrice = () => { track("price_clicked", { ...base, found: result.found.map((f) => f.code) }); setStep("early"); };
+    const canFix = !!cure && !fixOutcome;
     const shareLater = () => {
       track("later_shared", base);
       window.open(laterLink(price.variant), "_blank", "noopener");
     };
     const footer = isChild ? (
-      <Button onClick={clickPrice}>{cta}</Button>
+      canFix ? (
+        <div className="space-y-1">
+          <Button onClick={() => setStep("fix_handoff")}>Fix the first gap now, free</Button>
+          <Button kind="ghost" onClick={() => { track("fix_skipped", { ...base, code: fixCode }); clickPrice(); }}>Skip. See the program: {price.label}</Button>
+        </div>
+      ) : (
+        <Button onClick={clickPrice}>{cta}</Button>
+      )
     ) : (
       <div className="space-y-1">
         <Button onClick={shareLater}>Send the check to my WhatsApp for later</Button>
@@ -326,26 +387,27 @@ export function Flow() {
               : "In a child's report, each of these is a wrong idea they use consistently, not a careless slip."}
         </p>
 
+        {canFix && fixCode && (
+          <section className="mt-5 rounded-2xl border-2 border-[var(--lb-teal)] bg-[var(--lb-teal-soft)] p-4">
+            <h2 className="text-lg font-extrabold">Let&apos;s fix the first one now. 5 minutes, free.</h2>
+            <p className="mt-1">
+              &quot;{MISCONCEPTION_BY_CODE[fixCode].title}&quot; can often be fixed in one short session. Your child does it on this phone, with rotis. Then you&apos;ll see a before and after.
+            </p>
+          </section>
+        )}
+
         <div className="mt-5 space-y-4">
           {result.found.map((f) => {
             const m = MISCONCEPTION_BY_CODE[f.code];
             const ev = f.evidence[0];
-            const picked = optionText(ev.item, ev.optionId);
+            const isFixed = fixed && f.code === fixCode;
             return (
-              <section key={f.code} className="rounded-2xl border-2 border-[var(--lb-warn-border)] bg-[var(--lb-warn-bg)] p-4">
+              <section key={f.code} className={`rounded-2xl border-2 p-4 ${isFixed ? "border-[var(--lb-good)] bg-[var(--lb-good-bg)]" : "border-[var(--lb-warn-border)] bg-[var(--lb-warn-bg)]"}`}>
+                {isFixed && <p className="mb-1 text-sm font-extrabold text-[var(--lb-good)]">✅ Fixed just now</p>}
                 <h2 className="text-lg font-extrabold">{m.title}</h2>
                 <p className="mt-1"><MathText text={m.belief} /></p>
-                <div className="mt-3 rounded-xl bg-[var(--lb-card)] p-3 text-sm">
-                  <p className="text-[var(--lb-muted)]">In the check:</p>
-                  <p className="font-semibold"><MathText text={ev.item.title} /></p>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span>{isChild ? "Your child chose:" : "You chose:"}</span>
-                    {picked?.type === "TextWidget" ? (
-                      <strong><MathText text={picked.props.text} /></strong>
-                    ) : picked ? (
-                      <FractionVisualizer {...picked.props} size={52} />
-                    ) : null}
-                  </div>
+                <div className="mt-3">
+                  <AnswerCard label="In the check:" item={ev.item} optionId={ev.optionId} who={isChild ? "Your child chose:" : "You chose:"} />
                 </div>
                 <p className="mt-3 text-sm"><strong>Why it matters:</strong> <MathText text={m.whyItMatters} /></p>
               </section>
@@ -370,6 +432,152 @@ export function Flow() {
             {n > 0
               ? "10 minutes a day of hands-on fraction play, built around exactly these gaps. Your child cuts, shades and builds fractions until the right idea clicks, then we check again."
               : "Hands-on fraction play that builds the ideas Class 7 depends on: comparing, adding and fractions above 1."}
+          </p>
+        </section>
+      </Screen>
+    );
+  }
+
+  if (step === "fix_handoff" && cure && fixCode) {
+    const begin = () => {
+      track("fix_started", { ...base, code: fixCode });
+      setFixIndex(0); setFixAnswers([]); setSelected(null); setFixValue(null); setFixRevealed(false);
+      setStep("fix");
+    };
+    return (
+      <Screen footer={
+        <div className="space-y-1">
+          <Button onClick={begin}>I&apos;m ready! Let&apos;s go</Button>
+          <Button kind="ghost" onClick={() => setStep("report")}>Not now</Button>
+        </div>
+      }>
+        <div className="flex-1 flex flex-col items-center justify-center text-center">
+          <Logo size={96} />
+          <h1 className="mt-4 text-2xl font-extrabold">Hand the phone to your child again</h1>
+          <p className="mt-3 text-lg text-[var(--lb-muted)]">
+            Hi again! {cure.scenes.length} short screens with rotis. Tap what you think is right. If you get one wrong, that&apos;s how we learn!
+          </p>
+        </div>
+      </Screen>
+    );
+  }
+
+  if (step === "fix" && cure && fixCode) {
+    const { beat, scene } = cure.scenes[fixIndex];
+    const v = scene.validation;
+    const isBuild = v.type === "valueEquals";
+    const built = isBuild && sameValue(fixValue, v.targetValue);
+    const instant = v.feedback.mode === "instant";
+    const revealed = isBuild ? built : fixRevealed;
+    const record = () => {
+      const correct = isBuild ? built : isCorrectOption(scene, selected);
+      const ms = Math.round(performance.now() - shownAt.current);
+      const answer: FixAnswer = { itemId: scene.id, beat, optionId: isBuild ? null : selected, correct };
+      track("fix_answered", { ...base, code: fixCode, item: scene.id, beat, option: answer.optionId, value: isBuild ? fixValue : undefined, correct, ms });
+      return answer;
+    };
+    const advance = (all: FixAnswer[]) => {
+      setSelected(null); setFixValue(null); setFixRevealed(false);
+      if (fixIndex + 1 < cure.scenes.length) { setFixIndex(fixIndex + 1); return; }
+      const passed = all.filter((a) => a.beat === "check").every((a) => a.correct);
+      setFixOutcome(passed ? "passed" : "not_yet");
+      track("fix_finished", { ...base, code: fixCode, passed });
+      setStep("fix_done");
+    };
+    const onButton = () => {
+      if (!isBuild && instant && !fixRevealed) {
+        // First tap locks the answer and shows why; the second moves on.
+        setFixAnswers([...fixAnswers, record()]);
+        setFixRevealed(true);
+        return;
+      }
+      const all = isBuild || !instant ? [...fixAnswers, record()] : fixAnswers;
+      setFixAnswers(all);
+      advance(all);
+    };
+    const last = fixIndex + 1 === cure.scenes.length;
+    const label = !isBuild && instant && !fixRevealed ? (beat === "confront" ? "See what happens" : "Check") : last ? "Finish" : "Next";
+    const disabled = isBuild ? !built : !selected;
+    return (
+      <Screen footer={<Button disabled={disabled} onClick={onButton}>{label}</Button>}>
+        <div className="flex items-center gap-3">
+          <div className="h-3 flex-1 rounded-full bg-[var(--lb-border)] overflow-hidden">
+            <div className="h-full rounded-full bg-[var(--lb-teal)] transition-all" style={{ width: `${(fixIndex / cure.scenes.length) * 100}%` }} />
+          </div>
+          <span className="text-sm font-semibold text-[var(--lb-muted)] tabular-nums">{fixIndex + 1}/{cure.scenes.length}</span>
+        </div>
+        <div className="mt-8">
+          <SceneView key={scene.id} scene={scene} selected={selected} onSelect={setSelected}
+            onValue={isBuild ? setFixValue : undefined} revealed={revealed} />
+          {isBuild && fixValue && !built && (
+            <p className="mt-4 text-center text-lg font-semibold" aria-live="polite">
+              You ate <MathText text={`${fixValue.numerator}/${fixValue.denominator}`} /> of a roti
+              {fixValue.numerator === fixValue.denominator ? ": exactly 1 whole!" : fixValue.numerator > fixValue.denominator ? ": more than 1 whole!" : ""}
+            </p>
+          )}
+        </div>
+      </Screen>
+    );
+  }
+
+  if (step === "fix_done") {
+    return (
+      <Screen footer={<Button onClick={() => setStep("fix_result")}>Show me how it went</Button>}>
+        <div className="flex-1 flex flex-col items-center justify-center text-center">
+          <p className="text-6xl">🌟</p>
+          <h1 className="mt-4 text-2xl font-extrabold">Brilliant work!</h1>
+          <p className="mt-3 text-lg text-[var(--lb-muted)]">Please give the phone back to your parent.</p>
+        </div>
+      </Screen>
+    );
+  }
+
+  if (step === "fix_result" && result && cure && fixCode) {
+    const m = MISCONCEPTION_BY_CODE[fixCode];
+    const passed = fixOutcome === "passed";
+    const before = result.found.find((f) => f.code === fixCode)!.evidence[0];
+    const checks = cure.scenes.filter((c) => c.beat === "check");
+    const afterScene = checks[0].scene;
+    const after = fixAnswers.find((a) => a.itemId === afterScene.id);
+    const others = result.found.filter((f) => f.code !== fixCode);
+    const left = passed ? others.length : result.found.length;
+    const cta = !passed
+      ? `Fix ${left === 1 ? "it" : "them"} in 2 weeks: ${price.label}`
+      : left > 0 ? `Fix the other ${left === 1 ? "one" : left} in 2 weeks: ${price.label}` : `Make it stick in 2 weeks: ${price.label}`;
+    const clickPrice = () => { track("price_clicked", { ...base, found: result.found.map((f) => f.code), from: "fix_result" }); setStep("early"); };
+    return (
+      <Screen footer={
+        <div className="space-y-1">
+          <Button onClick={clickPrice}>{cta}</Button>
+          <Button kind="ghost" onClick={() => setStep("report")}>Back to the report</Button>
+        </div>
+      }>
+        <Brand />
+        <h1 className="mt-4 text-2xl font-extrabold">{passed ? "Fixed! ✅" : "Not there yet, and that's normal"}</h1>
+        <p className="mt-1 text-lg">&quot;{m.title}&quot;</p>
+        <div className="mt-5 space-y-3">
+          <AnswerCard label="Before, in the check:" item={before.item} optionId={before.optionId} who="Your child chose:" mark="wrong" />
+          {after?.optionId && (
+            <AnswerCard label="After, just now:" item={afterScene} optionId={after.optionId} who="Your child chose:" mark={after.correct ? "right" : "wrong"} />
+          )}
+        </div>
+        <p className="mt-5 text-lg">
+          {passed
+            ? "Your child worked it out with rotis: 4 quarters make 1 whole, so 5 or 7 quarters make more than 1. Then they answered new questions on their own, with no hints."
+            : "Your child got part of the way. This idea usually takes 3 or 4 short sessions to stick, and that's what the 2-week program does: it comes back to the idea until it holds."}
+        </p>
+        {others.length > 0 && (
+          <section className="mt-5 rounded-2xl border-2 border-[var(--lb-warn-border)] bg-[var(--lb-warn-bg)] p-4">
+            <h2 className="font-extrabold">{others.length === 1 ? "1 more gap to fix" : `${others.length} more gaps to fix`}</h2>
+            <ul className="mt-2 space-y-1">
+              {others.map((f) => <li key={f.code}>• {MISCONCEPTION_BY_CODE[f.code].title}</li>)}
+            </ul>
+          </section>
+        )}
+        <section className="mt-5 rounded-2xl bg-[var(--lb-teal-soft)] p-4">
+          <h2 className="text-lg font-extrabold">The 2-week program</h2>
+          <p className="mt-1">
+            10 minutes a day, like what your child just did, built around their gaps. Then we check again, so you can see what&apos;s fixed.
           </p>
         </section>
       </Screen>

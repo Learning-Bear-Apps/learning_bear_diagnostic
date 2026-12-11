@@ -5,6 +5,11 @@ to test links (`?v=test-…`) while it is checked in the Instagram and Facebook
 in-app browsers. To launch it for ad visitors, set `FIX_LIVE = true` in
 `src/components/Flow.tsx` and log the date in `ad-campaign-1.md`.
 
+**On hold (11 Dec):** not switching it on for now. Siva's view: a lesson made of
+tap-and-choose screens isn't engaging enough for a Class 6 child; real lessons
+need audio, visuals and animation. Lesson work waits until the demand test
+(India vs West Hyderabad, read around 15 Dec) shows parents want the program.
+
 After the report, the child fixes their first gap on the spot, free, in about
 5 minutes. The parent sees a before/after, and only then do we ask them to pay
 for the rest.

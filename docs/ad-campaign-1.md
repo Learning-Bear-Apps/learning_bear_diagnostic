@@ -199,6 +199,8 @@ clearly ahead, a price that kills clicks), not small ones.
   - Answer cards in the report now also show the question's picture.
 - **11 Dec 2026 (~21:15 IST): Q6 reworded.** Of 54 real visitors, only 9 (17%) answered the old Q6 ("Each roti is one whole. How much roti is shaded?", picture 5/4) correctly: 28 chose 1/4 and 17 chose 5/8. For 11 of the 18 children flagged with FR.NOT_ABOVE_ONE, the flag came from 1/4 on Q6 plus "No" on Q13. So the old item was confusing, not only probing the belief. New item `fr6.not_above_one.1b`: "Each piece is 1/4 of a roti. How much roti is shaded?", with answers "5/8 / 5/4 / 1/4 of a roti". The lesson's check question was reworded the same way (`cure.not_above_one.check.1b`). The new ids keep old and new answers apart: don't pool them, and expect FR.NOT_ABOVE_ONE to be flagged less often from here on.
 
+- **12 Dec ~13:40 IST — Audience Network removed from India.** From 11 Dec evening to 12 Dec 13:20, India spent ₹805, of which ₹614 went to Audience Network (ads in other apps). AN gave 400 of ~500 visits, 43 of 44 starts, 20 finishes, 9 price clicks and all 3 sign-ups (all plausible WhatsApp numbers). But it had an 18% click rate, nearly all visits came between 04:00 and 07:00, and there were bursts of repeated taps on an empty sign-up form, so the traffic was partly junk. India is now Facebook, Instagram, WhatsApp and Threads only, to match West Hyderabad (FB+IG). **For the India vs West Hyderabad comparison, count from `2026-12-12 08:10+00`.** Treat the AN numbers as a separate data point, not part of India.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

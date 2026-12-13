@@ -201,6 +201,11 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - **12 Dec ~13:40 IST — Audience Network removed from India.** From 11 Dec evening to 12 Dec 13:20, India spent ₹805, of which ₹614 went to Audience Network (ads in other apps). AN gave 400 of ~500 visits, 43 of 44 starts, 20 finishes, 9 price clicks and all 3 sign-ups (all plausible WhatsApp numbers). But it had an 18% click rate, nearly all visits came between 04:00 and 07:00, and there were bursts of repeated taps on an empty sign-up form, so the traffic was partly junk. India is now Facebook, Instagram, WhatsApp and Threads only, to match West Hyderabad (FB+IG). **For the India vs West Hyderabad comparison, count from `2026-12-12 08:10+00`.** Treat the AN numbers as a separate data point, not part of India.
 
+- **13 Dec ~18:00 IST check: Ad B paused in both arms; goal switch to "check finished" refused by Meta.** Spend today to ~18:00 IST: India ₹84.82 (4,054 impressions, 59 link clicks, 8 Meta "check started"); West Hyderabad ₹5.35 (87 impressions, 2 link clicks, 0). Our funnel since `2026-12-12 08:10+00`: India 62 landings, 10 started, 7 finished, 1 price click, 0 sign-ups; West Hyderabad 6 landings, 0 started.
+  - **Goal:** both arms were under ₹100 today, so the planned switch from `ViewContent` to `CompleteRegistration` was attempted. Meta refused it: error 3260011, "You can't edit your pixel, conversion event, custom conversion or optimisation for an ad set after the ad set has been published", i.e. a new ad set is needed. Nothing was published and no new objects were made; both ad sets still optimise for "check started". The refused edit sits unpublished in the Ads Manager draft for each ad set (it can't publish); discard it in Ads Manager when convenient.
+  - **Ad B paused:** "1/2 + 1/3 = 2/5?" paused in India (120253194549190626) and West Hyderabad (120253194552660626), so all spend goes to Ad A ("Which is bigger" quiz; India 120253194548880626, West Hyderabad 120253194552500626, both still active). Reason: on Facebook/Instagram/WhatsApp, 28% of Ad A visitors started the check vs 8% for Ad B.
+  - **For the comparison, count from `2026-12-13 12:34+00`** (Ad A only from here on).
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

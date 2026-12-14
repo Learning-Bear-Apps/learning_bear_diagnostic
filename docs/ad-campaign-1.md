@@ -206,6 +206,12 @@ clearly ahead, a price that kills clicks), not small ones.
   - **Ad B paused:** "1/2 + 1/3 = 2/5?" paused in India (120253194549190626) and West Hyderabad (120253194552660626), so all spend goes to Ad A ("Which is bigger" quiz; India 120253194548880626, West Hyderabad 120253194552500626, both still active). Reason: on Facebook/Instagram/WhatsApp, 28% of Ad A visitors started the check vs 8% for Ad B.
   - **For the comparison, count from `2026-12-13 12:34+00`** (Ad A only from here on).
 
+- **14 Dec ~17:00 IST: India moved to a "price clicked" goal.** "Check started" brought quiz-takers, not parents: since Ad A only (13 Dec 18:00 IST), India had 367 landings, 77 started, 63 finished, 3 price clicks (5%, vs 36% on 3–7 Dec under the sign-up goal), 0 sign-ups. Delivery also stalled again: ₹620 on 13 Dec, almost all 19:00–23:00 IST, then ₹0 on 14 Dec to 17:00.
+  - Meta won't optimise a Leads campaign for `InitiateCheckout`, so a new **Sales** campaign was made: "Fractions check – demand test (price clicked)" 120253240612120626, ₹1,000/day; ad set "India – parents – price clicked" 120253240613470626 (same audience, FB/IG/WhatsApp/Threads, no Audience Network); ad "A – Which is bigger (quiz) – India – price" 120253240615440626 (a copy of Ad A, same `?v=ad-a-quiz` link).
+  - Old India ad set "India – parents – check started" 120253194548690626 paused. West Hyderabad left running unchanged.
+  - The new ad uses the same `ad-a-quiz` label, so **count the price-clicked arm from `2026-12-14 11:32+00`**.
+  - Why not sign-ups: at ~₹230 each, ₹1,000/day gives ~30 a week, too few for Meta to learn from (the 3–10 Dec sign-up ad set faded). Price clicks at ~₹41 give ~170 a week.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

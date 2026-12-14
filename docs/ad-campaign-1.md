@@ -212,6 +212,10 @@ clearly ahead, a price that kills clicks), not small ones.
   - The new ad uses the same `ad-a-quiz` label, so **count the price-clicked arm from `2026-12-14 11:32+00`**.
   - Why not sign-ups: at ~₹230 each, ₹1,000/day gives ~30 a week, too few for Meta to learn from (the 3–10 Dec sign-up ad set faded). Price clicks at ~₹41 give ~170 a week.
 
+- **14 Dec ~17:15 IST: billing found as the likely cause of the stalls; West Hyderabad paused.** The whole account spent ₹0 on 4, 9, 11 and 14 Dec, across every campaign at once, with no changes in the activity log. Billing showed automatic Visa charges at a ₹770 threshold and ₹0 prepaid funds; Indian card auto-charges often need approval or fail quietly, which pauses all ads until paid. Siva added ₹5,000 of prepaid funds (~₹307 owed balance paid from it; ₹4,693 left, about 4½ days at ₹1,000/day). Earlier "Meta can't find an audience" stalls were probably partly billing pauses.
+  - West Hyderabad ad set 120253194551850626 paused (₹380 spent in total, 0 price clicks). Only the India price-clicked campaign is running now.
+  - Top up the funds before they run out, or the threshold card charges (and stalls) come back.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

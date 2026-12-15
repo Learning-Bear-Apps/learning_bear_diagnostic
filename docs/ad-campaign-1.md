@@ -216,6 +216,8 @@ clearly ahead, a price that kills clicks), not small ones.
   - West Hyderabad ad set 120253194551850626 paused (₹380 spent in total, 0 price clicks). Only the India price-clicked campaign is running now.
   - Top up the funds before they run out, or the threshold card charges (and stalls) come back.
 
+- **15 Dec ~13:00 IST check: price-clicked arm delivering steadily.** Spend ₹366 on 14 Dec (from ~19:00 IST) and ₹903 on 15 Dec by 13:00, with no stall (billing funds in place). Meta counted 11 price clicks (₹115 each). Our funnel since `2026-12-14 11:32+00`: 587 landings, 99 started, 81 finished, 11 price clicks (14% of finishers, vs ~5% under "check started"), 4 sign-ups (₹317 each). By platform: Instagram 432 landings → 5 price clicks, 1 sign-up; Facebook 71 → 4, 3; WhatsApp 61 → 2, 0. Prices clicked: ₹499 ×1, ₹999 ×5, ₹1,499 ×5.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

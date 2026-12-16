@@ -37,14 +37,22 @@ export async function POST(request: Request) {
     console.error("early-access: DATABASE_URL not set");
     return Response.json({ ok: false }, { status: 500 });
   }
-  try {
-    await db`
+  const save = () => db`
       INSERT INTO leads (contact, contact_type, consent, grade, found, price, currency, variant, sid)
       VALUES (${lead.contact}, ${lead.contactType}, true, ${lead.grade}, ${lead.found}, ${lead.price}, ${lead.currency}, ${lead.variant}, ${lead.sid})
       ON CONFLICT (lower(contact)) DO UPDATE SET
         updated_at = now(), contact_type = EXCLUDED.contact_type, grade = EXCLUDED.grade,
         found = EXCLUDED.found, price = EXCLUDED.price, currency = EXCLUDED.currency,
         variant = EXCLUDED.variant, sid = EXCLUDED.sid, signups = leads.signups + 1`;
+  try {
+    try {
+      await save();
+    } catch (e) {
+      // One retry rides out a brief database hiccup.
+      console.error("early-access: insert failed, retrying", e);
+      await new Promise((r) => setTimeout(r, 300));
+      await save();
+    }
   } catch (e) {
     console.error("early-access: insert failed", e);
     return Response.json({ ok: false }, { status: 500 });

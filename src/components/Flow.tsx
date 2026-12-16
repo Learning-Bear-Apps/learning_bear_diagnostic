@@ -15,7 +15,7 @@ import { PracticeSheet } from "@/components/PracticeSheet";
 import { SceneView } from "@/components/SceneView";
 import { diagnose, isCorrect, type Answer } from "@/lib/diagnose";
 import type { Beat, FractionProps, FractionValue, OptionWidget, Scene, SelectState } from "@/lib/scene";
-import { track, watchErrors } from "@/lib/track";
+import { getSessionId, track, watchErrors } from "@/lib/track";
 
 const ITEMS = itemsJson as Scene[];
 
@@ -640,6 +640,39 @@ function Thanks({ price, base, codes, onBack }: {
   );
 }
 
+const SIGNUP_TRIES = 3;
+const SIGNUP_TIMEOUT_MS = 10_000;
+
+/**
+ * Save a sign-up, retrying dropped connections and server errors: each one costs
+ * real ad money. Safe to repeat, because the API keeps one row per contact.
+ * Returns null once saved, or why it failed (never includes the contact).
+ */
+async function saveSignup(body: Record<string, unknown>): Promise<{ reason: "server" | "network"; detail: string } | null> {
+  let failure: { reason: "server" | "network"; detail: string } | null = null;
+  for (let i = 0; i < SIGNUP_TRIES; i++) {
+    if (i > 0) await new Promise((r) => setTimeout(r, i * 1000));
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), SIGNUP_TIMEOUT_MS);
+    try {
+      const res = await fetch("/api/early-access", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: abort.signal,
+      });
+      if (res.ok) return null;
+      failure = { reason: "server", detail: String(res.status) };
+      if (res.status < 500) break; // the same request would be refused again
+    } catch (e) {
+      failure = { reason: "network", detail: String(e).slice(0, 120) };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return failure;
+}
+
 function EarlyAccess({ price, base, found, onDone }: {
   price: ReturnType<typeof usePrice>; base: Base; found: string[]; onDone: () => void;
 }) {
@@ -675,29 +708,24 @@ function EarlyAccess({ price, base, found, onDone }: {
       return;
     }
     setState("sending");
-    try {
-      const res = await fetch("/api/early-access", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contact: mode === "whatsapp" ? `+91${digits}` : contact.trim(),
-          contactType: mode,
-          consent: true, // given by tapping the button under the consent line
-          grade: base.grade,
-          found,
-          price: price.amount,
-          currency: price.currency,
-          variant: price.variant,
-          sid: sessionStorage.getItem("lb_sid"),
-        }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      track("signup_submitted", { ...base, contactType: mode });
-      onDone();
-    } catch {
+    const failure = await saveSignup({
+      contact: mode === "whatsapp" ? `+91${digits}` : contact.trim(),
+      contactType: mode,
+      consent: true, // given by tapping the button under the consent line
+      grade: base.grade,
+      found,
+      price: price.amount,
+      currency: price.currency,
+      variant: price.variant,
+      sid: getSessionId(),
+    });
+    if (failure) {
       setState("error");
-      track("signup_failed", { ...base, reason: "server", contactType: mode });
+      track("signup_failed", { ...base, ...failure, contactType: mode });
+      return;
     }
+    track("signup_submitted", { ...base, contactType: mode });
+    onDone();
   };
 
   const n = found.length;

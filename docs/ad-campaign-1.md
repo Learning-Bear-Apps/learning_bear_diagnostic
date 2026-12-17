@@ -218,6 +218,43 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - **15 Dec ~13:00 IST check: price-clicked arm delivering steadily.** Spend ₹366 on 14 Dec (from ~19:00 IST) and ₹903 on 15 Dec by 13:00, with no stall (billing funds in place). Meta counted 11 price clicks (₹115 each). Our funnel since `2026-12-14 11:32+00`: 587 landings, 99 started, 81 finished, 11 price clicks (14% of finishers, vs ~5% under "check started"), 4 sign-ups (₹317 each). By platform: Instagram 432 landings → 5 price clicks, 1 sign-up; Facebook 71 → 4, 3; WhatsApp 61 → 2, 0. Prices clicked: ₹499 ×1, ₹999 ×5, ₹1,499 ×5.
 
+- **16 Dec ~13:05 IST: sign-up retries live (1566dbf).** One ₹1,499 sign-up was lost on 15 Dec 00:56 UTC; the cause is unknown because the logs had expired. The form now tries three times, the API retries the insert once, and `signup_failed` records `network` or `server` plus a detail.
+
+- **17 Dec ~15:20 IST check, and the pass mark for the build decision.** Since `2026-12-14 11:32+00`: ₹2,853 spent, 1,412 landings, 289 started, 242 finished, 35 price clicks (₹82 each), 13 sign-ups (₹219 each; 12 distinct contacts in `leads`). Split by who took the check:
+
+  | Taker | Finished | Price clicks | Sign-ups |
+  |---|---|---|---|
+  | `child` | 79 | 25 (32%) | 10 (13%) |
+  | `parent_preview` | 67 | 2 | 0 |
+  | `curious` | 96 | 8 | 3 |
+
+  `child` by price (finished / price clicks / sign-ups): ₹499 24/9/5, ₹999 24/6/4, ₹1,499 31/10/1.
+
+  **Pass mark (agreed with Siva).** Read it on Sunday evening, 20 Dec 2026, or later if needed, once about 150 `child` checks have finished since `2026-12-14 11:32+00`. Measure: sign-ups ÷ finished, `taker = 'child'` only.
+  - **8% or more:** build 2–3 free sample lessons (`docs/free-lessons-plan.md`).
+  - **4% to under 8%:** change the offer and test again.
+  - **Under 4%:** don't build.
+
+  The mark was set after seeing the numbers above, so it is weaker evidence than one set in advance. A pass shows interest, not willingness to pay (the page says "No payment now"). Build the full program only after some parents have tried the free lessons and paid.
+
+  ```sql
+  WITH s AS (
+    SELECT sid,
+      (array_agg(props->>'taker' ORDER BY created_at DESC) FILTER (WHERE props->>'taker' IS NOT NULL))[1] AS taker,
+      bool_or(event = 'test_finished') AS finished,
+      bool_or(event = 'price_clicked') AS clicked,
+      bool_or(event = 'signup_submitted') AS signed_up
+    FROM funnel_events
+    WHERE variant LIKE 'ad-%' AND created_at >= '2026-12-14 11:32+00'
+    GROUP BY sid
+  )
+  SELECT count(*) FILTER (WHERE finished) AS finished,
+    count(*) FILTER (WHERE clicked) AS price_clicks,
+    count(*) FILTER (WHERE signed_up) AS signups,
+    round(100.0 * count(*) FILTER (WHERE signed_up) / nullif(count(*) FILTER (WHERE finished), 0), 1) AS signup_pct
+  FROM s WHERE taker = 'child';
+  ```
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

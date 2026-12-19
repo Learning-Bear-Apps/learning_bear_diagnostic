@@ -18,8 +18,17 @@ after the child has used them.
 This tests two things, one after the other:
 1. **Demand.** Do parents want a fix? Measured by the price click, which stays
    *before* the parent learns anything is free, so it remains a clean signal.
-2. **The solution.** Do children engage with the lessons, and do parents pay
-   once their child has?
+2. **The solution**, as three questions in order:
+   1. **Will a child sit through our lessons?** They finish lesson 1, start
+      lesson 2, and come back another day without being asked.
+   2. **Do the lessons fix the gap?** The child gets right, after the lesson,
+      the kind of question they got wrong in the check.
+   3. **Will the parent pay once they've seen it?** They tap pay, then actually
+      pay.
+
+   Each depends on the one before. No to 1: fix the lessons first. Yes to 1
+   but no to 3: the lessons work for children, but the offer or price doesn't
+   work for parents; ask them which. Yes to all three: build the full program.
 
 ## The flow
 
@@ -38,9 +47,17 @@ This tests two things, one after the other:
 5. **Lessons.** Each one follows the same rhythm: 1–2 minutes of voiced,
    animated explanation, then hands-on, then a little more explanation, then
    hands-on again. Each lesson targets one gap from the report.
-6. **After each lesson:** the child taps a happy or sad face. At the end, the
-   parent answers one question: "Did your child enjoy this?"
-7. **The pay step**, once the free part is used: offer the paid program (see
+6. **End-of-lesson check:** one or two questions of the same kind the child got
+   wrong in the check, with different numbers and pictures (not the same item,
+   so it can't be remembered). No hints, and no second try before it is
+   recorded. The earlier cure work has check items to start from (e.g.
+   `cure.not_above_one.check.1b`).
+7. **After each lesson:** the child taps a happy or sad face.
+8. **Parent's before and after:** when the parent gets the phone back, show
+   what changed, e.g. "In the check: thought 5/4 was impossible. After lesson 1:
+   shaded 5/4 correctly." Then one question: "Did your child enjoy this?" This
+   is the parent's proof that it works, and may be the strongest reason to pay.
+9. **The pay step**, once the free part is used: offer the paid program (see
    "What the parent pays for").
 
 Lessons must be audio-visual and animated, not tap-and-choose screens.
@@ -124,6 +141,7 @@ Track per child (anonymous `sid`), per lesson, in `funnel_events`:
 | Lesson started / finished | `lesson_started`, `lesson_finished` (with lesson id) | The main engagement funnel |
 | Where children drop out | `lesson_step` (with step index) | What to fix in each lesson |
 | Comes back another day | same `sid` (or saved contact) on a later date | **The strongest signal:** returning by choice |
+| **Lesson fixed the gap** | `lesson_checked` (lesson id, gap code, item id, correct) | **Do the lessons work?** Compare with the same gap in the check |
 | Child's verdict | `lesson_rated` (happy/sad) | Why they leave, not just when |
 | Parent's verdict | `parent_rated` | What the person who pays thinks |
 | Pays (or reserves) | `pay_clicked`, then real payment | The answer to "would they pay?" |
@@ -134,6 +152,8 @@ it over days, and that's fine.
 **Key early numbers (stage 1):**
 - Lesson 1 finished, as a share of lesson 1 started.
 - Lesson 2 started, as a share of lesson 1 finished.
+- End-of-lesson check passed, as a share of children who finished the lesson
+  (all of them had that gap in the check).
 - Children who return on a later day.
 - Pay or reserve step taken, as a share of parents whose child finished the free lessons.
 
@@ -146,6 +166,8 @@ If the free hour already covers fractions, the paid offer must be clearly more.
 Options:
 - **The full 2-week program:** daily practice so the fix sticks.
 - **A re-check** that proves the gaps are gone, with a before/after for the parent.
+  The free end-of-lesson check gives a small before/after for one gap; the paid
+  re-check would cover every gap, a few days later, to show the fix lasted.
 - **The next topic** (decimals, ratios) when it exists.
 
 Price: keep the current test prices (₹499 / ₹999 / ₹1,499). In the ad test so

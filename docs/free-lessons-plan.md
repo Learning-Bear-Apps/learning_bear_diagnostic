@@ -57,8 +57,8 @@ This tests two things, one after the other:
    what changed, e.g. "In the check: thought 5/4 was impossible. After lesson 1:
    shaded 5/4 correctly." Then one question: "Did your child enjoy this?" This
    is the parent's proof that it works, and may be the strongest reason to pay.
-9. **The pay step**, once the free part is used: offer the paid program (see
-   "What the parent pays for").
+9. **The pay step**, after the three free lessons: a real payment for an
+   honest pre-order of the full program (see "The pay step").
 
 Lessons must be audio-visual and animated, not tap-and-choose screens.
 
@@ -144,7 +144,8 @@ Track per child (anonymous `sid`), per lesson, in `funnel_events`:
 | **Lesson fixed the gap** | `lesson_checked` (lesson id, gap code, item id, correct) | **Do the lessons work?** Compare with the same gap in the check |
 | Child's verdict | `lesson_rated` (happy/sad) | Why they leave, not just when |
 | Parent's verdict | `parent_rated` | What the person who pays thinks |
-| Pays (or reserves) | `pay_clicked`, then real payment | The answer to "would they pay?" |
+| Sees the offer / taps pay / pays | `pay_viewed`, `pay_clicked`, `paid` (from the payment provider's confirmation, not the browser) | **The answer to "would they pay?"** |
+| Refund asked | `refunded` | Whether the payment was a real yes |
 
 Don't judge on "did they sit through an hour in one go". Children will spread
 it over days, and that's fine.
@@ -155,25 +156,58 @@ it over days, and that's fine.
 - End-of-lesson check passed, as a share of children who finished the lesson
   (all of them had that gap in the check).
 - Children who return on a later day.
-- Pay or reserve step taken, as a share of parents whose child finished the free lessons.
+- Paid, as a share of parents who saw the offer, by price. Report refunds
+  separately.
 
 Set target numbers for these before launch, so the result isn't judged after
 the fact.
 
-## What the parent pays for (to decide)
+## The pay step
 
-If the free hour already covers fractions, the paid offer must be clearly more.
-Options:
+Intent to buy is the one thing the ad test hasn't measured: the 14% who left a
+number did it before seeing a lesson and with "No payment now". Only real money
+answers it, so the pay step asks for a real payment.
+
+**What they buy: an honest pre-order.** The rest of the program isn't built
+yet, so say so plainly:
+- "The full fractions program: the remaining lessons, 2 weeks of daily practice
+  and a re-check that proves the gaps are gone. Starts on [date]."
+- Pay now by UPI or card.
+- **Full refund** if it doesn't start on the date, or if the parent is unhappy.
+
+**Not a softer step.** A free "reserve" button repeats what the sign-up already
+measured. A ₹99 deposit is better than nothing, but paying ₹99 isn't paying ₹999.
+
+**Price:** keep ₹499 / ₹999 / ₹1,499, the same price the parent saw in the
+report (carried in `?p=` / the session). The ad test (14–19 Dec, `child` checks)
+showed similar sign-ups at all three (8, 7, 6) and the most price clicks at
+₹1,499, so whether ₹1,499 holds when money is asked is a main result.
+
+**Needed before launch (Siva; not lesson work):**
+- A payment provider (e.g. Razorpay or Cashfree). Setting one up needs business
+  details and KYC.
+- A refund policy and terms page. The provider asks for them anyway.
+- A start date that can be kept. If parents pay, it has to be delivered.
+
+**Expect small numbers.** About a third of child checks lead to a price click,
+and only some of those children will finish all three lessons. At ₹1,000/day
+that may mean a handful of payers a week: enough to tell "nobody pays" from
+"some pay", not enough to compare prices finely. Set the target before launch
+(see "Open questions").
+
+**Those who don't pay:** message them: "What would make this a yes?" (see
+"Talking to parents").
+
+## What the parent pays for
+
+If the free lessons already cover the main fractions gaps, the paid offer must
+be clearly more. Options:
 - **The full 2-week program:** daily practice so the fix sticks.
 - **A re-check** that proves the gaps are gone, with a before/after for the parent.
   The free end-of-lesson check gives a small before/after for one gap; the paid
   re-check would cover every gap, a few days later, to show the fix lasted.
 - **The next topic** (decimals, ratios) when it exists.
 
-Price: keep the current test prices (₹499 / ₹999 / ₹1,499). In the ad test so
-far, price clicks were not concentrated on the cheapest (14–15 Dec: 1 at ₹499,
-5 at ₹999, 5 at ₹1,499). Whether that holds when real money is asked is part of
-this test.
 
 ## Talking to parents
 
@@ -188,4 +222,5 @@ Clicks show what happened, not why. Message the parents who gave WhatsApp:
 - Who records the voice and makes the animations, and how long does one lesson
   take to make? Stage 0 answers the second part. See "Making the lessons".
 - Whether to keep the practice sheet once lessons exist, or drop it.
-- The targets for the key early numbers above.
+- The targets for the key early numbers above, including the share who pay.
+- The program's start date, and what exactly is delivered by then.

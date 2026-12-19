@@ -1,134 +1,160 @@
-# Lesson 1: Fractions above 1 (draft script, 19 Dec 2026)
+# Lesson 1: Fractions above 1 (draft 2, 19 Dec 2026)
 
 Gap: **FR.NOT_ABOVE_ONE**, a fraction can't be more than 1 (44% of children from
-the ads). Stage 0 of `../free-lessons-plan.md`: this lesson plus Siva's
-introduction, made end to end, to learn how long a lesson takes.
+the ads). Stage 0 of `../free-lessons-plan.md`: this one lesson, made end to
+end, to learn how long a lesson takes and to watch real children use it.
 
-**About 5–6 minutes** for the child: two short voiced explanations (about 75 s
-and 40 s) with hands-on parts around them.
+**Draft 2 replaces "watch, then do".** Draft 1 had the child listen for 75
+seconds before touching anything. Here the voice asks the child to do each
+step, and the idea comes from what their own hands just did.
+
+## Rules for every lesson
+
+1. **Never more than ~15 seconds without the child touching something.** No
+   "tap to continue" as a stand-in: every touch does something to the roti.
+2. **The voice leads; the child barely reads.** On screen: the objects, the
+   numbers, and at most a few words.
+3. **Every touch answers back** with a sound and a small movement (cut: crunch;
+   eat: munch; snap into place: click; right: chime).
+4. **Real thing, then picture, then number.** The roti comes first; 5/4 is
+   written only after the child has eaten five quarters.
+5. **Guess first, then find out.** The child commits to an answer before
+   anything is explained, and the lesson comes back to that guess.
+6. **Stuck for 6 seconds?** The voice repeats the instruction more simply and a
+   hand shows the gesture. Nothing is ever marked wrong during the lesson;
+   only the end-of-lesson check is scored.
+7. **Same objects everywhere:** the roti (cut into equal pieces) and the
+   chocolate bar. Lessons 2 and 3 reuse them.
+
+### Four touches, reused in lessons 2 and 3
+
+| Touch | Here | Later |
+|---|---|---|
+| **Swipe to cut** (cuts snap to dotted guides, so pieces are always equal) | Cut a roti into quarters | L2: re-cut quarters into eighths, see 1/2 = 2/4 = 4/8 |
+| **Tap** a piece | Eat a piece | Select pieces |
+| **Drag and snap** a piece | Build wholes; test whether a quarter fits an eighth | L2: lay 2/4 on 1/2; L3: re-cut, then combine |
+| **Choose** an answer | Guess, count, practice, check | Same |
+
+## The lesson, step by step (~6 minutes)
+
+Each step: Siva's line (one recording), what the child does, what answers back.
+Lines in *italics* are short cues played on a touch.
+
+### 1. Guess (20 s)
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 1.1 | Here's a puzzle. A roti is cut into 4 equal pieces. You eat 5 pieces. How much roti did you eat? | Chooses: **5/4** · "It can't be more than 1 roti" · **5/8** | No right or wrong. Their choice stays in a corner as "Your guess". |
+| 1.2 | Let's find out. | — | The roti slides in. |
+
+### 2. Cut and eat (~90 s)
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 2.1 | Here's a roti. Cut it into 4 equal pieces. Swipe across it, then across again. | Swipes twice along the dotted lines | *Crunch* on each cut. 4 pieces, gaps between them. |
+| 2.2 | Each piece is one quarter of the roti. Tap a piece. | Taps any piece | It wiggles and shows **1/4**. |
+| 2.3 | Tap the others. | Taps the other three | Each shows 1/4: all the same size. |
+| 2.4 | Now eat them, one at a time. | Taps pieces one by one | Each flies into "You ate" with a *munch*. Count under it: *one quarter… two quarters… three quarters… four quarters!* (1/4, 2/4, 3/4, 4/4) |
+| 2.5 | Four quarters. That's the whole roti! | — | 4/4 = 1 whole. Small cheer. |
+| 2.6 | Still hungry? Tap the plate for another roti. | Taps the plate | A second roti slides in, already cut into 4. |
+| 2.7 | Eat one more piece. | Taps a piece | *Munch.* "You ate" now has 5 pieces; the count shows **?** |
+
+### 3. What is five quarters? (~60 s)
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 3.1 | How many quarters did you eat? Count them. | Chooses 4 · **5** · 8 | Right: *chime*. Not 5: the eaten pieces light up one by one, counted aloud, then the choice is offered again. |
+| 3.2 | Five quarters. We write that as five over four. | — | **5/4** builds itself under the eaten pieces. |
+| 3.3 | Tap the four. | Taps the 4 | *The four tells you the size of each piece: quarters.* The 4 links to one piece. |
+| 3.4 | Now tap the five. | Taps the 5 | *The five tells you how many you ate.* The 5 links to all five pieces. |
+
+### 4. Why not 5/8? (~40 s)
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 4.1 | Lots of children say five over eight, because there are 8 pieces on the plates. So is each piece an eighth? Here's a roti cut into 8. Drag one of your pieces onto it. | Drags a quarter onto the roti cut into eighths | It covers **two** eighths, not one. *Too big!* |
+| 4.2 | Your piece covers two eighths. It's a quarter, not an eighth. So it's not five over eight. | — | 5/8 crosses out. |
+
+### 5. More than one whole (~40 s)
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 5.1 | Now put your five quarters back into rotis. Drag them onto the plate. | Drags the 5 pieces onto an empty roti outline | Each snaps in with a *click*. After four: the roti is whole, *chime*, label **1**. The fifth goes to a new outline: **1/4**. |
+| 5.2 | One whole roti, and one quarter more. Five over four is more than one whole! | — | 5/4 = 1 + 1/4. Cheer. |
+| 5.3 | Remember your guess? | — | "Your guess" comes back. Said 5/4: *You were right, and now you know why.* Anything else: *Now you know why it's five over four.* |
+
+### 6. Your turn: seven quarters (~60 s)
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 6.1 | Your turn. Eat seven quarters of a roti. | Taps pieces on two cut rotis (existing `build.1`; tap again to put one back) | Live count: 1/4 … 7/4. At 7/4: *chime*. |
+| 6.2 | Seven quarters. How many whole rotis is that? Drag them into rotis. | Drags the 7 pieces into outlines | First outline fills: **1**. Three left: **3/4**. |
+| 6.3 | One whole and three quarters. Seven over four! | — | 7/4 = 1 + 3/4. |
+
+### 7. Quick sort (~60 s)
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 7.1 | Now a quick game. Put each one in the right basket: less than one whole, exactly one, or more than one. | Drags cards into three baskets: 3/4, 4/4, 5/4, then 2/3, 3/3, 4/3 (the last three as chocolate bars) | Each card turns into its picture as it lands. Wrong basket: it slides back and shows its picture, then they try again. |
+| 7.2 | Did you spot the trick? Look at the top and the bottom. | — | The cards line up by basket. |
+| 7.3 | Top smaller than the bottom: less than one. The same: exactly one. Top bigger: more than one whole. | — | Each basket lights up as it's named. |
+
+### 8. Read a picture (~20 s)
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 8.1 | Each chocolate bar is one whole. How much is shaded? | Chooses 4/6 · **4/3** · 1/3 (existing `practise.1`) | Right: *chime*. Wrong: one line on why, as built. |
+
+### 9. End-of-lesson check (~40 s): scored, no hints, one try
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 9.1 | Two last questions. Just do your best. | — | — |
+| 9.2 | (reads the question) | `check.1b`: rotis in sixths, 7 shaded: 7/12 · **7/6** · 1/6 of a roti | Nothing shown. |
+| 9.3 | (reads the question) | `check.2`: Can 9/4 of a roti be real? **Yes: 2 rotis and 1/4 more** · No · Only as a decimal | Nothing shown. |
+| 9.4 | Well done! You finished lesson 1. | — | Confetti. "Lesson 1 ✓" on the progress bar. |
+
+### 10. Rating and hand-back
+
+| # | Siva says | Child does | Answers back |
+|---|---|---|---|
+| 10.1 | Did you like this lesson? | Taps a happy or sad face | — |
+| 10.2 | Now give the phone back to your mum or dad. | — | Parent's before/after (see below). |
+
+**Parent's before/after**, built from the child's own answers: "In the check:
+thought 5 quarters of roti was 5/8. After lesson 1: said 7 sixths is 7/6 ✓."
+If the end check fails, say so honestly: "Not there yet. This idea usually
+takes a few short sessions."
 
 ## What already exists
 
-The interactive parts were built in Dec as a tap-and-choose fix
-(`src/content/cures/not_above_one.cure.json`, behind `FIX_LIVE`; see
-`../free-first-fix.md`). The lesson reuses them as they are:
+From the December tap-and-choose fix (`src/content/cures/not_above_one.cure.json`):
+`confront.1` (step 1.1), `build.1` (6.1), `practise.1` (8.1), `check.1b` and
+`check.2` (9.2, 9.3), and the before/after screen. `practise.2` is dropped: the
+sort game covers it.
 
-| Id | Screen |
-|---|---|
-| `confront.1` | "Each roti is cut into 4 equal pieces. You eat 5 pieces. How much roti did you eat?" 5/4 · "It can't be more than 1 roti" · 5/8 |
-| `build.1` | Tap pieces on two rotis (quarters) to eat 7/4, with a live count |
-| `practise.1` | Two bars in thirds, 4 shaded: 4/6 · **4/3** · 1/3 |
-| `practise.2` | Which is more than 1 whole? 3/4 · **5/4** · 4/5 |
-| `check.1b` | Rotis in sixths, 7 shaded: 7/12 · **7/6** · 1/6 of a roti (no hints) |
-| `check.2` | Can 9/4 of a roti be real? **Yes: 2 rotis and 1/4 more** · No · Only as a decimal (no hints) |
-
-What's new: the two voiced explanations (below), the happy/sad face, and the
-lesson's events.
-
-## Running order
-
-| # | Part | Who | About |
-|---|---|---|---|
-| 1 | **Guess first:** `confront.1`, with no answer shown | Child | 20 s |
-| 2 | **Explanation A:** what 5/4 means (voiced, animated) | Siva's voice | 75 s |
-| 3 | **Your turn:** `build.1`, eat 7/4 of a roti | Child | 40 s |
-| 4 | **Explanation B:** wholes and leftovers, top vs bottom (voiced, animated) | Siva's voice | 40 s |
-| 5 | **Practice:** `practise.1`, `practise.2`, with instant feedback | Child | 60 s |
-| 6 | **End-of-lesson check:** `check.1b`, `check.2`, no hints, one try | Child | 40 s |
-| 7 | Happy or sad face | Child | 5 s |
-| 8 | "Give the phone back", then the before/after | Parent | — |
-
-Asking the question first (1), before anything is explained, makes the child
-commit to an answer. Explanation A then answers that exact question, so it
-lands. Their first answer is not scored.
-
-## Explanation A: what 5/4 means (~75 s)
-
-One line = one recording. The picture changes on each line, then the voice
-plays; the next line starts when the voice ends. So lines don't need to be timed
-to the animation, and any one line can be re-recorded on its own.
-
-| Line | Siva says | On screen |
-|---|---|---|
-| A01 | Let's look at that roti question together. | One roti slides in. |
-| A02 | This roti is cut into 4 equal pieces. | Three cut lines draw across it. |
-| A03 | Each piece is one quarter of the roti. We write that as one over four. | One piece lifts slightly; the label 1/4 appears next to it. |
-| A04 | Eat one piece: that's one quarter. | Piece 1 shades; counter shows **1/4**. |
-| A05 | Two pieces: two quarters. Three pieces: three quarters. | Pieces 2, then 3 shade; counter 2/4, 3/4. |
-| A06 | Four pieces: four quarters. That's the whole roti. | Piece 4 shades; counter **4/4**, then "= 1 whole". |
-| A07 | But you're still hungry. So here comes another roti, also cut into 4. | Second roti slides in beside the first, cut into quarters. |
-| A08 | You eat one more piece. | One piece of roti 2 shades. |
-| A09 | Now, how much roti have you eaten? | Pause, 2 s. Counter shows "?/?". |
-| A10 | Lots of children say five over eight, because there are 8 pieces on the plate. | "5/8" appears; all 8 pieces outline briefly. |
-| A11 | But the bottom number doesn't count the pieces on the plate. It tells you how big each piece is. | The 8 under 5/8 crosses out. The 4 in a 1/4 label glows. |
-| A12 | Each piece is still one quarter. You ate five quarters. | Each shaded piece shows "1/4" one after another, five times. |
-| A13 | Five quarters is five over four. | Counter: **5/4**. |
-| A14 | That's one whole roti, and one quarter more. | Roti 1 glows "1"; the extra piece glows "1/4"; under it: 5/4 = 1 + 1/4. |
-| A15 | So yes: a fraction can be more than 1. | "5/4 > 1" |
-| A16 | Your turn. You eat seven quarters. Tap the pieces. | Fades into `build.1`. |
-
-## Explanation B: wholes and leftovers (~40 s)
-
-| Line | Siva says | On screen |
-|---|---|---|
-| B01 | You ate seven quarters. Let's count them in wholes. | The 7/4 the child just made, still shaded. |
-| B02 | Four quarters make one whole roti. | Roti 1 glows; "4/4 = 1". |
-| B03 | Three quarters are left over. | The 3 shaded pieces of roti 2 glow; "3/4". |
-| B04 | So seven quarters is one whole and three quarters. | 7/4 = 1 + 3/4. |
-| B05 | It works with anything you cut equally. Here's a chocolate bar cut into 3 pieces. | A bar in thirds slides in. |
-| B06 | Four thirds is one whole bar, and one third more. | Bar 1 fills (3/3), a second bar gets one third: 4/3 = 1 + 1/3. |
-| B07 | Here's a quick way to tell. Look at the top and the bottom. | 3/4, 4/4, 5/4 in a row. |
-| B08 | Top smaller than the bottom: less than one whole. | 3/4 lights up, with its roti: less than 1. |
-| B09 | Top and bottom the same: exactly one whole. | 4/4 lights up: = 1. |
-| B10 | Top bigger than the bottom: more than one whole. | 5/4 lights up: more than 1. |
-| B11 | Let's try a couple. | Fades into `practise.1`. |
-
-## After the check
-
-- **The child** taps a happy or sad face: "Did you like this lesson?"
-- **The parent** gets the phone back ("Give the phone back to your parent")
-  and sees the before/after, built from the check's own answers, for example:
-  "In the check: thought 5 quarters of roti was 5/8. After lesson 1: said 7
-  sixths is 7/6 ✓". If the end check fails, say so honestly: "Not there yet.
-  This idea usually takes a few short sessions."
+New to build: swipe to cut, eat-and-count, drag and snap into wholes, the
+eighths overlay, the sort game, the voice-led step player, sounds, the
+progress bar, the rating, and these events: `lesson_step` (step id, ms),
+`lesson_hint_shown` (step id: where children get stuck), `lesson_checked`,
+`lesson_rated`.
 
 ## Recording notes for Siva
 
-- 27 lines, about 2 minutes of speech in all. Any phone's voice memo app is
-  fine; a quiet room with soft things around (a bedroom, not a kitchen).
-- Phone about 20 cm from your mouth, slightly to the side.
-- One file per line, named by its line number (A01, A02 … B11). Leave a second
-  of silence before and after; it gets trimmed.
-- Talk as you would to your own child at the table: warm and unhurried. Pause
-  at the full stops.
-- Say "five over four" (or "five by four", if that's what children here hear
-  at school; choose one and use it every time). The words should match what
-  their teachers say.
-- Re-record any line freely. Nothing else has to change.
-
-## Introduction (Siva writes; about 60–90 s)
-
-This can't be drafted for Siva: it has to be Siva's own true story. Shape:
-
-1. Who: "I'm Siva. I'm an engineer, and I've been teaching my own child Class
-   6 maths."
-2. One real, specific moment where the child got stuck on fractions (what
-   they said or wrote).
-3. What made it click.
-4. What's next: "These lessons are what I made for my child. Now hand the
-   phone to yours."
-
-It's for the parent, so it plays before the hand-off, and it can be one
-recording.
+- 29 lines plus about 6 short cues ("one quarter", "too big!" …),
+  about 345 words or 3 minutes of speech, plus the questions read aloud in the check. A computer voice stands in until they're recorded.
+- Any phone's voice memo app, in a quiet room with soft things around.
+- One file per line, named by its number (2.1, 3.3 …).
+- Talk as you would to your own child at the table: warm, unhurried.
+- Say "five over four" or "five by four", whichever children here hear at
+  school, and use it every time.
 
 ## To decide
 
-- **Language.** The check and the ads are in English. A Hindi or Telugu voice
-  version may suit many children better; it can come later, since each line is
-  separate.
-- **"five over four" or "five by four".**
-- **How it's built.** Proposed: the explanations as animations in the page
-  (the same roti drawings the child then taps), each step played with its
-  recorded line, rather than as video files. Smaller downloads on mobile data,
-  one look from explanation to hands-on, and a line can be re-recorded without
-  re-rendering a video.
+- **"over" or "by"** for reading fractions aloud.
+- **Language:** English first; a Hindi or Telugu voice later, line by line.
+- **The look:** 2–3 mockups of key moments (cutting, the five quarters, the
+  sort game) before building.
+- **"Mum or dad"** in 10.2, or another phrase that fits more families.
+
+The introduction (Siva's story) is made last; see `../free-lessons-plan.md`.

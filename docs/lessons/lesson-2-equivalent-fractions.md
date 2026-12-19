@@ -29,26 +29,26 @@ Lines in *italics* are short cues played on a touch.
 
 | # | Siva says | Child does | Answers back |
 |---|---|---|---|
-| 1.1 | Here's a puzzle. Asha's pizza is cut into 2 equal pieces, and she eats 1. Ravi's pizza is the same size, cut into 4, and he eats 2. Who ate more pizza? | Chooses: Asha · Ravi · **They ate the same** (two cut pizzas shown, nothing shaded) | No right or wrong. The guess stays in the corner. |
+| 1.1 | Here's a puzzle. Maya's pizza is cut into 2 equal pieces, and she eats 1. Sam's pizza is the same size, cut into 4, and he eats 2. Who ate more pizza? | Chooses: Maya · Sam · **They ate the same** (two cut pizzas shown, nothing shaded) | No right or wrong. The guess stays in the corner. |
 | 1.2 | Let's find out. | — | A pizza slides in. |
 
 ### 2. Cut it again (~90 s)
 
 | # | Siva says | Child does | Answers back |
 |---|---|---|---|
-| 2.1 | Here's Asha's pizza. Cut it in half: swipe down the middle. | Swipes once along the dotted line | *Crunch.* Two halves. |
-| 2.2 | Asha eats one half. Tap a half to put it on her plate. | Taps a half | It slides onto the plate. Label **1/2**. |
+| 2.1 | Here's Maya's pizza. Cut it in half: swipe down the middle. | Swipes once along the dotted line | *Crunch.* Two halves. |
+| 2.2 | Maya eats one half. Tap a half to put it on her plate. | Taps a half | It slides onto the plate. Label **1/2**. |
 | 2.3 | Now cut her half again. | Swipes across the half on the plate | *Crunch.* Two pieces. Each shows **1/4**. |
 | 2.4 | Is there more pizza on her plate now? | Chooses More · **The same** · Less | The two pieces slide together and fit the half's outline exactly. *Same amount!* (cue for any answer). |
 | 2.5 | Two quarters. Cut them again! | Swipes across the pieces | *Crunch.* Four pieces, each **1/8**. |
 | 2.6 | Four eighths. Still the same half! One half, two quarters, four eighths. Different pieces, same amount of pizza. | — | The three names line up under the plate: **1/2 = 2/4 = 4/8**. |
 
-### 3. Ravi's plate (~50 s)
+### 3. Sam's plate (~50 s)
 
 | # | Siva says | Child does | Answers back |
 |---|---|---|---|
-| 3.1 | Here's Ravi's pizza, cut into 4. He eats 2 pieces. Tap the two pieces he eats. | Taps two quarters | *Munch*, each flies to Ravi's plate. Count: *one quarter, two quarters*. |
-| 3.2 | Does Ravi have more than Asha? Drag his pieces onto Asha's half. | Drags 2 quarters onto the half's outline | Each snaps in with a *click*; the half fills exactly. *Chime.* |
+| 3.1 | Here's Sam's pizza, cut into 4. He eats 2 pieces. Tap the two pieces he eats. | Taps two quarters | *Munch*, each flies to Sam's plate. Count: *one quarter, two quarters*. |
+| 3.2 | Does Sam have more than Maya? Drag his pieces onto Maya's half. | Drags 2 quarters onto the half's outline | Each snaps in with a *click*; the half fills exactly. *Chime.* |
 | 3.3 | They fit exactly. Two quarters is the same as one half. | — | **2/4 = 1/2**. |
 | 3.4 | Remember your guess? | — | Said "the same": *You were right, and now you know why!* Anything else: *Now you know: they ate the same amount.* |
 
@@ -145,7 +145,8 @@ The Hindi voice (Aarti) is made from a Hindi copy of the lines, as in lesson 1.
   course with the same objects. Switching lesson 1 means redrawing the roti as
   a pizza and re-recording about 25 of its 59 lines (the ones that say
   "roti"); the Hindi voice is remade in minutes.
-- **The guess's names**, Asha and Ravi, or names that also work outside India.
+- ~~**The guess's names**~~ **Maya and Sam** (19 Dec): short, easy to say, and
+  familiar both in India and abroad.
 - **9.3** repeats 3/4 = 6/8 from section 6. Swap 6.x to 2/3 = 4/6 (bar cut in
   3, then 6) so the check is a fresh case, or keep the check identical to the
   fractions check item. Recommended: swap section 6 to 2/3 = 4/6.

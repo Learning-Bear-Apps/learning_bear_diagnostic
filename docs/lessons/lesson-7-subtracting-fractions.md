@@ -61,7 +61,7 @@ kinds of question: 5/6 − 1/3, and spotting Riya's "tops and bottoms" answer to
 | # | Says | Child does | Answers back |
 |---|---|---|---|
 | 5.1 | Taking away works just like adding. Make the pieces the same size, then take away the tops and keep the bottom. | — | 3/4 − 2/4 = 1/4, bottoms in teal. |
-| 5.2 | Four fifths take away one fifth? | Chooses **3/5** · 3/0 · 5/5 (pizza in fifths) | A reply for each; 5/5 is named as adding, and bigger than the start. |
+| 5.2 | Four fifths take away one fifth? | Chooses **3/5** · 3 · 5/5 (pizza in fifths) | A reply for each; 5/5 is named as adding, and bigger than the start. |
 
 ### 6. Your turn: chocolate (~70 s)
 
@@ -116,6 +116,4 @@ a line, re-voice it with `--only <id>`.
   lesson's own guess (3/4 − 1/2), not a check answer.
 - 8.2's right answer is 3/6, not 1/2; the lesson doesn't simplify (except in
   passing in lessons 2 and 3).
-- 5.2 offers 3/0 as the "tops and bottoms" answer to 4/5 − 1/5. It is a real
-  mistake children make, but a fraction over 0 hasn't been met; it may puzzle
-  more than teach.
+- The "forgot the bottom" option (a plain whole number) replaced an over-zero answer on 20 Dec: children haven't met a fraction over 0.

@@ -232,4 +232,5 @@ export const lesson6: Lesson = {
     ],
     gotIt: "Many children call any 4 pieces \"quarters\", or count only the leftover pieces for the bottom number. Your child now checks that the pieces are equal, and counts every piece in the whole: the base of every fraction idea.",
   },
+  next: { number: 7, title: "Taking away fractions" },
 };

@@ -280,7 +280,7 @@ const steps: Step[] = [
           <PartPizza cx={180} cy={110} r={95} n={4} k={3} />
           <text x={8} y={26} fontSize={20} fontWeight={900} fill={INK}>3/4 − 1/4</text>
         </>}
-        options={[{ id: "a", label: "2/4" }, { id: "b", label: "2/0" }, { id: "c", label: "4/4" }]} />
+        options={[{ id: "a", label: "2/4" }, { id: "b", label: "2" }, { id: "c", label: "4/4" }]} />
     ),
   }),
   S({

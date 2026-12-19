@@ -145,6 +145,8 @@ ideas underneath the first three, so they also shore up lessons 1–3:
 
 **Built 20 Dec** at `/lesson/4`, `/lesson/5` and `/lesson/6` (docs in `lessons/`), voiced in English and Hindi. Still locked on the course view: nothing links to them until payment opens them.
 
+**Lessons 7–10 built 20 Dec** (topics from the report's 2-week plan, `src/content/plan.ts`): 7 Taking away fractions, 8 Fractions of a quantity, 9 Mixed review, 10 Re-take the check (per-gap "first check / now" for the parent; the "first check" column needs the check to save its gaps in `localStorage.lb_check_found`, on Monday's list). Also locked on the course view.
+
 To decide: whether a child who doesn't have one of these gaps still gets that
 lesson (simplest: yes, as practice), and what comes after lesson 6.
 

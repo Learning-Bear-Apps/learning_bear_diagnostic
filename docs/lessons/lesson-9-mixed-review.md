@@ -86,7 +86,7 @@ whole → taking away → fraction of a number → check.
 | # | Says | Child does | Answers back |
 |---|---|---|---|
 | 8.1 | Taking away works like adding: same-size pieces, the bottom stays the same. | — | A pizza in eighths, 3 left; **5/8 − 2/8 = 3/8**. |
-| 8.2 | Anil has three quarters of a pizza and eats one quarter. How much is left? | **2/4** · 2/0 · 4/4 | Right: "two quarters, half a pizza". 2/0: "Don't take away the bottoms." 4/4: "He ate a piece, so less, not more." |
+| 8.2 | Anil has three quarters of a pizza and eats one quarter. How much is left? | **2/4** · 2 · 4/4 | Right: "two quarters, half a pizza". 2: "Two what? The pieces are still quarters." 4/4: "He ate a piece, so less, not more." |
 | 8.3 | For one third of twelve sweets, share them into three equal groups: four each. | — | Twelve sweets in three groups, one highlighted; **1/3 of 12 = 4**. |
 | 8.4 | Meera gives one quarter of her twelve sweets to Sam. How many? | **3** · 4 · 8 | Right: "four groups, three in each". Wrong: the sweets regroup into four boxes of three, with a hint. |
 
@@ -128,8 +128,6 @@ with the child's touches, about 6 minutes.
 - The check covers three of the most common gaps (above 1, equivalent,
   adding). Comparing, the number line, equal parts, taking away and fraction
   of a number are practised but not scored; lesson 10's re-check scores them.
-- 8.2 offers "2/0" as the take-away-the-bottoms answer. It's what children
-  write, but it isn't a number; swap it for another wrong answer if it
-  confuses.
+- The "forgot the bottom" option (a plain whole number) replaced an over-zero answer on 20 Dec: children haven't met a fraction over 0.
 - Sweets are drawn as wrapped sweets; lesson 8 may use another picture for
   sharing. Make them match once lesson 8 lands.

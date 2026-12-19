@@ -184,7 +184,7 @@ const steps: Step[] = [
           <text x={6} y={30} fontSize={20} fontWeight={900} fill={INK}>4/5 − 1/5</text>
         </>}
         why={{ a: L["5.2-a"], b: L["5.2-b"], c: L["5.2-c"] }}
-        options={[{ id: "a", label: "3/5" }, { id: "b", label: "3/0" }, { id: "c", label: "5/5" }]} />
+        options={[{ id: "a", label: "3/5" }, { id: "b", label: "3" }, { id: "c", label: "5/5" }]} />
     ),
   }),
 

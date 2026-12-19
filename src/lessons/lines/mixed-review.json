@@ -40,7 +40,7 @@
   "8.2": "Anil has three quarters of a pizza. He eats one quarter. How much pizza is left?",
   "8.2-stuck": "Count the pieces left after Anil eats one.",
   "8.2-right": "Yes! Three quarters take away one quarter is two quarters. That's half a pizza!",
-  "8.2-b": "Don't take away the bottoms. The pieces are still quarters. Try again.",
+  "8.2-b": "Two what? Two whole pizzas is far too much. The pieces are still quarters. Try again.",
   "8.2-c": "Anil ate a piece, so there's less pizza, not more. Try again.",
   "8.3": "Remember fractions of a number? For one third of twelve sweets, share them into three equal groups. One group is four sweets.",
   "8.4": "Meera has twelve sweets. She gives one quarter of them to Sam. How many sweets does Sam get?",

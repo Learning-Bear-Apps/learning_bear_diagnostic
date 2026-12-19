@@ -212,10 +212,12 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
   if (phase === "end") return <Course after={lesson.number} variant={variant} />;
 
   if (phase === "parent") {
-    return <ParentView lesson={lesson} memory={memory} onRated={(v) => {
+    const onRated = (v: "yes" | "no") => {
       track("parent_rated", { ...base, enjoyed: v });
       setPhase("end");
-    }} />;
+    };
+    const Custom = lesson.Parent;
+    return Custom ? <Custom memory={memory} onRated={onRated} /> : <ParentView lesson={lesson} memory={memory} onRated={onRated} />;
   }
 
   const View = step.View;

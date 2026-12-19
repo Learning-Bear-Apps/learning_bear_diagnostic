@@ -57,6 +57,12 @@ export interface Lesson {
     /** Shown when every check item is right. */
     gotIt: string;
   };
+  /**
+   * Optional: replaces the before/after cards of the parent's screen (lesson 10's
+   * re-check shows a row per gap). It must offer "Did your child enjoy this?"
+   * and call onRated. Lessons without it get the standard screen from `parent`.
+   */
+  Parent?: ComponentType<{ memory: Memory; onRated: (v: "yes" | "no") => void }>;
   /** The next lesson, offered at the very end. */
   next?: { number: number; title: string };
 }

@@ -57,8 +57,9 @@ This tests two things, one after the other:
    what changed, e.g. "In the check: thought 5/4 was impossible. After lesson 1:
    shaded 5/4 correctly." Then one question: "Did your child enjoy this?" This
    is the parent's proof that it works, and may be the strongest reason to pay.
-9. **The pay step**, after the three free lessons: a real payment that unlocks
-   lessons 4–6 at once (see "The pay step").
+9. **The pay step**, after the three free lessons. Stage 1: the locked-lessons
+   checkout, with no charge (see "Stage 1 checkout"). Stage 2: a real payment
+   that unlocks lessons 4–6 at once (see "The pay step").
 
 Lessons must be audio-visual and animated, not tap-and-choose screens.
 
@@ -72,9 +73,10 @@ After that, a new lesson comes out every few days until the program is complete.
   to end. This shows how long a lesson takes to make, and so how often new
   lessons can come out after lesson 6.
 - **Stage 1:** the introduction plus **free lessons 1–3**, shown to ad traffic.
-  No pay step yet: parents whose child finishes get "Lessons 4–6 are coming,
-  we'll message you on WhatsApp" (tap to ask). Measure engagement, the
-  end-of-lesson checks and the parent signals (see "What to measure"). Build lessons 4–6 meanwhile.
+  No real payment yet: parents whose child finishes lesson 3 see the
+  locked-lessons checkout (see "Stage 1 checkout"). Measure engagement, the
+  end-of-lesson checks and the parent signals (see "What to measure"). Build
+  lessons 4–6 meanwhile.
   - **Gate:** if children drop out partway through lesson 1, or few start
     lesson 2, fix lessons 1–3 before finishing 4–6. More lessons won't help.
 - **Stage 2:** once lessons 4–6 are ready, switch on the pay step: paying unlocks
@@ -175,7 +177,7 @@ Track per child (anonymous `sid`), per lesson, in `funnel_events`:
 | Child's verdict | `lesson_rated` (happy/sad) | Why they leave, not just when |
 | Parent's verdict | `parent_rated` | What the person who pays thinks |
 | Parent looked at the before/after | `progress_viewed` (shown), `progress_read` (stayed on it a few seconds, or opened the detail) | Does the parent care about visible progress, the main thing they'd pay for? |
-| Parent wants lessons 4–6 | `notify_requested` after lesson 3 (stage 1 only: "Tell me when lessons 4–6 open") | An early hint of payment, before the pay step exists |
+| Parent reaches for the locked lessons | `unlock_tapped`, then `checkout_pay_tapped` (stage 1 checkout, by price) | **The strongest payment signal without real money.** "Pay" is the step that counts |
 | Sees the offer / taps pay / pays | `pay_viewed`, `pay_clicked`, `paid` (from the payment provider's confirmation, not the browser) | **The answer to "would they pay?"** |
 | Refund asked | `refunded` | Whether the payment was a real yes |
 
@@ -196,16 +198,44 @@ parents ignore the before/after and don't ask about lessons 4–6, rethink the
 offer before stage 2.
 - Before/after read, as a share of parents shown it.
 - "Did your child enjoy this?" answered yes, as a share of parents asked.
-- "Tell me when lessons 4–6 open", as a share of parents whose child finished
-  lesson 3.
+- "Unlock" tapped, as a share of parents whose child finished lesson 3, by price.
+- **"Pay" pressed on the checkout**, as a share of parents whose child finished
+  lesson 3, by price.
 
 **Key number (stage 2):**
 - Paid, as a share of parents who saw the offer, by price. Report refunds
-  separately. Compare with the stage 1 "tell me" share to see how well that
-  hint predicted payment.
+  separately. Compare with the stage 1 "Pay pressed" share to see how well that
+  predicted real payment. Message the stage 1 parents who pressed "Pay" when
+  lessons 4–6 open, at the price they saw, and count them separately.
 
 Set target numbers for these before launch, so the result isn't judged after
 the fact.
+
+## Stage 1 checkout
+
+Agreed 19 Dec, in place of a "tell me when lessons 4–6 open" button. After
+lesson 3, the parent sees how close they are to paying, but no money moves.
+
+1. **The course view:** lessons 1–3 ticked, **lessons 4–6 locked**, and lessons
+   7–10 marked **"coming soon"**, not just locked, so the course doesn't promise
+   more than is built. The parent's price is shown (₹499 / ₹999 / ₹1,499, the
+   same split as the ad test).
+2. **"Unlock lessons 4–10: ₹999"** opens a checkout screen: the price, what's
+   included, and a **"Pay with UPI"** button.
+3. Pressing pay shows an honest screen: "Lessons 4–10 aren't open yet, so you
+   haven't been charged. We'll message you on WhatsApp the day they open, at
+   this price."
+
+**Not a payment that fails on purpose.** Sending parents to Razorpay for a
+payment designed to fail was considered and rejected:
+- Parents would believe they were paying, then think the payment or the
+  business was broken: the trust the lessons are meant to build is lost.
+- Payment providers expect real transactions on a live account; deliberate
+  failures may get it flagged before it's needed. (Their terms weren't
+  checked; treat this as a risk.)
+- A "failed" UPI payment can still debit the parent.
+- Reaching the gateway adds one tap, not commitment. Pressing "Pay" is the
+  signal; only real money is stronger, and that's stage 2.
 
 ## The pay step
 

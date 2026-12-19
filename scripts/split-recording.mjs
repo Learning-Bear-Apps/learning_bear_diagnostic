@@ -15,6 +15,9 @@
 //
 // Needs ffmpeg and whisper-cli (Homebrew: ffmpeg, whisper-cpp) and the model
 // ~/.cache/whisper/ggml-large-v3-turbo-q5_0.bin.
+//
+// CUT_FROM=<file> cuts the clips from a cleaned-up copy of the recording (same
+// timing), while the lines are still found in the original.
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync, readdirSync } from "node:fs";
@@ -119,7 +122,7 @@ for (const [id, m] of Object.entries(found)) {
   const w1 = words[m.end - 1];
   const start = Math.max((w0.opens ? pieces[w0.p][0] : w0.from) - 0.08, 0);
   const end = Math.min((w1.closes ? pieces[w1.p][1] : w1.to) + 0.15, total);
-  run("ffmpeg", ["-hide_banner", "-y", "-ss", start.toFixed(3), "-to", end.toFixed(3), "-i", input,
+  run("ffmpeg", ["-hide_banner", "-y", "-ss", start.toFixed(3), "-to", end.toFixed(3), "-i", process.env.CUT_FROM ?? input,
     "-af", "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.02,areverse,afade=t=in:d=0.06,areverse",
     "-ac", "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "64k", join(outDir, `${id}.mp3`)]);
   report.push(`${id.padEnd(11)} ${start.toFixed(1).padStart(6)}s–${end.toFixed(1).padStart(6)}s  ${Math.round(m.score * 100)}%  heard: ${words.slice(m.start, m.end).map((w) => w.n).join(" ")}`);

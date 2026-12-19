@@ -42,6 +42,24 @@ function pickVoice(): SpeechSynthesisVoice | null {
 
 const readingMs = (text: string) => 600 + text.split(/\s+/).length * 380;
 
+const clips = new Map<string, Promise<AudioBuffer>>();
+
+/** Fetch and decode a recording (once); call ahead of time to avoid a gap. */
+export function loadClip(url: string): Promise<AudioBuffer> {
+  if (!ctx) return Promise.reject(new Error("no audio"));
+  let p = clips.get(url);
+  if (!p) {
+    const c = ctx;
+    p = fetch(url).then((r) => {
+      if (!r.ok) throw new Error(`clip ${r.status}`);
+      return r.arrayBuffer();
+    }).then((b) => c.decodeAudioData(b));
+    p.catch(() => clips.delete(url));
+    clips.set(url, p);
+  }
+  return p;
+}
+
 export function stopVoice() {
   current?.stop();
   current = null;
@@ -61,12 +79,21 @@ export function speak(text: string, audioUrl?: string): Promise<void> {
     // Never hang the lesson on a voice that doesn't report its end.
     const guard = setTimeout(finish, readingMs(text) + 4000);
 
-    if (audioUrl) {
-      const a = new Audio(audioUrl);
-      a.onended = finish;
-      a.onerror = () => sayWithBrowser(text, finish);
-      current = { stop: () => { a.pause(); finish(); } };
-      a.play().catch(() => sayWithBrowser(text, finish));
+    if (audioUrl && ctx) {
+      // Through Web Audio, which the Start tap unlocked (iOS blocks <audio>
+      // that doesn't start from a tap).
+      let stopped = false;
+      current = { stop: () => { stopped = true; finish(); } };
+      loadClip(audioUrl).then((buf) => {
+        if (stopped || done || !ctx) return;
+        clearTimeout(guard);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.onended = finish;
+        current = { stop: () => { try { src.stop(); } catch { /* already ended */ } finish(); } };
+        src.start();
+      }).catch(() => { if (!stopped && !done) sayWithBrowser(text, finish); });
       return;
     }
     sayWithBrowser(text, finish);

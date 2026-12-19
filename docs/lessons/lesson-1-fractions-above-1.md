@@ -12,9 +12,13 @@ step, and the idea comes from what their own hands just did.
 
 **https://fractions.learningbear.app/lesson/1?v=test-siva** (nothing on the
 site links to it yet, and search engines are told to skip it). A computer voice
-reads the lines until Siva's recordings arrive: put each file at
-`public/lessons/fractions-above-1/<step id>.m4a` (e.g. `2.1.m4a`) and list the
-id in `recorded` in `src/lessons/lesson1.tsx`. On test links, `&at=7.1` opens
+reads any line that has no recording yet. Every spoken line (main lines, cues,
+"stuck" lines) is in `src/lessons/lines/fractions-above-1.json`; Siva reads them
+all in one take from `lesson-1-recording-sheet.md`, and
+`node scripts/split-recording.mjs <file>` cuts it into
+`public/lessons/fractions-above-1/<clip id>.mp3` and lists them in
+`fractions-above-1.recorded.json`. Change a line's words and its recording no
+longer matches, so it falls back to the computer voice until re-recorded. On test links, `&at=7.1` opens
 the lesson at a given step.
 
 Code: `src/lessons/` (the player, the four touches, the voice and sounds,

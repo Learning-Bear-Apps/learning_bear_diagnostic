@@ -36,7 +36,9 @@ export interface Lesson {
   id: string;
   number: number;
   title: string;
-  /** Line ids with a recording in public/lessons/<id>/<line id>.m4a. */
+  /** Every spoken line, by clip id (src/lessons/lines/<lesson id>.json). */
+  lines: Record<string, string>;
+  /** Clip ids with a recording at public/lessons/<lesson id>/<clip id>.mp3 (written by scripts/split-recording.mjs). */
   recorded: string[];
   sections: number;
   steps: Step[];

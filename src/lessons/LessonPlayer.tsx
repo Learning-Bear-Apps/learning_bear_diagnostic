@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { track } from "@/lib/track";
 import type { Lesson, Memory, StepApi } from "./types";
-import { play, speak, stopVoice, unlockAudio } from "./voice";
+import { loadClip, play, speak, stopVoice, unlockAudio } from "./voice";
 
 const STUCK_MS = 6000;
 const MAX_HINTS = 3;
@@ -34,7 +34,13 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
     return typeof s.say === "function" ? s.say(m) : s.say;
   }, [lesson.steps]);
   const armRef = useRef<() => void>(() => {});
-  const audioFor = useCallback((id: string) => (lesson.recorded.includes(id) ? `/lessons/${lesson.id}/${id}.m4a` : undefined), [lesson.id, lesson.recorded]);
+  // Siva's recording of a line, found by its words, when there is one.
+  const clipByText = useMemo(() => new Map(Object.entries(lesson.lines).map(([id, t]) => [t, id])), [lesson.lines]);
+  const audioFor = useCallback((text: string) => {
+    const id = clipByText.get(text);
+    return id && lesson.recorded.includes(id) ? `/lessons/${lesson.id}/${id}.mp3` : undefined;
+  }, [clipByText, lesson.id, lesson.recorded]);
+  const say = useCallback((text: string) => speak(text, audioFor(text)), [audioFor]);
 
   const next = useCallback(() => {
     clearTimeout(stuckTimer.current);
@@ -42,8 +48,8 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
     const m = memoryRef.current;
     track("lesson_finished", { ...base, passed: lesson.checkItems.every((id) => m[`check:${id}`] === true), guess: m.guess });
     setPhase("handback");
-    void speak("Now give the phone back to your mum or dad.");
-  }, [index, lesson.steps.length, lesson.checkItems, base]);
+    void say(lesson.lines.handback ?? "Now give the phone back to your mum or dad.");
+  }, [index, lesson.steps.length, lesson.checkItems, lesson.lines, base, say]);
 
   // Arm the "stuck?" timer: replay the gesture and a simpler line.
   const armStuck = useCallback(() => {
@@ -55,9 +61,9 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
       track("lesson_hint_shown", { ...base, step: lesson.steps[index].id, n: hints.current });
       setHintTick((t) => t + 1);
       setSpeaking(true);
-      void speak(lesson.steps[index].stuck ?? lineOf(index, memoryRef.current)).then(() => { setSpeaking(false); armRef.current(); });
+      void say(lesson.steps[index].stuck ?? lineOf(index, memoryRef.current)).then(() => { setSpeaking(false); armRef.current(); });
     }, STUCK_MS);
-  }, [base, index, lesson.steps, lineOf]);
+  }, [base, index, lesson.steps, lineOf, say]);
   useEffect(() => { armRef.current = armStuck; }, [armStuck]);
 
   // Each step: say the line, show the gesture, wait for the child.
@@ -73,7 +79,7 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
       setHintTick(0);
       setSpeaking(true);
       setTimeout(() => !cancelled && setHintTick(1), 700);
-      void speak(lineOf(index, memoryRef.current), audioFor(s.id)).then(() => {
+      void say(lineOf(index, memoryRef.current)).then(() => {
         if (cancelled) return;
         setSpeaking(false);
         lineDone.current = true;
@@ -83,7 +89,7 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
       });
     }, 250);
     return () => { cancelled = true; clearTimeout(t); clearTimeout(stuckTimer.current); };
-  }, [phase, index, lesson.steps, lineOf, audioFor, next, armStuck]);
+  }, [phase, index, lesson.steps, lineOf, say, next, armStuck]);
 
   useEffect(() => () => stopVoice(), []);
 
@@ -99,7 +105,7 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
     cue: async (text) => {
       clearTimeout(stuckTimer.current);
       setSpeaking(true);
-      await speak(text);
+      await say(text);
       setSpeaking(false);
       lineDone.current = true;
       if (!stepDone.current) armStuck();
@@ -118,7 +124,7 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
     if (phase !== "steps") return;
     clearTimeout(stuckTimer.current);
     setSpeaking(true);
-    void speak(lineOf(index, memoryRef.current), audioFor(step.id)).then(() => {
+    void say(lineOf(index, memoryRef.current)).then(() => {
       setSpeaking(false);
       lineDone.current = true;
       if (stepDone.current) setTimeout(next, 350);
@@ -144,6 +150,8 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
         </div>
         <BigButton onClick={() => {
           unlockAudio();
+          // Load the recordings in order, one at a time, while the lesson runs.
+          void lesson.recorded.reduce<Promise<unknown>>((p, id) => p.then(() => loadClip(`/lessons/${lesson.id}/${id}.mp3`).catch(() => undefined)), Promise.resolve());
           track("lesson_started", base);
           setPhase("steps");
         }}>Start</BigButton>

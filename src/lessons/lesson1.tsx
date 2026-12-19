@@ -11,6 +11,8 @@ import {
 } from "./blocks";
 import { INK, TEAL, TEAL_DARK, wedgePath } from "./art";
 import type { Lesson, Step, StepApi } from "./types";
+import L from "./lines/fractions-above-1.json";
+import recorded from "./lines/fractions-above-1.recorded.json";
 
 const Equation = ({ y, text }: { y: number; text: string }) => (
   <text className="lb-pop" x={180} y={y} textAnchor="middle" fontSize={32} fontWeight={900} fill={INK}>{text}</text>
@@ -44,8 +46,8 @@ const steps: Step[] = [
   // 1. Guess
   S({
     id: "1.1", section: 1,
-    say: "Here's a puzzle. A roti is cut into 4 equal pieces. You eat 5 pieces. How much roti did you eat?",
-    stuck: "Pick the one you think is right. It's only a guess.",
+    say: L["1.1"],
+    stuck: L["1.1-stuck"],
     View: ({ api }) => (
       <Choice api={api} item="confront.1" mode="guess"
         art={<>
@@ -60,52 +62,52 @@ const steps: Step[] = [
         ]} />
     ),
   }),
-  S({ id: "1.2", section: 1, say: "Let's find out.", auto: true, View: () => <Show><g className="lb-slide-in"><WholeRoti cx={180} cy={200} r={140} /></g></Show> }),
+  S({ id: "1.2", section: 1, say: L["1.2"], auto: true, View: () => <Show><g className="lb-slide-in"><WholeRoti cx={180} cy={200} r={140} /></g></Show> }),
 
   // 2. Cut and eat
   S({
     id: "2.1", section: 2,
-    say: "Here's a roti. Cut it into 4 equal pieces. Swipe down across it, then across again.",
-    stuck: "Swipe your finger along the dotted line.",
+    say: L["2.1"],
+    stuck: L["2.1-stuck"],
     View: ({ api }) => <CutRoti api={api} cuts={["v", "h"]} />,
   }),
   S({
-    id: "2.2", section: 2, say: "Each piece is one quarter of the roti. Tap a piece.", stuck: "Tap one of the pieces.",
+    id: "2.2", section: 2, say: L["2.2"], stuck: L["2.2-stuck"],
     View: ({ api }) => <RotiTable api={api} mode="label" rotis={1} target={1} tray={false} />,
   }),
   S({
-    id: "2.3", section: 2, say: "Tap the others.", stuck: "Tap the other pieces too.",
+    id: "2.3", section: 2, say: L["2.3"], stuck: L["2.3-stuck"],
     View: ({ api }) => <RotiTable api={api} mode="label" rotis={1} labelled={1} target={4} tray={false} />,
   }),
   S({
-    id: "2.4", section: 2, say: "Now eat them, one at a time.", stuck: "Tap a piece to eat it.",
-    View: ({ api }) => <RotiTable api={api} mode="eat" rotis={1} target={4} cues={["One quarter.", "Two quarters.", "Three quarters.", "Four quarters!"]} />,
+    id: "2.4", section: 2, say: L["2.4"], stuck: L["2.4-stuck"],
+    View: ({ api }) => <RotiTable api={api} mode="eat" rotis={1} target={4} cues={[L["2.4-cue1"], L["2.4-cue2"], L["2.4-cue3"], L["2.4-cue4"]]} />,
   }),
   S({
-    id: "2.5", section: 2, say: "Four quarters. That's the whole roti!", auto: true,
+    id: "2.5", section: 2, say: L["2.5"], auto: true,
     View: FourQuarters,
   }),
   S({
-    id: "2.6", section: 2, say: "Still hungry? Tap the plate for another roti.", stuck: "Tap the empty plate.",
+    id: "2.6", section: 2, say: L["2.6"], stuck: L["2.6-stuck"],
     View: ({ api }) => <RotiTable api={api} mode="addRoti" rotis={2} eaten={4} />,
   }),
   S({
-    id: "2.7", section: 2, say: "Eat one more piece.", stuck: "Tap a piece of the new roti.",
+    id: "2.7", section: 2, say: L["2.7"], stuck: L["2.7-stuck"],
     View: ({ api }) => <RotiTable api={api} mode="eat" rotis={2} eaten={4} target={5} hideCount />,
   }),
 
   // 3. What is five quarters?
   S({
-    id: "3.1", section: 3, say: "How many quarters did you eat? Count them.", stuck: "Count the pieces in You ate.",
+    id: "3.1", section: 3, say: L["3.1"], stuck: L["3.1-stuck"],
     View: ({ api }) => (
       <Choice api={api} item="count.5" mode="count" correct="5"
         art={<EatenTray count={5} label="?" y={40} />}
-        why={{ "4": "Count again: one, two, three, four, five.", "8": "Count again: one, two, three, four, five." }}
+        why={{ "4": L["3.1-again"], "8": L["3.1-again"] }}
         options={[{ id: "4", label: "4" }, { id: "5", label: "5" }, { id: "8", label: "8" }]} />
     ),
   }),
   S({
-    id: "3.2", section: 3, say: "Five quarters. We write that as five over four.", auto: true,
+    id: "3.2", section: 3, say: L["3.2"], auto: true,
     View: () => (
       <Show>
         <EatenTray count={5} label="" y={8} glow="all" />
@@ -114,23 +116,23 @@ const steps: Step[] = [
     ),
   }),
   S({
-    id: "3.3", section: 3, say: "Tap the four.", stuck: "Tap the number at the bottom, the four.",
-    View: ({ api }) => <TapFraction api={api} n={5} d={4} target="d" eaten={5} cue="The four tells you the size of each piece. Quarters." />,
+    id: "3.3", section: 3, say: L["3.3"], stuck: L["3.3-stuck"],
+    View: ({ api }) => <TapFraction api={api} n={5} d={4} target="d" eaten={5} cue={L["3.3-cue"]} />,
   }),
   S({
-    id: "3.4", section: 3, say: "Now tap the five.", stuck: "Tap the number on top, the five.",
-    View: ({ api }) => <TapFraction api={api} n={5} d={4} target="n" eaten={5} doneBefore="d" cue="The five tells you how many you ate." />,
+    id: "3.4", section: 3, say: L["3.4"], stuck: L["3.4-stuck"],
+    View: ({ api }) => <TapFraction api={api} n={5} d={4} target="n" eaten={5} doneBefore="d" cue={L["3.4-cue"]} />,
   }),
 
   // 4. Why not 5/8?
   S({
     id: "4.1", section: 4,
-    say: "Lots of children say five over eight, because there are 8 pieces on the plates. So is each piece an eighth? Here's a roti cut into 8. Drag one of your pieces onto it.",
-    stuck: "Drag your piece onto the roti.",
-    View: ({ api }) => <QuarterOnEighths api={api} cue="Too big!" />,
+    say: L["4.1"],
+    stuck: L["4.1-stuck"],
+    View: ({ api }) => <QuarterOnEighths api={api} cue={L["4.1-cue"]} />,
   }),
   S({
-    id: "4.2", section: 4, say: "Your piece covers two eighths. It's a quarter, not an eighth. So it's not five over eight.", auto: true,
+    id: "4.2", section: 4, say: L["4.2"], auto: true,
     View: () => (
       <Show>
         {Array.from({ length: 8 }, (_, i) => <Piece key={i} cx={180} cy={150} r={118} i={i} n={8} gap={0} highlight={i < 2} />)}
@@ -147,18 +149,18 @@ const steps: Step[] = [
 
   // 5. More than one whole
   S({
-    id: "5.1", section: 5, say: "Now put your five quarters back into rotis. Drag them onto the plates.", stuck: "Drag a piece up onto the plate.",
+    id: "5.1", section: 5, say: L["5.1"], stuck: L["5.1-stuck"],
     View: ({ api }) => <Assemble api={api} count={5} />,
   }),
   S({
-    id: "5.2", section: 5, say: "One whole roti, and one quarter more. Five over four is more than one whole!", auto: true,
+    id: "5.2", section: 5, say: L["5.2"], auto: true,
     View: () => <Wholes wholes={1} rest={1} equation="5/4 = 1 + 1/4" />,
   }),
   S({
     id: "5.3", section: 5, auto: true,
     say: (m) => (m.guess === "5/4"
-      ? "Remember your guess? You said five over four. You were right, and now you know why!"
-      : "Remember your guess? Now you know why it's five over four."),
+      ? L["5.3-right"]
+      : L["5.3-other"]),
     View: ({ api }) => (
       <Show height={300}>
         <text x={180} y={30} textAnchor="middle" fontSize={16} fontWeight={800} fill="#4d605c">You guessed {String(api.memory.guess ?? "")}</text>
@@ -171,28 +173,28 @@ const steps: Step[] = [
 
   // 6. Your turn: seven quarters
   S({
-    id: "6.1", section: 6, say: "Your turn. Choose seven quarters of a roti. Tap the pieces.", stuck: "Tap pieces until you have seven.",
+    id: "6.1", section: 6, say: L["6.1"], stuck: L["6.1-stuck"],
     View: ({ api }) => <RotiTable api={api} mode="select" rotis={2} target={7} />,
   }),
   S({
-    id: "6.2", section: 6, say: "Seven quarters. How many whole rotis is that? Drag them into rotis.", stuck: "Drag each piece onto a plate.",
+    id: "6.2", section: 6, say: L["6.2"], stuck: L["6.2-stuck"],
     View: ({ api }) => <Assemble api={api} count={7} />,
   }),
   S({
-    id: "6.3", section: 6, say: "One whole and three quarters. Seven over four!", auto: true,
+    id: "6.3", section: 6, say: L["6.3"], auto: true,
     View: () => <Wholes wholes={1} rest={3} equation="7/4 = 1 + 3/4" />,
   }),
 
   // 7. Quick sort
   S({
     id: "7.1", section: 7,
-    say: "Now a quick game. Put each one in the right basket: less than one whole, exactly one, or more than one.",
-    stuck: "Drag a card down into a basket.",
+    say: L["7.1"],
+    stuck: L["7.1-stuck"],
     View: ({ api }) => <SortGame api={api} cards={[{ n: 3, d: 4 }, { n: 4, d: 4 }, { n: 5, d: 4 }, { n: 2, d: 3 }, { n: 3, d: 3 }, { n: 4, d: 3 }]} />,
   }),
   S({
     id: "7.2", section: 7, auto: true,
-    say: "Did you spot the trick? Look at the top and the bottom. Top smaller than the bottom: less than one. The same: exactly one. Top bigger: more than one whole.",
+    say: L["7.2"],
     View: () => (
       <Show height={380}>
         {[["3", "4", "Less than 1", "top smaller"], ["4", "4", "Exactly 1", "the same"], ["5", "4", "More than 1", "top bigger"]].map(([n, d, label, rule], b) => (
@@ -212,23 +214,23 @@ const steps: Step[] = [
 
   // 8. Read a picture
   S({
-    id: "8.1", section: 8, say: "Each chocolate bar is one whole. How much is shaded?", stuck: "Count the shaded pieces. Each bar is cut into 3.",
+    id: "8.1", section: 8, say: L["8.1"], stuck: L["8.1-stuck"],
     View: ({ api }) => (
       <Choice api={api} item="practise.1" mode="practice" correct="b"
         art={<><Bar x={60} y={40} w={240} h={64} n={3} shaded={3} /><Bar x={60} y={130} w={240} h={64} n={3} shaded={1} /></>}
         why={{
-          b: "Right! Each piece is one third of a bar. Four pieces make four over three, more than one bar.",
-          a: "Not quite. Each piece is one third of one bar, so four pieces make four over three.",
-          c: "Look again: four pieces are shaded, not one.",
+          b: L["8.1-right"],
+          a: L["8.1-a"],
+          c: L["8.1-c"],
         }}
         options={[{ id: "a", label: "4/6" }, { id: "b", label: "4/3" }, { id: "c", label: "1/3" }]} />
     ),
   }),
 
   // 9. End-of-lesson check: scored, no hints shown
-  S({ id: "9.1", section: 9, say: "Two last questions. Just do your best.", auto: true, View: () => <div className="flex-1" /> }),
+  S({ id: "9.1", section: 9, say: L["9.1"], auto: true, View: () => <div className="flex-1" /> }),
   S({
-    id: "9.2", section: 9, say: "Each piece is one sixth of a roti. How much roti is there?",
+    id: "9.2", section: 9, say: L["9.2"],
     View: ({ api }) => (
       <Choice api={api} item="check.1b" mode="check" correct="b"
         art={<SixthsPicture />}
@@ -236,7 +238,7 @@ const steps: Step[] = [
     ),
   }),
   S({
-    id: "9.3", section: 9, say: "Can nine over four of a roti be real?",
+    id: "9.3", section: 9, say: L["9.3"],
     View: ({ api }) => (
       <Choice api={api} item="check.2" mode="check" correct="a"
         options={[
@@ -247,12 +249,12 @@ const steps: Step[] = [
     ),
   }),
   S({
-    id: "9.4", section: 9, say: "Well done! You finished lesson 1.", auto: true,
+    id: "9.4", section: 9, say: L["9.4"], auto: true,
     View: Finished,
   }),
 
   // 10. Rating (the hand-back and parent screen come after, in the player)
-  S({ id: "10.1", section: 10, say: "Did you like this lesson?", stuck: "Tap a face.", View: ({ api }) => <Rate api={api} /> }),
+  S({ id: "10.1", section: 10, say: L["10.1"], stuck: L["10.1-stuck"], View: ({ api }) => <Rate api={api} /> }),
 ];
 
 /** check.1b as rotis: two rotis cut into sixths, 7 pieces there. */
@@ -302,7 +304,8 @@ export const lesson1: Lesson = {
   id: "fractions-above-1",
   number: 1,
   title: "Fractions bigger than 1",
-  recorded: [],
+  lines: L,
+  recorded,
   sections: 10,
   steps,
   checkItems: ["check.1b", "check.2"],

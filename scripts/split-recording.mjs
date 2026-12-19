@@ -16,8 +16,11 @@
 // Needs ffmpeg and whisper-cli (Homebrew: ffmpeg, whisper-cpp) and the model
 // ~/.cache/whisper/ggml-large-v3-turbo-q5_0.bin.
 //
-// CUT_FROM=<file> cuts the clips from a cleaned-up copy of the recording (same
-// timing), while the lines are still found in the original.
+// The clips are cut from a cleaned-up copy of the recording: clipped peaks
+// repaired, rumble cut, and the room's own noise (fan, AC, traffic) learned
+// from the longest pause and removed everywhere, under the voice too, with a
+// gentle gate between words. Each clip is then set to -16 LUFS. Pausing for a
+// few seconds before the first line gives it a clean sample of the room.
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync, readdirSync } from "node:fs";
@@ -51,6 +54,27 @@ for (const m of sdLog.matchAll(/silence_(start|end): ([\d.]+)/g)) {
   else speechFrom = t;
 }
 if (total - speechFrom > 0.15) pieces.push([speechFrom, total]);
+
+// 1b. Clean up the recording. The noise is learned from the longest pause
+// (at most 10 s of it, a little in from each end so no breath gets in).
+let quiet = [0, 0];
+for (let k = 0; k <= pieces.length; k++) {
+  const a = k === 0 ? 0 : pieces[k - 1][1];
+  const b = k === pieces.length ? total : pieces[k][0];
+  if (b - a > quiet[1] - quiet[0]) quiet = [a, b];
+}
+const qFrom = quiet[0] + 0.15;
+const qTo = Math.min(quiet[1] - 0.15, qFrom + 10);
+if (qTo - qFrom < 0.5) console.warn("No pause of a second or more: noise removal will be weak.");
+const clean = join(tmp, "clean.wav");
+run("ffmpeg", ["-hide_banner", "-y", "-i", input, "-ac", "1", "-ar", "48000", "-af", [
+  "adeclip=w=55:o=75:a=8:t=10",
+  "highpass=f=80",
+  `asendcmd=c='${qFrom.toFixed(2)} afftdn sn start; ${qTo.toFixed(2)} afftdn sn stop'`,
+  "afftdn=nr=24:nf=-62:tn=0",
+  "agate=threshold=0.01:ratio=3:range=0.25:attack=5:release=150",
+].join(","), clean]);
+console.log(`Room noise learned from ${qFrom.toFixed(1)}s–${qTo.toFixed(1)}s.`);
 
 // 2. Transcribe each piece (one Whisper run for all of them). The transcript
 // is kept, by the file's size and date, so a re-run is quick.
@@ -122,7 +146,7 @@ for (const [id, m] of Object.entries(found)) {
   const w1 = words[m.end - 1];
   const start = Math.max((w0.opens ? pieces[w0.p][0] : w0.from) - 0.08, 0);
   const end = Math.min((w1.closes ? pieces[w1.p][1] : w1.to) + 0.15, total);
-  run("ffmpeg", ["-hide_banner", "-y", "-ss", start.toFixed(3), "-to", end.toFixed(3), "-i", process.env.CUT_FROM ?? input,
+  run("ffmpeg", ["-hide_banner", "-y", "-ss", start.toFixed(3), "-to", end.toFixed(3), "-i", clean,
     "-af", "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.02,areverse,afade=t=in:d=0.06,areverse",
     "-ac", "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "64k", join(outDir, `${id}.mp3`)]);
   report.push(`${id.padEnd(11)} ${start.toFixed(1).padStart(6)}s–${end.toFixed(1).padStart(6)}s  ${Math.round(m.score * 100)}%  heard: ${words.slice(m.start, m.end).map((w) => w.n).join(" ")}`);

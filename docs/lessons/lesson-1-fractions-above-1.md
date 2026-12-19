@@ -20,11 +20,18 @@ step, and the idea comes from what their own hands just did.
    written only after the child has eaten five quarters.
 5. **Guess first, then find out.** The child commits to an answer before
    anything is explained, and the lesson comes back to that guess.
-6. **Stuck for 6 seconds?** The voice repeats the instruction more simply and a
-   hand shows the gesture. Nothing is ever marked wrong during the lesson;
-   only the end-of-lesson check is scored.
+6. **Every action is shown before the child does it.** As each step starts, a
+   hand plays the gesture once (the swipe, the tap, the drag) while the voice
+   asks for it. **Stuck for 6 seconds?** The voice repeats the instruction more
+   simply and the hand plays again. Nothing is ever marked wrong during the
+   lesson; only the end-of-lesson check is scored.
 7. **Same objects everywhere:** the roti (cut into equal pieces) and the
    chocolate bar. Lessons 2 and 3 reuse them.
+
+8. **The voice can't be turned off.** It guides every step, so there is no
+   mute. The speaker at the top pulses while the voice plays; tapping it plays
+   the line again (there is no separate "Hear it again" button). The words also
+   show in the speech bubble, for a phone whose sound is low.
 
 ### Four touches, reused in lessons 2 and 3
 
@@ -153,8 +160,14 @@ progress bar, the rating, and these events: `lesson_step` (step id, ms),
 
 - **"over" or "by"** for reading fractions aloud.
 - **Language:** English first; a Hindi or Telugu voice later, line by line.
-- **The look:** 2–3 mockups of key moments (cutting, the five quarters, the
-  sort game) before building.
+- ~~**The look**~~ **Agreed 19 Dec** from three mockups (cutting, tap the 4,
+  the sort game): the fractions check's teal and rounded font, the progress bar
+  at the top, the pulsing speaker that replays the line, a hand previewing
+  every action. Mockups: https://claude.ai/artifact/8bnWQQ2MJebiBQot6qu1B3
+  (private to Siva).
+- **Mascot: not in v1.** A Learning Bear character that acts out the steps is
+  an engagement lever to try only if lessons 1–3 don't hold children. It would
+  need about 10 consistent animations (e.g. made with Higgsfield).
 - **"Mum or dad"** in 10.2, or another phrase that fits more families.
 
 The introduction (Siva's story) is made last; see `../free-lessons-plan.md`.

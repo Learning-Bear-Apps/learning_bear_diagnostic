@@ -150,6 +150,11 @@ lesson (simplest: yes, as practice), and what comes after lesson 6.
 
 This decides how long each lesson takes, so settle it first.
 
+**Look and feel agreed 19 Dec** (see `lessons/lesson-1-fractions-above-1.md`,
+"Rules for every lesson"): voice-led steps where the child does each action,
+a hand previewing every gesture, no mute. **No mascot in v1:** a Learning Bear
+character is held back as an engagement fix if lessons 1–3 don't hold children.
+
 - **Voice: Siva's own** (decided 19 Dec). It adds authenticity and ties the
   lessons to the introduction and the trust it builds.
 - **Animation:** Manim (already set up in `learning-bear-tools`), a video tool,

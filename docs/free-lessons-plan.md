@@ -235,6 +235,20 @@ lesson 3, the parent sees how close they are to paying, but no money moves.
    haven't been charged. We'll message you on WhatsApp the day they open, at
    this price."
 
+**Built 19 Dec** (`src/lessons/Course.tsx`; also at `/lessons`). Shown after
+**every** lesson, not only lesson 3, once the parent has rated it: the next
+free lesson is the main button, "Unlock lessons 4–10" the second, and tapping
+a locked lesson also opens the checkout. The parent's price is the one the
+check gave this phone (`lb_price`), or a new random one from the same three.
+If this phone hasn't given a WhatsApp number yet, the no-charge screen asks
+for one (saved to `leads` like the check's sign-up; a number saved here keeps
+the gaps saved with it earlier). Events, each with `after` (the lesson just
+finished, or null on `/lessons`), `price` and `variant`: `course_viewed`,
+`unlock_tapped` (`how`: button or locked_row), `checkout_pay_tapped`,
+`checkout_contact_started`, `checkout_contact_saved`, `lesson_next_clicked`
+(`from`: course, course_row, course_redo). Count the plan's "Pay pressed after
+lesson 3" with `after = 3`; taps after lessons 1 and 2 are counted apart.
+
 **Not a payment that fails on purpose.** Sending parents to Razorpay for a
 payment designed to fail was considered and rejected:
 - Parents would believe they were paying, then think the payment or the

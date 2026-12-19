@@ -1,0 +1,65 @@
+// The parent's price and progress, kept on the phone so the check, the lessons
+// and the course view all show the same price.
+
+/** Price test: each visitor without ?p= is given one of these, at random, once. */
+export const INR_PRICES = [499, 999, 1499];
+
+/** This phone's price: the one already given, or a new random one, saved. */
+export function assignedPrice(): number {
+  try {
+    const saved = Number(localStorage.getItem("lb_price"));
+    if (INR_PRICES.includes(saved)) return saved;
+    const pick = INR_PRICES[Math.floor(Math.random() * INR_PRICES.length)];
+    localStorage.setItem("lb_price", String(pick));
+    return pick;
+  } catch {
+    return 999;
+  }
+}
+
+/** Keep a price that came from the ad link, so the lessons show the same one. */
+export function keepPrice(amount: number) {
+  try { if (INR_PRICES.includes(amount)) localStorage.setItem("lb_price", String(amount)); } catch { /* private mode */ }
+}
+
+export const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+
+const SIGNED_UP = "lb_signed_up";
+const DONE = "lb_lessons_done";
+
+/** Remember that this phone's parent gave a contact (never the contact itself). */
+export function markSignedUp() {
+  try { localStorage.setItem(SIGNED_UP, "1"); } catch { /* private mode */ }
+}
+export function hasSignedUp(): boolean {
+  try { return localStorage.getItem(SIGNED_UP) === "1"; } catch { return false; }
+}
+
+/** Lesson numbers finished on this phone. */
+export function lessonsDone(): number[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(DONE) ?? "[]");
+    return Array.isArray(v) ? v.filter((n): n is number => typeof n === "number") : [];
+  } catch {
+    return [];
+  }
+}
+export function markLessonDone(n: number) {
+  try {
+    const done = lessonsDone();
+    if (!done.includes(n)) localStorage.setItem(DONE, JSON.stringify([...done, n].sort((a, b) => a - b)));
+  } catch { /* private mode */ }
+}
+
+/** The ad label (?v=), remembered across visits. */
+export function rememberedVariant(fromUrl: string | null): string | undefined {
+  try {
+    if (fromUrl) {
+      localStorage.setItem("lb_v", fromUrl.slice(0, 40));
+      return fromUrl;
+    }
+    return localStorage.getItem("lb_v") ?? undefined;
+  } catch {
+    return fromUrl ?? undefined;
+  }
+}

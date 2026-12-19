@@ -7,6 +7,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { track } from "@/lib/track";
+import { markLessonDone } from "@/lib/price";
+import { Course } from "./Course";
 import type { Lesson, Memory, StepApi } from "./types";
 import { loadClip, play, speak, stopVoice, unlockAudio } from "./voice";
 
@@ -76,9 +78,10 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
     if (index + 1 < lesson.steps.length) { setIndex(index + 1); return; }
     const m = memoryRef.current;
     track("lesson_finished", { ...base, passed: lesson.checkItems.every((id) => m[`check:${id}`] === true), guess: m.guess });
+    markLessonDone(lesson.number);
     setPhase("handback");
     void say(lesson.lines.handback ?? "Now give the phone back to your mum or dad.");
-  }, [index, lesson.steps.length, lesson.checkItems, lesson.lines, base, say]);
+  }, [index, lesson.steps.length, lesson.checkItems, lesson.lines, lesson.number, base, say]);
 
   // Arm the "stuck?" timer: replay the gesture and a simpler line.
   const armStuck = useCallback(() => {
@@ -206,14 +209,12 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
     );
   }
 
-  if (phase === "parent" || phase === "end") {
-    return <ParentView lesson={lesson} memory={memory} done={phase === "end"} onRated={(v) => {
+  if (phase === "end") return <Course after={lesson.number} variant={variant} />;
+
+  if (phase === "parent") {
+    return <ParentView lesson={lesson} memory={memory} onRated={(v) => {
       track("parent_rated", { ...base, enjoyed: v });
       setPhase("end");
-    }} onNext={() => {
-      if (!lesson.next) return;
-      track("lesson_next_clicked", { ...base, next: lesson.next.number });
-      router.push(`/lesson/${lesson.next.number}?v=${encodeURIComponent(variant)}`);
     }} />;
   }
 
@@ -256,8 +257,8 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
   );
 }
 
-function ParentView({ lesson, memory, done, onRated, onNext }: {
-  lesson: Lesson; memory: Memory; done: boolean; onRated: (v: "yes" | "no") => void; onNext: () => void;
+function ParentView({ lesson, memory, onRated }: {
+  lesson: Lesson; memory: Memory; onRated: (v: "yes" | "no") => void;
 }) {
   const checks = lesson.checkItems.map((id) => memory[`check:${id}`] === true);
   const passed = checks.every(Boolean);
@@ -284,24 +285,11 @@ function ParentView({ lesson, memory, done, onRated, onNext }: {
         </p>
       </div>
       <div className="mt-auto pt-6">
-        {done ? (
-          lesson.next ? (
-            <>
-              <p className="mb-3 text-center text-base font-bold">Thank you! Ready for the next one?</p>
-              <BigButton onClick={onNext}>Start lesson {lesson.next.number}: {lesson.next.title}</BigButton>
-            </>
-          ) : (
-            <p className="rounded-2xl bg-[var(--lb-teal-soft)] p-4 text-center text-base font-bold">Thank you! The next lesson is coming soon.</p>
-          )
-        ) : (
-          <>
-            <p className="mb-3 text-center text-lg font-extrabold">Did your child enjoy this?</p>
-            <div className="grid grid-cols-2 gap-3">
-              <BigButton onClick={() => onRated("yes")}>Yes</BigButton>
-              <BigButton kind="ghost" onClick={() => onRated("no")}>Not really</BigButton>
-            </div>
-          </>
-        )}
+        <p className="mb-3 text-center text-lg font-extrabold">Did your child enjoy this?</p>
+        <div className="grid grid-cols-2 gap-3">
+          <BigButton onClick={() => onRated("yes")}>Yes</BigButton>
+          <BigButton kind="ghost" onClick={() => onRated("no")}>Not really</BigButton>
+        </div>
       </div>
     </Shell>
   );

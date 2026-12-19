@@ -16,6 +16,7 @@ import { SceneView } from "@/components/SceneView";
 import { diagnose, isCorrect, type Answer } from "@/lib/diagnose";
 import type { Beat, FractionProps, FractionValue, OptionWidget, Scene, SelectState } from "@/lib/scene";
 import { getSessionId, track, watchErrors } from "@/lib/track";
+import { assignedPrice, keepPrice, markSignedUp, rememberedVariant } from "@/lib/price";
 
 const ITEMS = itemsJson as Scene[];
 
@@ -32,41 +33,23 @@ interface FixAnswer { itemId: string; beat: Beat; optionId: string | null; corre
 
 /** Price comes from the ad URL, e.g. ?p=499 or ?p=19&c=USD, one value per ad set. */
 // Price test: with no ?p= in the link, each visitor is randomly given one of
-// these prices, kept in localStorage so a returning visitor sees the same one.
-const INR_PRICES = [499, 999, 1499];
-
-function assignedPrice(): number {
-  try {
-    const saved = Number(localStorage.getItem("lb_price"));
-    if (INR_PRICES.includes(saved)) return saved;
-    const pick = INR_PRICES[Math.floor(Math.random() * INR_PRICES.length)];
-    localStorage.setItem("lb_price", String(pick));
-    return pick;
-  } catch {
-    return 999;
-  }
-}
+// INR_PRICES (src/lib/price.ts), kept in localStorage so a returning visitor
+// sees the same one, in the lessons too.
 
 // Ad label (?v=): remembered so a reload, back-navigation or a later return
 // without the query string is still credited to the ad the visitor came from.
-function adVariant(fromUrl: string | null): string | undefined {
-  try {
-    if (fromUrl) {
-      localStorage.setItem("lb_v", fromUrl.slice(0, 40));
-      return fromUrl;
-    }
-    return localStorage.getItem("lb_v") ?? undefined;
-  } catch {
-    return fromUrl ?? undefined;
-  }
-}
+const adVariant = rememberedVariant;
 
 function usePrice() {
   const sp = useSearchParams();
   const currency = sp.get("c")?.toUpperCase() === "USD" ? "USD" : "INR";
   const raw = Number(sp.get("p"));
   const fromUrl = Number.isFinite(raw) && raw > 0 && raw < 100000 ? Math.round(raw) : null;
-  const [random] = useState(() => (currency === "INR" && fromUrl === null ? assignedPrice() : null));
+  const [random] = useState(() => {
+    if (currency !== "INR") return null;
+    if (fromUrl !== null) { keepPrice(fromUrl); return null; }
+    return assignedPrice();
+  });
   const amount = fromUrl ?? random ?? 19;
   const label = currency === "USD" ? `$${amount}` : `₹${amount.toLocaleString("en-IN")}`;
   const v = sp.get("v");
@@ -724,6 +707,7 @@ function EarlyAccess({ price, base, found, onDone }: {
       track("signup_failed", { ...base, ...failure, contactType: mode });
       return;
     }
+    markSignedUp();
     track("signup_submitted", { ...base, contactType: mode });
     onDone();
   };

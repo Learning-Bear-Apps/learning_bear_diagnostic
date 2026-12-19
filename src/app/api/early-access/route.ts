@@ -41,8 +41,10 @@ export async function POST(request: Request) {
       INSERT INTO leads (contact, contact_type, consent, grade, found, price, currency, variant, sid)
       VALUES (${lead.contact}, ${lead.contactType}, true, ${lead.grade}, ${lead.found}, ${lead.price}, ${lead.currency}, ${lead.variant}, ${lead.sid})
       ON CONFLICT (lower(contact)) DO UPDATE SET
-        updated_at = now(), contact_type = EXCLUDED.contact_type, grade = EXCLUDED.grade,
-        found = EXCLUDED.found, price = EXCLUDED.price, currency = EXCLUDED.currency,
+        updated_at = now(), contact_type = EXCLUDED.contact_type,
+        grade = COALESCE(EXCLUDED.grade, leads.grade),
+        found = CASE WHEN cardinality(EXCLUDED.found) > 0 THEN EXCLUDED.found ELSE leads.found END,
+        price = EXCLUDED.price, currency = EXCLUDED.currency,
         variant = EXCLUDED.variant, sid = EXCLUDED.sid, signups = leads.signups + 1`;
   try {
     try {

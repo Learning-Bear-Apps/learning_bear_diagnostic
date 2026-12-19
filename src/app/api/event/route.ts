@@ -33,6 +33,12 @@ const EVENTS = new Set([
   "parent_rated",
   "lesson_voice_changed",
   "lesson_next_clicked",
+  "course_viewed",
+  "unlock_tapped",
+  "checkout_pay_tapped",
+  "checkout_contact_started",
+  "checkout_contact_saved",
+  "checkout_contact_failed",
   "client_error",
 ]);
 

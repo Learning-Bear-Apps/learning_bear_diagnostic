@@ -81,6 +81,14 @@ After that, a new lesson comes out every few days until the program is complete.
   4–6 straight away. Then release a new lesson every few days. Message the
   stage 1 parents with the offer too.
 
+Why 1–3 go out first (agreed 19 Dec): payment can't be measured until 4–6
+exist, whichever order is chosen, so releasing 1–3 early costs no time. It adds
+engagement data while 4–6 are built, and avoids building 4–6 the same way if
+lesson 1 doesn't hold children. Set the stage 1 targets (engagement) and the
+stage 2 target (share who pay) before each stage starts. Count stage 1 parents
+who pay later, from the WhatsApp offer, separately: they weren't offered at the
+moment their child finished.
+
 ## The first three lessons
 
 Gaps found in the 147 `child` reports from ad traffic, 14–19 Dec (a child can

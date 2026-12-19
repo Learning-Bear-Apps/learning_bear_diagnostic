@@ -13,6 +13,7 @@ import { INK, TEAL, TEAL_DARK, wedgePath } from "./art";
 import type { Lesson, Step, StepApi } from "./types";
 import L from "./lines/fractions-above-1.json";
 import recorded from "./lines/fractions-above-1.recorded.json";
+import hindi from "./lines/fractions-above-1.hi.recorded.json";
 
 const Equation = ({ y, text }: { y: number; text: string }) => (
   <text className="lb-pop" x={180} y={y} textAnchor="middle" fontSize={32} fontWeight={900} fill={INK}>{text}</text>
@@ -306,6 +307,7 @@ export const lesson1: Lesson = {
   title: "Fractions bigger than 1",
   lines: L,
   recorded,
+  hindi,
   sections: 10,
   steps,
   checkItems: ["check.1b", "check.2"],

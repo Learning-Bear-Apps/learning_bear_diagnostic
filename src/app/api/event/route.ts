@@ -31,6 +31,7 @@ const EVENTS = new Set([
   "lesson_answered",
   "lesson_finished",
   "parent_rated",
+  "lesson_voice_changed",
   "client_error",
 ]);
 

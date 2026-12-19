@@ -40,6 +40,8 @@ export interface Lesson {
   lines: Record<string, string>;
   /** Clip ids with a recording at public/lessons/<lesson id>/<clip id>.mp3 (written by scripts/split-recording.mjs). */
   recorded: string[];
+  /** Line ids with a Hindi voice clip (public/lessons/<lesson id>/hi/<id>.mp3). */
+  hindi: string[];
   sections: number;
   steps: Step[];
   /** Ids of the scored end-of-lesson check items. */

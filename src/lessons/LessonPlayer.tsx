@@ -13,8 +13,19 @@ import { loadClip, play, speak, stopVoice, unlockAudio } from "./voice";
 const STUCK_MS = 6000;
 const MAX_HINTS = 3;
 
-export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; variant: string; startAt?: string }) {
+export type VoiceLang = "en" | "hi";
+const VOICE_KEY = "lb_voice";
+
+export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson: Lesson; variant: string; startAt?: string; voiceParam?: string }) {
   const router = useRouter();
+  // The voice's language (the words on screen stay English). Offered once the
+  // lesson has Hindi clips; remembered on this phone.
+  const hasHindi = lesson.hindi.length > 0;
+  const [voiceLang, setVoiceLang] = useState<VoiceLang>(() => {
+    if (!hasHindi) return "en";
+    if (voiceParam === "hi" || voiceParam === "en") return voiceParam;
+    try { return localStorage.getItem(VOICE_KEY) === "hi" ? "hi" : "en"; } catch { return "en"; }
+  });
   const [phase, setPhase] = useState<"start" | "steps" | "handback" | "parent" | "end">("start");
   const [index, setIndex] = useState(() => Math.max(0, lesson.steps.findIndex((s) => s.id === startAt)));
   const [speaking, setSpeaking] = useState(false);
@@ -28,7 +39,7 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
   const hints = useRef(0);
 
   const step = lesson.steps[index];
-  const base = useMemo(() => ({ lesson: lesson.id, variant }), [lesson.id, variant]);
+  const base = useMemo(() => ({ lesson: lesson.id, variant, voice: voiceLang }), [lesson.id, variant, voiceLang]);
   const lineOf = useCallback((i: number, m: Memory) => {
     const s = lesson.steps[i];
     return typeof s.say === "function" ? s.say(m) : s.say;
@@ -38,8 +49,26 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
   const clipByText = useMemo(() => new Map(Object.entries(lesson.lines).map(([id, t]) => [t, id])), [lesson.lines]);
   const audioFor = useCallback((text: string) => {
     const id = clipByText.get(text);
-    return id && lesson.recorded.includes(id) ? `/lessons/${lesson.id}/${id}.mp3` : undefined;
-  }, [clipByText, lesson.id, lesson.recorded]);
+    if (!id) return undefined;
+    if (voiceLang === "hi" && lesson.hindi.includes(id)) return `/lessons/${lesson.id}/hi/${id}.mp3`;
+    return lesson.recorded.includes(id) ? `/lessons/${lesson.id}/${id}.mp3` : undefined;
+  }, [clipByText, lesson.id, lesson.recorded, lesson.hindi, voiceLang]);
+  const preload = useCallback((lang: VoiceLang) => {
+    const urls = lang === "hi"
+      ? lesson.hindi.map((id) => `/lessons/${lesson.id}/hi/${id}.mp3`)
+      : lesson.recorded.map((id) => `/lessons/${lesson.id}/${id}.mp3`);
+    // In order, one at a time, while the lesson runs.
+    void urls.reduce<Promise<unknown>>((p, u) => p.then(() => loadClip(u).catch(() => undefined)), Promise.resolve());
+  }, [lesson.id, lesson.recorded, lesson.hindi]);
+  const chooseVoice = (lang: VoiceLang) => {
+    if (lang === voiceLang) return;
+    try { localStorage.setItem(VOICE_KEY, lang); } catch { /* private mode */ }
+    if (phase !== "start") {
+      track("lesson_voice_changed", { ...base, from: voiceLang, to: lang, step: phase === "steps" ? step.id : phase });
+      preload(lang);
+    }
+    setVoiceLang(lang);
+  };
   const say = useCallback((text: string) => speak(text, audioFor(text)), [audioFor]);
 
   const next = useCallback(() => {
@@ -147,11 +176,17 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
             <SpeakerIcon className="h-8 w-8 flex-none text-[var(--lb-teal-dark)]" />
             <p className="text-base font-bold">Turn your sound on. I&apos;ll talk you through it.</p>
           </div>
+          {hasHindi && (
+            <label className="mt-5 flex items-center gap-3 text-base font-bold">
+              Voice
+              <VoicePicker value={voiceLang} onChange={chooseVoice} />
+            </label>
+          )}
         </div>
         <BigButton onClick={() => {
           unlockAudio();
           // Load the recordings in order, one at a time, while the lesson runs.
-          void lesson.recorded.reduce<Promise<unknown>>((p, id) => p.then(() => loadClip(`/lessons/${lesson.id}/${id}.mp3`).catch(() => undefined)), Promise.resolve());
+          preload(voiceLang);
           track("lesson_started", base);
           setPhase("steps");
         }}>Start</BigButton>
@@ -191,6 +226,7 @@ export function LessonPlayer({ lesson, variant, startAt }: { lesson: Lesson; var
             <div key={i} className={`h-2.5 flex-1 rounded-full transition-colors duration-500 ${i < step.section ? "bg-[var(--lb-teal)]" : "bg-[var(--lb-border)]"}`} />
           ))}
         </div>
+        {hasHindi && <VoicePicker value={voiceLang} onChange={chooseVoice} compact />}
         {typeof memory.guess === "string" && (
           <span className="flex h-9 flex-none items-center rounded-full border-2 border-[var(--lb-border)] bg-white px-3 text-[13px] font-extrabold text-[#4d605c]">Guess: {memory.guess}</span>
         )}
@@ -274,5 +310,15 @@ function SpeakerIcon({ className }: { className?: string }) {
       <path d="M4 10h4l6-5v16l-6-5H4z" fill="currentColor" />
       <path d="M18 9c1.5 1.2 1.5 6.8 0 8M21 6c3 2.5 3 11.5 0 14" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" />
     </svg>
+  );
+}
+
+function VoicePicker({ value, onChange, compact }: { value: VoiceLang; onChange: (v: VoiceLang) => void; compact?: boolean }) {
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value as VoiceLang)} aria-label="Voice language"
+      className={`flex-none rounded-full border-2 border-[var(--lb-border)] bg-white font-extrabold text-[#2f5f59] ${compact ? "h-9 px-2 text-[13px]" : "h-12 px-4 text-base"}`}>
+      <option value="en">{compact ? "EN" : "English"}</option>
+      <option value="hi">{compact ? "हिंदी" : "हिंदी (Hindi)"}</option>
+    </select>
   );
 }

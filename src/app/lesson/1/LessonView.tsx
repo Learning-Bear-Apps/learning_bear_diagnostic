@@ -10,5 +10,5 @@ export function LessonView() {
   const variant = v && /^[\w-]{1,40}$/.test(v) ? v : "test-lesson";
   // ?at=7.1 starts at a step, for testing (test variants only).
   const at = variant.startsWith("test-") ? sp.get("at") ?? undefined : undefined;
-  return <LessonPlayer lesson={lesson1} variant={variant} startAt={at} />;
+  return <LessonPlayer lesson={lesson1} variant={variant} startAt={at} voiceParam={sp.get("voice") ?? undefined} />;
 }

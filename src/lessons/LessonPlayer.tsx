@@ -262,17 +262,17 @@ function ParentView({ lesson, memory, done, onRated }: { lesson: Lesson; memory:
       <div className="mt-5 space-y-3">
         <div className="rounded-2xl bg-white p-4 shadow-[0_2px_0_var(--lb-border)]">
           <p className="text-xs font-black tracking-[0.1em] text-[var(--lb-muted)]">BEFORE THE LESSON</p>
-          <p className="mt-1 text-base font-bold">A roti is cut into 4 equal pieces. Eat 5 pieces: how much roti is that?</p>
+          <p className="mt-1 text-base font-bold">A pizza is cut into 4 equal pieces. Eat 5 pieces: how much pizza is that?</p>
           <p className="mt-1 text-base">Your child said: <b>{String(memory.guess ?? "–")}</b>{memory.guess === "5/4" ? " ✓" : ""}</p>
         </div>
         <div className="rounded-2xl bg-white p-4 shadow-[0_2px_0_var(--lb-border)]">
           <p className="text-xs font-black tracking-[0.1em] text-[var(--lb-muted)]">AFTER THE LESSON, WITH NO HELP</p>
-          <p className="mt-1 text-base">7 pieces, each 1/6 of a roti: said <b>{String(memory["said:check.1b"] ?? "–")}</b> {checks[0] ? "✓" : "✗"}</p>
-          <p className="mt-1 text-base">Can 9/4 of a roti be real? Said <b>{String(memory["said:check.2"] ?? "–")}</b> {checks[1] ? "✓" : "✗"}</p>
+          <p className="mt-1 text-base">7 pieces, each 1/6 of a pizza: said <b>{String(memory["said:check.1b"] ?? "–")}</b> {checks[0] ? "✓" : "✗"}</p>
+          <p className="mt-1 text-base">Can 9/4 of a pizza be real? Said <b>{String(memory["said:check.2"] ?? "–")}</b> {checks[1] ? "✓" : "✗"}</p>
         </div>
         <p className="text-base text-[var(--lb-muted)]">
           {passed
-            ? "Many children think a fraction can never be more than 1. Your child now sees that 5 quarters of a roti is 5/4: more than one whole."
+            ? "Many children think a fraction can never be more than 1. Your child now sees that 5 quarters of a pizza is 5/4: more than one whole."
             : "Not there yet. This idea usually takes a few short sessions."}
         </p>
       </div>

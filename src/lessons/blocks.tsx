@@ -9,7 +9,7 @@ import { FractionVisualizer } from "@/components/FractionVisualizer";
 import type { FractionProps } from "@/lib/scene";
 import {
   Bar, FracTag, Hand, INK, MiniFraction, Piece, Plate, STAGE_H, STAGE_W, StageDefs, TEAL, TEAL_DARK,
-  WholeRoti, piecePoint, stagePoint, wedgePath, type Gesture,
+  WholePizza, piecePoint, stagePoint, wedgePath, type Gesture,
 } from "./art";
 import type { StepApi } from "./types";
 
@@ -39,8 +39,8 @@ export function Show({ children, height }: { children: ReactNode; height?: numbe
 
 const CUT = { cx: 180, cy: 200, r: 140 };
 
-/** Cut a roti with swipes along dotted guides: "v" (top to bottom), then "h". */
-export function CutRoti({ api, cuts }: { api: StepApi; cuts: ("v" | "h")[] }) {
+/** Cut a pizza with swipes along dotted guides: "v" (top to bottom), then "h". */
+export function CutPizza({ api, cuts }: { api: StepApi; cuts: ("v" | "h")[] }) {
   const svg = useRef<SVGSVGElement>(null);
   const start = useRef<[number, number] | null>(null);
   const [made, setMade] = useState(0);
@@ -86,7 +86,7 @@ export function CutRoti({ api, cuts }: { api: StepApi; cuts: ("v" | "h")[] }) {
         Array.from({ length: n }, (_, i) => <Piece key={i} cx={cx} cy={cy} r={r} i={i} n={n} gap={6} className="lb-pop" />)
       ) : (
         <>
-          <WholeRoti cx={cx} cy={cy} r={r} />
+          <WholePizza cx={cx} cy={cy} r={r} />
           {cuts.slice(0, made).map((c, i) => (
             <path key={i} d={c === "v" ? `M ${cx} ${cy - r - 6} V ${cy + r + 6}` : `M ${cx - r - 6} ${cy} H ${cx + r + 6}`} stroke="var(--lb-bg)" strokeWidth={9} />
           ))}
@@ -108,33 +108,33 @@ export function CutRoti({ api, cuts }: { api: StepApi; cuts: ("v" | "h")[] }) {
   );
 }
 
-// ---- rotis on the table: tap to label, eat, select ---------------------------
+// ---- pizzas on the table: tap to label, eat, select ---------------------------
 
-type TableMode = "label" | "eat" | "select" | "addRoti";
+type TableMode = "label" | "eat" | "select" | "addPizza";
 
 const smallPieceAt = (x: number, y: number, size = 26) => ({ cx: x - size / 2, cy: y + size / 2, r: size });
 
 /**
- * One or two rotis, cut into quarters, with a "You ate" tray.
+ * One or two pizzas, cut into quarters, with a "You ate" tray.
  * - label: tap pieces to see "1/4" on each, until `target` are labelled
  * - eat: tap pieces to eat them, until `target` are eaten in all
  * - select: tap to choose pieces (tap again to put back) until exactly `target`
- * - addRoti: tap the empty plate to bring a second roti
+ * - addPizza: tap the empty plate to bring a second pizza
  */
-export function RotiTable({ api, mode, rotis, eaten: eatenAtStart = 0, labelled: labelledAtStart = 0, target = 0, cues, hideCount, tray = true }: {
-  api: StepApi; mode: TableMode; rotis: 1 | 2; eaten?: number; labelled?: number; target?: number;
+export function PizzaTable({ api, mode, pizzas, eaten: eatenAtStart = 0, labelled: labelledAtStart = 0, target = 0, cues, hideCount, tray = true }: {
+  api: StepApi; mode: TableMode; pizzas: 1 | 2; eaten?: number; labelled?: number; target?: number;
   cues?: string[]; hideCount?: boolean; tray?: boolean;
 }) {
   const n = 4;
-  const [gone, setGone] = useState<boolean[]>(() => Array.from({ length: rotis * n }, (_, g) => g < eatenAtStart));
-  const [labelled, setLabelled] = useState<boolean[]>(() => Array.from({ length: rotis * n }, (_, g) => g < labelledAtStart));
-  const [picked, setPicked] = useState<boolean[]>(() => Array.from({ length: rotis * n }, () => false));
-  const [secondHere, setSecondHere] = useState(mode !== "addRoti");
+  const [gone, setGone] = useState<boolean[]>(() => Array.from({ length: pizzas * n }, (_, g) => g < eatenAtStart));
+  const [labelled, setLabelled] = useState<boolean[]>(() => Array.from({ length: pizzas * n }, (_, g) => g < labelledAtStart));
+  const [picked, setPicked] = useState<boolean[]>(() => Array.from({ length: pizzas * n }, () => false));
+  const [secondHere, setSecondHere] = useState(mode !== "addPizza");
   const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const doneOnce = useRef(false);
   const finish = () => { if (!doneOnce.current) { doneOnce.current = true; api.done(); } };
 
-  const layout = rotis === 1 ? [{ cx: 180, cy: 150, r: 118 }] : [{ cx: 92, cy: 140, r: 78 }, { cx: 268, cy: 140, r: 78 }];
+  const layout = pizzas === 1 ? [{ cx: 180, cy: 150, r: 118 }] : [{ cx: 92, cy: 140, r: 78 }, { cx: 268, cy: 140, r: 78 }];
   const eatenCount = gone.filter(Boolean).length;
   const pickedCount = picked.filter(Boolean).length;
 
@@ -167,17 +167,17 @@ export function RotiTable({ api, mode, rotis, eaten: eatenAtStart = 0, labelled:
 
   // Where the hand points: the next piece to touch.
   const nextPiece = (() => {
-    for (let g = 0; g < rotis * n; g++) {
+    for (let g = 0; g < pizzas * n; g++) {
       if (gone[g]) continue;
       if (mode === "label" && labelled[g]) continue;
       if (mode === "select" && picked[g]) continue;
-      if (rotis === 2 && g >= n && !secondHere) continue;
+      if (pizzas === 2 && g >= n && !secondHere) continue;
       return g;
     }
     return -1;
   })();
   const second = layout[1];
-  const gesture: Gesture | null = mode === "addRoti"
+  const gesture: Gesture | null = mode === "addPizza"
     ? (secondHere ? null : { type: "tap", at: [second.cx, second.cy] })
     : nextPiece < 0 ? null
     : { type: "tap", at: piecePoint(layout[Math.floor(nextPiece / n)].cx, layout[Math.floor(nextPiece / n)].cy, layout[0].r, nextPiece % n, n, 0.5) };
@@ -190,17 +190,17 @@ export function RotiTable({ api, mode, rotis, eaten: eatenAtStart = 0, labelled:
         <g key={w}>
           <Plate cx={L.cx} cy={L.cy} r={L.r} />
           {w === 1 && !secondHere ? (
-            <g role="button" aria-label="Bring another roti" onPointerDown={() => {
+            <g role="button" aria-label="Bring another pizza" onPointerDown={() => {
               setSecondHere(true);
               api.sound("pop");
               setTimeout(finish, 600);
             }} style={{ cursor: "pointer" }}>
               <circle cx={L.cx} cy={L.cy} r={L.r} fill="var(--lb-teal-soft)" />
               <path d={`M ${L.cx - 18} ${L.cy} H ${L.cx + 18} M ${L.cx} ${L.cy - 18} V ${L.cy + 18}`} stroke={TEAL_DARK} strokeWidth={7} strokeLinecap="round" />
-              <text x={L.cx} y={L.cy + L.r + 34} textAnchor="middle" fontSize={15} fontWeight={800} fill="#2f5f59">Another roti</text>
+              <text x={L.cx} y={L.cy + L.r + 34} textAnchor="middle" fontSize={15} fontWeight={800} fill="#2f5f59">Another pizza</text>
             </g>
           ) : (
-            <g className={w === 1 && mode === "addRoti" ? "lb-slide-in" : undefined}>
+            <g className={w === 1 && mode === "addPizza" ? "lb-slide-in" : undefined}>
               {Array.from({ length: n }, (_, i) => {
                 const g = w * n + i;
                 if (gone[g]) return null;
@@ -210,7 +210,7 @@ export function RotiTable({ api, mode, rotis, eaten: eatenAtStart = 0, labelled:
                     <Piece cx={L.cx} cy={L.cy} r={L.r} i={i} n={n} gap={4} highlight={picked[g]}
                       style={picked[g] ? { filter: "drop-shadow(0 0 0 #00b3a4)" } : undefined} />
                     {picked[g] && <path d={wedgePath(L.cx, L.cy, L.r, i, n, 4)} fill={TEAL} opacity={0.18} pointerEvents="none" />}
-                    {labelled[g] && <FracTag x={lx} y={ly} n={1} d={4} size={rotis === 1 ? 17 : 14} />}
+                    {labelled[g] && <FracTag x={lx} y={ly} n={1} d={4} size={pizzas === 1 ? 17 : 14} />}
                   </g>
                 );
               })}
@@ -311,9 +311,9 @@ export function TapFraction({ api, n, d, target, cue, eaten, doneBefore }: {
   );
 }
 
-// ---- drag a quarter onto a roti cut into eighths ---------------------------------
+// ---- drag a quarter onto a pizza cut into eighths ---------------------------------
 
-/** Drag one quarter onto a roti cut into 8: it covers two eighths. */
+/** Drag one quarter onto a pizza cut into 8: it covers two eighths. */
 export function QuarterOnEighths({ api, cue }: { api: StepApi; cue: string }) {
   const svg = useRef<SVGSVGElement>(null);
   const R = { cx: 180, cy: 150, r: 118 };
@@ -348,7 +348,7 @@ export function QuarterOnEighths({ api, cue }: { api: StepApi; cue: string }) {
 
   return (
     <Stage svgRef={svg} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <text x={180} y={20} textAnchor="middle" fontSize={14} fontWeight={800} fill="#4d605c">A roti cut into 8</text>
+      <text x={180} y={20} textAnchor="middle" fontSize={14} fontWeight={800} fill="#4d605c">A pizza cut into 8</text>
       {Array.from({ length: 8 }, (_, i) => (
         <Piece key={i} cx={R.cx} cy={R.cy} r={R.r} i={i} n={8} gap={0} highlight={placed && i < 2} />
       ))}
@@ -373,9 +373,9 @@ export function QuarterOnEighths({ api, cue }: { api: StepApi; cue: string }) {
   );
 }
 
-// ---- drag pieces into whole rotis ------------------------------------------------
+// ---- drag pieces into whole pizzas ------------------------------------------------
 
-/** Put `count` quarters back into rotis: drag (or tap) each into the next free place. */
+/** Put `count` quarters back into pizzas: drag (or tap) each into the next free place. */
 export function Assemble({ api, count, finale }: { api: StepApi; count: number; finale?: string }) {
   const svg = useRef<SVGSVGElement>(null);
   const plates = [{ cx: 92, cy: 120, r: 78 }, { cx: 268, cy: 120, r: 78 }];
@@ -664,4 +664,4 @@ export function Confetti() {
   );
 }
 
-export { Bar, FracTag, MiniFraction, Piece, Plate, WholeRoti };
+export { Bar, FracTag, MiniFraction, Piece, Plate, WholePizza };

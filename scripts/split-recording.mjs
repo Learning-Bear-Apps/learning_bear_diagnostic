@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Split one long voice recording of a lesson into one clip per line.
 //
-//   node scripts/split-recording.mjs <recording> [lesson id]
+//   node scripts/split-recording.mjs <recording> [lesson id] [--only 1.1,2.1,...]
+//
+// --only: the recording has just these lines (a re-record of a few). Only
+// their clips are replaced; every other clip is kept.
 //
 // Read the lines in order from the recording sheet (docs/lessons/), saying
 // each label before its line ("two point one ... Here's a roti ..."). Labels
@@ -28,13 +31,22 @@ import { createHash } from "node:crypto";
 import { tmpdir, homedir } from "node:os";
 import { join, resolve } from "node:path";
 
-const [input, lessonId = "fractions-above-1"] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const onlyAt = argv.indexOf("--only");
+const only = onlyAt >= 0 ? argv.splice(onlyAt, 2)[1]?.split(",").filter(Boolean) : undefined;
+const [input, lessonId = "fractions-above-1"] = argv;
 if (!input || !existsSync(input)) {
   console.error("usage: node scripts/split-recording.mjs <recording> [lesson id]");
   process.exit(1);
 }
 const root = resolve(import.meta.dirname, "..");
-const lines = JSON.parse(readFileSync(join(root, "src/lessons/lines", `${lessonId}.json`), "utf8"));
+const allLines = JSON.parse(readFileSync(join(root, "src/lessons/lines", `${lessonId}.json`), "utf8"));
+const unknown = (only ?? []).filter((id) => !(id in allLines));
+if (unknown.length) {
+  console.error(`Not lines of ${lessonId}: ${unknown.join(", ")}`);
+  process.exit(1);
+}
+const lines = only ? Object.fromEntries(Object.entries(allLines).filter(([id]) => only.includes(id))) : allLines;
 const outDir = join(root, "public/lessons", lessonId);
 const model = process.env.WHISPER_MODEL ?? join(homedir(), ".cache/whisper/ggml-large-v3-turbo-q5_0.bin");
 const tmp = mkdtempSync(join(tmpdir(), "lb-split-"));
@@ -137,7 +149,7 @@ for (let i = 0; i < ids.length; i++) {
 
 // 4. Cut, clean up and save.
 mkdirSync(outDir, { recursive: true });
-for (const f of readdirSync(outDir)) if (f.endsWith(".mp3")) rmSync(join(outDir, f));
+if (!only) for (const f of readdirSync(outDir)) if (f.endsWith(".mp3")) rmSync(join(outDir, f));
 const report = [];
 for (const [id, m] of Object.entries(found)) {
   // Cut at the pauses around the line's pieces; if the line shares a piece
@@ -151,7 +163,10 @@ for (const [id, m] of Object.entries(found)) {
     "-ac", "1", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "64k", join(outDir, `${id}.mp3`)]);
   report.push(`${id.padEnd(11)} ${start.toFixed(1).padStart(6)}s–${end.toFixed(1).padStart(6)}s  ${Math.round(m.score * 100)}%  heard: ${words.slice(m.start, m.end).map((w) => w.n).join(" ")}`);
 }
-writeFileSync(join(root, "src/lessons/lines", `${lessonId}.recorded.json`), JSON.stringify(Object.keys(found), null, 2) + "\n");
+const listFile = join(root, "src/lessons/lines", `${lessonId}.recorded.json`);
+const kept = only && existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : [];
+const recorded = new Set([...kept, ...Object.keys(found)]);
+writeFileSync(listFile, JSON.stringify(Object.keys(allLines).filter((id) => recorded.has(id)), null, 2) + "\n");
 rmSync(tmp, { recursive: true, force: true });
 console.log(report.join("\n"));
 console.log(`\n${Object.keys(found).length} of ${ids.length} lines cut into ${outDir}`);

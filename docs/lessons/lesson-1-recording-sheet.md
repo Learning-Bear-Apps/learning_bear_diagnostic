@@ -27,12 +27,12 @@ reaction to what they just did.
 
 | Label | Line |
 |---|---|
-| one point one | Here's a puzzle. A roti is cut into 4 equal pieces. You eat 5 pieces. How much roti did you eat? |
+| one point one | Here's a puzzle. A pizza is cut into 4 equal pieces. You eat 5 pieces. How much pizza did you eat? |
 | one point one stuck | *Pick the one you think is right. It's only a guess.* |
 | one point two | Let's find out. |
-| two point one | Here's a roti. Cut it into 4 equal pieces. Swipe down across it, then across again. |
+| two point one | Here's a pizza. Cut it into 4 equal pieces. Swipe down across it, then across again. |
 | two point one stuck | *Swipe your finger along the dotted line.* |
-| two point two | Each piece is one quarter of the roti. Tap a piece. |
+| two point two | Each piece is one quarter of the pizza. Tap a piece. |
 | two point two stuck | *Tap one of the pieces.* |
 | two point three | Tap the others. |
 | two point three stuck | *Tap the other pieces too.* |
@@ -42,11 +42,11 @@ reaction to what they just did.
 | two point four cue 3 | *Three quarters.* |
 | two point four cue 4 | *Four quarters!* |
 | two point four stuck | *Tap a piece to eat it.* |
-| two point five | Four quarters. That's the whole roti! |
-| two point six | Still hungry? Tap the plate for another roti. |
+| two point five | Four quarters. That's the whole pizza! |
+| two point six | Still hungry? Tap the plate for another pizza. |
 | two point six stuck | *Tap the empty plate.* |
 | two point seven | Eat one more piece. |
-| two point seven stuck | *Tap a piece of the new roti.* |
+| two point seven stuck | *Tap a piece of the new pizza.* |
 | three point one | How many quarters did you eat? Count them. |
 | three point one again | *Count again: one, two, three, four, five.* |
 | three point one stuck | *Count the pieces in You ate.* |
@@ -57,18 +57,18 @@ reaction to what they just did.
 | three point four | Now tap the five. |
 | three point four cue | *The five tells you how many you ate.* |
 | three point four stuck | *Tap the number on top, the five.* |
-| four point one | Lots of children say five over eight, because there are 8 pieces on the plates. So is each piece an eighth? Here's a roti cut into 8. Drag one of your pieces onto it. |
+| four point one | Lots of children say five over eight, because there are 8 pieces on the plates. So is each piece an eighth? Here's a pizza cut into 8. Drag one of your pieces onto it. |
 | four point one cue | *Too big!* |
-| four point one stuck | *Drag your piece onto the roti.* |
+| four point one stuck | *Drag your piece onto the pizza.* |
 | four point two | Your piece covers two eighths. It's a quarter, not an eighth. So it's not five over eight. |
-| five point one | Now put your five quarters back into rotis. Drag them onto the plates. |
+| five point one | Now put your five quarters back into pizzas. Drag them onto the plates. |
 | five point one stuck | *Drag a piece up onto the plate.* |
-| five point two | One whole roti, and one quarter more. Five over four is more than one whole! |
+| five point two | One whole pizza, and one quarter more. Five over four is more than one whole! |
 | five point three right | Remember your guess? You said five over four. You were right, and now you know why! |
 | five point three other | Remember your guess? Now you know why it's five over four. |
-| six point one | Your turn. Choose seven quarters of a roti. Tap the pieces. |
+| six point one | Your turn. Choose seven quarters of a pizza. Tap the pieces. |
 | six point one stuck | *Tap pieces until you have seven.* |
-| six point two | Seven quarters. How many whole rotis is that? Drag them into rotis. |
+| six point two | Seven quarters. How many whole pizzas is that? Drag them into pizzas. |
 | six point two stuck | *Drag each piece onto a plate.* |
 | six point three | One whole and three quarters. Seven over four! |
 | seven point one | Now a quick game. Put each one in the right basket: less than one whole, exactly one, or more than one. |
@@ -80,8 +80,8 @@ reaction to what they just did.
 | eight point one a | *Not quite. Each piece is one third of one bar, so four pieces make four over three.* |
 | eight point one c | *Look again: four pieces are shaded, not one.* |
 | nine point one | Two last questions. Just do your best. |
-| nine point two | Each piece is one sixth of a roti. How much roti is there? |
-| nine point three | Can nine over four of a roti be real? |
+| nine point two | Each piece is one sixth of a pizza. How much pizza is there? |
+| nine point three | Can nine over four of a pizza be real? |
 | nine point four | Well done! You finished lesson 1. |
 | ten point one | Did you like this lesson? |
 | ten point one stuck | *Tap a face.* |

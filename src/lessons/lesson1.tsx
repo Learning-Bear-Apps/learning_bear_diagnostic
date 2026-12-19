@@ -6,8 +6,8 @@
 
 import { useEffect } from "react";
 import {
-  Assemble, Bar, Choice, Confetti, CutRoti, EatenTray, FracTag, MiniFraction, Piece, Plate, QuarterOnEighths, Rate, RotiTable,
-  Show, SortGame, TapFraction, WholeRoti,
+  Assemble, Bar, Choice, Confetti, CutPizza, EatenTray, FracTag, MiniFraction, Piece, Plate, QuarterOnEighths, Rate, PizzaTable,
+  Show, SortGame, TapFraction, WholePizza,
 } from "./blocks";
 import { INK, TEAL, TEAL_DARK, wedgePath } from "./art";
 import type { Lesson, Step, StepApi } from "./types";
@@ -19,7 +19,7 @@ const Equation = ({ y, text }: { y: number; text: string }) => (
   <text className="lb-pop" x={180} y={y} textAnchor="middle" fontSize={32} fontWeight={900} fill={INK}>{text}</text>
 );
 
-/** Two plates: `wholes` full rotis and `rest` quarters on the next one. */
+/** Two plates: `wholes` full pizzas and `rest` quarters on the next one. */
 function Wholes({ wholes, rest, equation }: { wholes: number; rest: number; equation: string }) {
   const plates = [{ cx: 92, cy: 120, r: 78 }, { cx: 268, cy: 120, r: 78 }];
   return (
@@ -58,31 +58,31 @@ const steps: Step[] = [
         </>}
         options={[
           { id: "a", label: "5/4" },
-          { id: "b", label: "It can't be more than 1 roti" },
+          { id: "b", label: "It can't be more than 1 pizza" },
           { id: "c", label: "5/8" },
         ]} />
     ),
   }),
-  S({ id: "1.2", section: 1, say: L["1.2"], auto: true, View: () => <Show><g className="lb-slide-in"><WholeRoti cx={180} cy={200} r={140} /></g></Show> }),
+  S({ id: "1.2", section: 1, say: L["1.2"], auto: true, View: () => <Show><g className="lb-slide-in"><WholePizza cx={180} cy={200} r={140} /></g></Show> }),
 
   // 2. Cut and eat
   S({
     id: "2.1", section: 2,
     say: L["2.1"],
     stuck: L["2.1-stuck"],
-    View: ({ api }) => <CutRoti api={api} cuts={["v", "h"]} />,
+    View: ({ api }) => <CutPizza api={api} cuts={["v", "h"]} />,
   }),
   S({
     id: "2.2", section: 2, say: L["2.2"], stuck: L["2.2-stuck"],
-    View: ({ api }) => <RotiTable api={api} mode="label" rotis={1} target={1} tray={false} />,
+    View: ({ api }) => <PizzaTable api={api} mode="label" pizzas={1} target={1} tray={false} />,
   }),
   S({
     id: "2.3", section: 2, say: L["2.3"], stuck: L["2.3-stuck"],
-    View: ({ api }) => <RotiTable api={api} mode="label" rotis={1} labelled={1} target={4} tray={false} />,
+    View: ({ api }) => <PizzaTable api={api} mode="label" pizzas={1} labelled={1} target={4} tray={false} />,
   }),
   S({
     id: "2.4", section: 2, say: L["2.4"], stuck: L["2.4-stuck"],
-    View: ({ api }) => <RotiTable api={api} mode="eat" rotis={1} target={4} cues={[L["2.4-cue1"], L["2.4-cue2"], L["2.4-cue3"], L["2.4-cue4"]]} />,
+    View: ({ api }) => <PizzaTable api={api} mode="eat" pizzas={1} target={4} cues={[L["2.4-cue1"], L["2.4-cue2"], L["2.4-cue3"], L["2.4-cue4"]]} />,
   }),
   S({
     id: "2.5", section: 2, say: L["2.5"], auto: true,
@@ -90,11 +90,11 @@ const steps: Step[] = [
   }),
   S({
     id: "2.6", section: 2, say: L["2.6"], stuck: L["2.6-stuck"],
-    View: ({ api }) => <RotiTable api={api} mode="addRoti" rotis={2} eaten={4} />,
+    View: ({ api }) => <PizzaTable api={api} mode="addPizza" pizzas={2} eaten={4} />,
   }),
   S({
     id: "2.7", section: 2, say: L["2.7"], stuck: L["2.7-stuck"],
-    View: ({ api }) => <RotiTable api={api} mode="eat" rotis={2} eaten={4} target={5} hideCount />,
+    View: ({ api }) => <PizzaTable api={api} mode="eat" pizzas={2} eaten={4} target={5} hideCount />,
   }),
 
   // 3. What is five quarters?
@@ -175,7 +175,7 @@ const steps: Step[] = [
   // 6. Your turn: seven quarters
   S({
     id: "6.1", section: 6, say: L["6.1"], stuck: L["6.1-stuck"],
-    View: ({ api }) => <RotiTable api={api} mode="select" rotis={2} target={7} />,
+    View: ({ api }) => <PizzaTable api={api} mode="select" pizzas={2} target={7} />,
   }),
   S({
     id: "6.2", section: 6, say: L["6.2"], stuck: L["6.2-stuck"],
@@ -235,7 +235,7 @@ const steps: Step[] = [
     View: ({ api }) => (
       <Choice api={api} item="check.1b" mode="check" correct="b"
         art={<SixthsPicture />}
-        options={[{ id: "a", label: "7/12 of a roti" }, { id: "b", label: "7/6 of a roti" }, { id: "c", label: "1/6 of a roti" }]} />
+        options={[{ id: "a", label: "7/12 of a pizza" }, { id: "b", label: "7/6 of a pizza" }, { id: "c", label: "1/6 of a pizza" }]} />
     ),
   }),
   S({
@@ -243,7 +243,7 @@ const steps: Step[] = [
     View: ({ api }) => (
       <Choice api={api} item="check.2" mode="check" correct="a"
         options={[
-          { id: "a", label: "Yes: 2 rotis and 1/4 more" },
+          { id: "a", label: "Yes: 2 pizzas and 1/4 more" },
           { id: "b", label: "No, a fraction is always less than 1" },
           { id: "c", label: "Only as a decimal" },
         ]} />
@@ -258,7 +258,7 @@ const steps: Step[] = [
   S({ id: "10.1", section: 10, say: L["10.1"], stuck: L["10.1-stuck"], View: ({ api }) => <Rate api={api} /> }),
 ];
 
-/** check.1b as rotis: two rotis cut into sixths, 7 pieces there. */
+/** check.1b as pizzas: two pizzas cut into sixths, 7 pieces there. */
 function SixthsPicture() {
   return (
     <>

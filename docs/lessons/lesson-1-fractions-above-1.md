@@ -1,5 +1,10 @@
 # Lesson 1: Fractions above 1 (draft 2, 19 Dec 2026)
 
+**Pizza, not roti (19 Dec 2026):** the lesson now uses a pizza, like lessons 2
+and 3 (understood everywhere, so the lessons also work for ads outside India).
+The script below still says roti. The 14 English lines that said "roti" are
+re-recorded from `lesson-1-pizza-rerecord.md`.
+
 Gap: **FR.NOT_ABOVE_ONE**, a fraction can't be more than 1 (44% of children from
 the ads). Stage 0 of `../free-lessons-plan.md`: this one lesson, made end to
 end, to learn how long a lesson takes and to watch real children use it.

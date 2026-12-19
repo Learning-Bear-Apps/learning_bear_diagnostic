@@ -1,4 +1,4 @@
-// Drawing for the lessons: rotis, pieces, chocolate bars and the hand that
+// Drawing for the lessons: pizzas, pieces, chocolate bars and the hand that
 // shows each gesture. Everything is SVG in one coordinate system per stage
 // (STAGE_W × STAGE_H), so a hand position or a drop zone is just a point.
 
@@ -7,7 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 export const STAGE_W = 360;
 export const STAGE_H = 440;
 
-export const ROTI = { fill: "url(#lb-roti)", edge: "#c98d3f", spot: "#b87a33" };
+export const PIZZA = { fill: "url(#lb-cheese)", edge: "#b86a2a", crust: "#e2a356", pepperoni: "#c43c2f", pepperoniDark: "#9e2b22" };
 export const INK = "#13221f";
 export const TEAL = "#00b3a4";
 export const TEAL_DARK = "#00897d";
@@ -15,10 +15,10 @@ export const TEAL_DARK = "#00897d";
 export function StageDefs() {
   return (
     <defs>
-      <radialGradient id="lb-roti" cx="50%" cy="45%" r="60%">
-        <stop offset="0%" stopColor="#f3cf92" />
-        <stop offset="75%" stopColor="#e7b46c" />
-        <stop offset="100%" stopColor="#d99f55" />
+      <radialGradient id="lb-cheese" cx="50%" cy="45%" r="60%">
+        <stop offset="0%" stopColor="#ffe08a" />
+        <stop offset="70%" stopColor="#fbcf62" />
+        <stop offset="100%" stopColor="#f2b84b" />
       </radialGradient>
     </defs>
   );
@@ -31,7 +31,7 @@ export function pieceAngles(i: number, n: number): [number, number] {
   return [-90 + (360 * i) / n, -90 + (360 * (i + 1)) / n];
 }
 
-/** Path of piece i of n of a roti centred at (cx, cy), pushed out by `gap`. */
+/** Path of piece i of n of a pizza centred at (cx, cy), pushed out by `gap`. */
 export function wedgePath(cx: number, cy: number, r: number, i: number, n: number, gap = 0): string {
   if (n === 1) return `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
   const [a0, a1] = pieceAngles(i, n).map(rad);
@@ -49,43 +49,74 @@ export function piecePoint(cx: number, cy: number, r: number, i: number, n: numb
   return [cx + Math.cos(mid) * r * f, cy + Math.sin(mid) * r * f];
 }
 
-/** One piece of roti, with a couple of toasted spots. */
+/** The crust: a thick arc along the outside of piece i of n (or the whole rim). */
+function crustPath(cx: number, cy: number, r: number, i: number, n: number, gap: number, w: number): string {
+  const rr = r - w / 2;
+  if (n === 1) return `M ${cx - rr} ${cy} a ${rr} ${rr} 0 1 0 ${2 * rr} 0 a ${rr} ${rr} 0 1 0 ${-2 * rr} 0`;
+  const [a0, a1] = pieceAngles(i, n).map(rad);
+  const mid = (a0 + a1) / 2;
+  const ox = cx + Math.cos(mid) * gap;
+  const oy = cy + Math.sin(mid) * gap;
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M ${ox + rr * Math.cos(a0)} ${oy + rr * Math.sin(a0)} A ${rr} ${rr} 0 ${large} 1 ${ox + rr * Math.cos(a1)} ${oy + rr * Math.sin(a1)}`;
+}
+
+function Pepperoni({ x, y, s }: { x: number; y: number; s: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r={s} fill={PIZZA.pepperoni} />
+      <circle cx={x - s * 0.3} cy={y - s * 0.25} r={s * 0.2} fill={PIZZA.pepperoniDark} opacity={0.7} />
+      <circle cx={x + s * 0.32} cy={y + s * 0.22} r={s * 0.15} fill={PIZZA.pepperoniDark} opacity={0.7} />
+    </g>
+  );
+}
+
+/** One slice of pizza: cheese, crust along the outside, a pepperoni or more. */
 export function Piece({ cx, cy, r, i, n, gap = 3, style, className, onPointerDown, highlight }: {
   cx: number; cy: number; r: number; i: number; n: number; gap?: number;
   style?: CSSProperties; className?: string; highlight?: boolean;
   onPointerDown?: (e: React.PointerEvent<SVGGElement>) => void;
 }) {
-  const [sx, sy] = piecePoint(cx, cy, r, i, n, 0.5);
-  const [tx, ty] = piecePoint(cx, cy, r, i, n, 0.78);
+  const [a0, a1] = pieceAngles(i, n);
+  const span = a1 - a0;
+  const mid = rad((a0 + a1) / 2);
+  const ox = cx + Math.cos(mid) * gap;
+  const oy = cy + Math.sin(mid) * gap;
+  // A point at `f` of the radius, `along` the way across the slice.
+  const at = (f: number, along: number): [number, number] => {
+    const a = rad(a0 + span * along);
+    return [ox + Math.cos(a) * r * f, oy + Math.sin(a) * r * f];
+  };
+  const crustW = Math.max(3, r * 0.13);
+  const spots: [number, number][] = n === 1 ? [] : span >= 150 ? [[0.45, 0.3], [0.62, 0.72], [0.32, 0.78]] : span >= 80 ? [[0.42, 0.5], [0.7, 0.3], [0.68, 0.72]] : [[0.6, 0.5]];
+  const s = span >= 40 ? r * 0.1 : r * 0.08;
   return (
     <g className={className} style={style} onPointerDown={onPointerDown}>
-      <path d={wedgePath(cx, cy, r, i, n, gap)} fill={ROTI.fill} stroke={highlight ? TEAL_DARK : ROTI.edge}
-        strokeWidth={highlight ? 5 : 3} strokeLinejoin="round" />
-      {n > 1 && r > 24 && (
-        <>
-          <ellipse cx={sx} cy={sy} rx={r * 0.07} ry={r * 0.045} fill={ROTI.spot} opacity={0.5} />
-          <ellipse cx={tx} cy={ty} rx={r * 0.05} ry={r * 0.035} fill={ROTI.spot} opacity={0.45} />
-        </>
-      )}
+      <path d={wedgePath(cx, cy, r, i, n, gap)} fill={PIZZA.fill} stroke={PIZZA.edge} strokeWidth={2.5} strokeLinejoin="round" />
+      <path d={crustPath(cx, cy, r, i, n, gap, crustW)} fill="none" stroke={PIZZA.crust} strokeWidth={crustW} strokeLinecap="round" />
+      {r > 24 && spots.map(([f, along], k) => {
+        const [x, y] = at(f, along);
+        return <Pepperoni key={k} x={x} y={y} s={s} />;
+      })}
+      {highlight && <path d={wedgePath(cx, cy, r, i, n, gap)} fill="none" stroke={TEAL_DARK} strokeWidth={5} strokeLinejoin="round" />}
     </g>
   );
 }
 
-/** A whole, uncut roti. */
-export function WholeRoti({ cx, cy, r }: { cx: number; cy: number; r: number }) {
-  const spots: [number, number, number][] = [[-0.38, -0.47, 0.09], [0.4, -0.23, 0.06], [-0.23, 0.45, 0.1], [0.48, 0.5, 0.07], [0.08, -0.72, 0.05], [-0.68, 0.14, 0.055]];
+/** A whole, uncut pizza. */
+export function WholePizza({ cx, cy, r }: { cx: number; cy: number; r: number }) {
+  const spots: [number, number][] = [[-0.38, -0.42], [0.36, -0.3], [-0.2, 0.42], [0.45, 0.4], [0.05, -0.05], [-0.6, 0.08], [0.1, 0.65], [0.05, -0.68]];
+  const crustW = r * 0.13;
   return (
     <g>
-      <circle cx={cx} cy={cy} r={r} fill={ROTI.fill} stroke={ROTI.edge} strokeWidth={4} />
-      <circle cx={cx} cy={cy} r={r * 0.88} fill="none" stroke="#dca35a" strokeWidth={2} opacity={0.6} />
-      {spots.map(([x, y, s], k) => (
-        <ellipse key={k} cx={cx + x * r} cy={cy + y * r} rx={s * r} ry={s * r * 0.62} fill={ROTI.spot} opacity={0.5} />
-      ))}
+      <circle cx={cx} cy={cy} r={r} fill={PIZZA.fill} stroke={PIZZA.edge} strokeWidth={2.5} />
+      <circle cx={cx} cy={cy} r={r - crustW / 2} fill="none" stroke={PIZZA.crust} strokeWidth={crustW} />
+      {spots.map(([x, y], k) => <Pepperoni key={k} x={cx + x * r} y={cy + y * r} s={r * 0.1} />)}
     </g>
   );
 }
 
-/** Where a roti was: a dashed plate outline. */
+/** Where a pizza was: a dashed plate outline. */
 export function Plate({ cx, cy, r }: { cx: number; cy: number; r: number }) {
   return <circle cx={cx} cy={cy} r={r + 4} fill="#fff" stroke="#c9d8d4" strokeWidth={3} strokeDasharray="7 7" />;
 }
@@ -118,7 +149,7 @@ export function Bar({ x, y, w, h, n, shaded }: { x: number; y: number; w: number
   );
 }
 
-/** A fraction as a small picture: rotis for quarters, chocolate bars otherwise. */
+/** A fraction as a small picture: pizzas for quarters, chocolate bars otherwise. */
 export function MiniFraction({ x, y, n, d, size = 26 }: { x: number; y: number; n: number; d: number; size?: number }) {
   const wholes = Math.max(1, Math.ceil(n / d));
   const items: ReactNode[] = [];
@@ -128,9 +159,9 @@ export function MiniFraction({ x, y, n, d, size = 26 }: { x: number; y: number; 
       const cx = x + (w - (wholes - 1) / 2) * size * 2.2;
       items.push(
         <g key={w}>
-          <circle cx={cx} cy={y} r={size} fill="#fff" stroke={ROTI.edge} strokeWidth={2.5} />
+          <circle cx={cx} cy={y} r={size} fill="#fff" stroke={PIZZA.edge} strokeWidth={2.5} />
           {Array.from({ length: shaded }, (_, i) => <Piece key={i} cx={cx} cy={y} r={size} i={i} n={4} gap={0} />)}
-          <path d={`M ${cx} ${y - size} V ${y + size} M ${cx - size} ${y} H ${cx + size}`} stroke={ROTI.edge} strokeWidth={2} />
+          <path d={`M ${cx} ${y - size} V ${y + size} M ${cx - size} ${y} H ${cx + size}`} stroke={PIZZA.edge} strokeWidth={2} />
         </g>,
       );
     } else {

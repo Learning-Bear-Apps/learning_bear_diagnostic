@@ -73,8 +73,8 @@ After that, a new lesson comes out every few days until the program is complete.
   lessons can come out after lesson 6.
 - **Stage 1:** the introduction plus **free lessons 1–3**, shown to ad traffic.
   No pay step yet: parents whose child finishes get "Lessons 4–6 are coming,
-  we'll message you on WhatsApp". Measure engagement and the end-of-lesson
-  checks. Build lessons 4–6 meanwhile.
+  we'll message you on WhatsApp" (tap to ask). Measure engagement, the
+  end-of-lesson checks and the parent signals (see "What to measure"). Build lessons 4–6 meanwhile.
   - **Gate:** if children drop out partway through lesson 1, or few start
     lesson 2, fix lessons 1–3 before finishing 4–6. More lessons won't help.
 - **Stage 2:** once lessons 4–6 are ready, switch on the pay step: paying unlocks
@@ -174,20 +174,35 @@ Track per child (anonymous `sid`), per lesson, in `funnel_events`:
 | **Lesson fixed the gap** | `lesson_checked` (lesson id, gap code, item id, correct) | **Do the lessons work?** Compare with the same gap in the check |
 | Child's verdict | `lesson_rated` (happy/sad) | Why they leave, not just when |
 | Parent's verdict | `parent_rated` | What the person who pays thinks |
+| Parent looked at the before/after | `progress_viewed` (shown), `progress_read` (stayed on it a few seconds, or opened the detail) | Does the parent care about visible progress, the main thing they'd pay for? |
+| Parent wants lessons 4–6 | `notify_requested` after lesson 3 (stage 1 only: "Tell me when lessons 4–6 open") | An early hint of payment, before the pay step exists |
 | Sees the offer / taps pay / pays | `pay_viewed`, `pay_clicked`, `paid` (from the payment provider's confirmation, not the browser) | **The answer to "would they pay?"** |
 | Refund asked | `refunded` | Whether the payment was a real yes |
 
 Don't judge on "did they sit through an hour in one go". Children will spread
 it over days, and that's fine.
 
-**Key early numbers (stage 1):**
+**Key early numbers (stage 1, child):**
 - Lesson 1 finished, as a share of lesson 1 started.
 - Lesson 2 started, as a share of lesson 1 finished.
 - End-of-lesson check passed, as a share of children who finished the lesson
   (all of them had that gap in the check).
 - Children who return on a later day.
+
+**Key early numbers (stage 1, parent):** early warnings for payment. None of
+them proves a parent will pay; a child who enjoys free lessons doesn't mean the
+parent will pay, since free videos and apps can feel good enough. But if
+parents ignore the before/after and don't ask about lessons 4–6, rethink the
+offer before stage 2.
+- Before/after read, as a share of parents shown it.
+- "Did your child enjoy this?" answered yes, as a share of parents asked.
+- "Tell me when lessons 4–6 open", as a share of parents whose child finished
+  lesson 3.
+
+**Key number (stage 2):**
 - Paid, as a share of parents who saw the offer, by price. Report refunds
-  separately.
+  separately. Compare with the stage 1 "tell me" share to see how well that
+  hint predicted payment.
 
 Set target numbers for these before launch, so the result isn't judged after
 the fact.

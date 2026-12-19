@@ -57,23 +57,29 @@ This tests two things, one after the other:
    what changed, e.g. "In the check: thought 5/4 was impossible. After lesson 1:
    shaded 5/4 correctly." Then one question: "Did your child enjoy this?" This
    is the parent's proof that it works, and may be the strongest reason to pay.
-9. **The pay step**, after the three free lessons: a real payment for an
-   honest pre-order of the full program (see "The pay step").
+9. **The pay step**, after the three free lessons: a real payment that unlocks
+   lessons 4–6 at once (see "The pay step").
 
 Lessons must be audio-visual and animated, not tap-and-choose screens.
 
 ## Build in stages
 
-Ten to twelve lessons (about an hour) is the eventual free part. Don't build them
-all first.
+**Decided 19 Dec: a phased release.** Lessons 1–3 are free. Paying unlocks
+lessons 4, 5 and 6 at once, so they must be built before the pay step goes live.
+After that, a new lesson comes out every few days until the program is complete.
 
 - **Stage 0:** make **one lesson (Fractions above 1) plus the introduction** end
-  to end. This shows how long a lesson takes to make before committing to three.
-- **Stage 1:** the introduction plus **3 lessons** (see "The first three
-  lessons"). Show them to ad traffic and measure.
-- **Stage 2:** if children finish lesson 1 and start lesson 2 at good rates,
-  build the rest. If they drop out partway through lesson 1, fix engagement
-  first. Building more lessons won't help.
+  to end. This shows how long a lesson takes to make, and so how often new
+  lessons can come out after lesson 6.
+- **Stage 1:** the introduction plus **free lessons 1–3**, shown to ad traffic.
+  No pay step yet: parents whose child finishes get "Lessons 4–6 are coming,
+  we'll message you on WhatsApp". Measure engagement and the end-of-lesson
+  checks. Build lessons 4–6 meanwhile.
+  - **Gate:** if children drop out partway through lesson 1, or few start
+    lesson 2, fix lessons 1–3 before finishing 4–6. More lessons won't help.
+- **Stage 2:** once lessons 4–6 are ready, switch on the pay step: paying unlocks
+  4–6 straight away. Then release a new lesson every few days. Message the
+  stage 1 parents with the offer too.
 
 ## The first three lessons
 
@@ -109,6 +115,22 @@ To decide:
   gaps? The same three for everyone is simpler to build and compare.
 - What children with no gaps get (19%): perhaps the next topic, or a harder
   version.
+
+## Lessons 4–6 (paid)
+
+The next most common gaps in the same 147 `child` reports. They cover the
+ideas underneath the first three, so they also shore up lessons 1–3:
+
+4. **A fraction is one number** (FR.TWO_NUMBERS, 31%): fractions on a number
+   line, compared by size, not by their digits.
+5. **Comparing fractions** (FR.BIGGER_DENOM, 26%): the same roti cut into 2, 4
+   and 8 pieces; one piece gets smaller.
+6. **Equal parts and part of the whole** (FR.UNEQUAL_PARTS 14%,
+   FR.PART_PART 7%): fair cuts, and counting the shaded part against all the
+   pieces.
+
+To decide: whether a child who doesn't have one of these gaps still gets that
+lesson (simplest: yes, as practice), and what comes after lesson 6.
 
 ## Making the lessons
 
@@ -168,12 +190,13 @@ Intent to buy is the one thing the ad test hasn't measured: the 14% who left a
 number did it before seeing a lesson and with "No payment now". Only real money
 answers it, so the pay step asks for a real payment.
 
-**What they buy: an honest pre-order** (or "starts today"; see "Open
-questions"). The rest of the program isn't built yet, so say so plainly:
-- "The full fractions program: the remaining lessons, 2 weeks of daily practice
-  and a re-check that proves the gaps are gone. Starts on [date]."
+**What they buy: the full program, starting today.** Paying unlocks lessons
+4–6 at once; the rest comes out on a schedule, said plainly:
+- "The full fractions program. Lessons 4–6 open now; a new lesson every [few]
+  days after that, then a re-check that proves the gaps are gone."
 - Pay now by UPI or card.
-- **Full refund** if it doesn't start on the date, or if the parent is unhappy.
+- **Full refund** if a lesson doesn't come out on time, or if the parent is
+  unhappy.
 
 **Not a softer step.** A free "reserve" button repeats what the sign-up already
 measured. A ₹99 deposit is better than nothing, but paying ₹99 isn't paying ₹999.
@@ -187,7 +210,8 @@ showed similar sign-ups at all three (8, 7, 6) and the most price clicks at
 - A payment provider (e.g. Razorpay or Cashfree). Setting one up needs business
   details and KYC.
 - A refund policy and terms page. The provider asks for them anyway.
-- A start date that can be kept. If parents pay, it has to be delivered.
+- A release pace that can be kept after lesson 6. If parents pay, it has to be
+  delivered.
 
 **Expect small numbers.** About a third of child checks lead to a price click,
 and only some of those children will finish all three lessons. At ₹1,000/day
@@ -223,16 +247,8 @@ Clicks show what happened, not why. Message the parents who gave WhatsApp:
   take to make? Stage 0 answers the second part. See "Making the lessons".
 - Whether to keep the practice sheet once lessons exist, or drop it.
 - The targets for the key early numbers above, including the share who pay.
-- The program's start date, and what exactly is delivered by then.
-- **Pre-order or "starts today"?** Decide after stage 0, once it's known how
-  long one lesson takes to make.
-  - **Starts today:** payment unlocks lesson 4 at once, then a new lesson every
-    few days until the program is complete. Needs 4 lessons built before launch
-    and a release pace Siva can keep. Better if a lesson takes a day or two.
-  - **Pre-order:** a firm start date and a full refund promise (as in "The pay
-    step"). Better if a lesson takes about a week. Expect fewer payers.
-  - Why it matters: with a pre-order, a "no" can't be told apart from "I won't
-    pay for something that doesn't exist yet", so it doesn't say whether the
-    lessons or the price failed. "Starts today" removes that reason. Paying
-    before something starts is normal in India (tuition, coaching batches); the
-    barrier is trust in an unknown brand, which the free lessons address.
+- ~~Pre-order or "starts today"?~~ **Decided 19 Dec: starts today.** Paying
+  unlocks lessons 4–6 at once (see "Build in stages"). A pre-order was dropped
+  because a "no" couldn't be told apart from "I won't pay for something that
+  doesn't exist yet". Still open: how often new lessons come out after lesson 6
+  (stage 0 tells how long one takes).

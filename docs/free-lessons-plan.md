@@ -178,8 +178,8 @@ yet, so say so plainly:
 **Not a softer step.** A free "reserve" button repeats what the sign-up already
 measured. A ₹99 deposit is better than nothing, but paying ₹99 isn't paying ₹999.
 
-**Price:** keep ₹499 / ₹999 / ₹1,499, the same price the parent saw in the
-report (carried in `?p=` / the session). The ad test (14–19 Dec, `child` checks)
+**Price:** keep ₹499 / ₹999 / ₹1,499, each parent offered the same price
+their report showed. The ad test (14–19 Dec, `child` checks)
 showed similar sign-ups at all three (8, 7, 6) and the most price clicks at
 ₹1,499, so whether ₹1,499 holds when money is asked is a main result.
 

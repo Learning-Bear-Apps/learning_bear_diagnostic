@@ -97,8 +97,8 @@ To decide:
 
 This decides how long each lesson takes, so settle it first.
 
-- **Voice:** Siva, a hired voice, or an AI voice. Siva's voice ties the lessons
-  to the introduction and the trust it builds.
+- **Voice: Siva's own** (decided 19 Dec). It adds authenticity and ties the
+  lessons to the introduction and the trust it builds.
 - **Animation:** Manim (already set up in `learning-bear-tools`), a video tool,
   or animation built into the app.
 - **Hands-on parts:** these must be interactive, so they can't be inside a video.
@@ -111,7 +111,6 @@ This decides how long each lesson takes, so settle it first.
 **Before building (Siva):**
 - Write down the true story of your child's struggle with fractions, for the
   introduction.
-- Decide whether to voice the lessons yourself.
 - Message a few parents who signed up: what do they expect to get? Their answers
   should shape the lessons.
 

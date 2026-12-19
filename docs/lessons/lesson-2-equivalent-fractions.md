@@ -38,7 +38,7 @@ Lines in *italics* are short cues played on a touch.
 |---|---|---|---|
 | 2.1 | Here's Maya's pizza. Cut it in half: swipe down the middle. | Swipes once along the dotted line | *Crunch.* Two halves. |
 | 2.2 | Maya eats one half. Tap a half to put it on her plate. | Taps a half | It slides onto the plate. Label **1/2**. |
-| 2.3 | Now cut her half again. | Swipes across the half on the plate | *Crunch.* Two pieces. Each shows **1/4**. |
+| 2.3 | Now cut her half again: swipe across it. | Swipes across the half on the plate | *Crunch.* Two pieces. Each shows **1/4**. |
 | 2.4 | Is there more pizza on her plate now? | Chooses More · **The same** · Less | The two pieces slide together and fit the half's outline exactly. *Same amount!* (cue for any answer). |
 | 2.5 | Two quarters. Cut them again! | Swipes across the pieces | *Crunch.* Four pieces, each **1/8**. |
 | 2.6 | Four eighths. Still the same half! One half, two quarters, four eighths. Different pieces, same amount of pizza. | — | The three names line up under the plate: **1/2 = 2/4 = 4/8**. |
@@ -64,7 +64,7 @@ Lines in *italics* are short cues played on a touch.
 | # | Siva says | Child does | Answers back |
 |---|---|---|---|
 | 5.1 | Look at the numbers. One over two, two over four, four over eight. Tap the bottom numbers. | Taps 2, 4, 8 | Each glows; arrows between them say **×2**. *The pieces doubled.* |
-| 5.2 | Now tap the top numbers. | Taps 1, 2, 4 | **×2** arrows. *The pieces you ate doubled too.* |
+| 5.2 | Now tap the top numbers. | Taps 1, 2, 4 | **×2** arrows. *The eaten pieces doubled too.* |
 | 5.3 | Top and bottom both doubled, so the amount stayed the same. What comes next? | Chooses **8/16** · 5/9 · 8/10 | Right: *chime*, a pizza in sixteenths with 8 shaded. 5/9: the "add one" trap, see below. |
 
 5/9 reply (*cue*): "Adding one to the top and bottom changes the amount. Cutting doubles both." 8/10: "The bottom doubles too: 8 times 2 is 16."
@@ -73,10 +73,10 @@ Lines in *italics* are short cues played on a touch.
 
 | # | Siva says | Child does | Answers back |
 |---|---|---|---|
-| 6.1 | This chocolate bar is cut into 4. Tap three pieces to shade three quarters. | Taps 3 of 4 pieces | Live count 1/4, 2/4, **3/4**. *Chime.* |
-| 6.2 | Now cut every piece in two. Swipe across the bar. | Swipes along the dotted line across the bar | *Crunch.* 8 pieces; the shading stays. |
-| 6.3 | How many eighths are shaded? | Chooses 3 · **6** · 7 | Right: *chime*. Not 6: the shaded pieces light up one by one, counted aloud. |
-| 6.4 | Six eighths. Three quarters is the same as six over eight! | — | **3/4 = 6/8**, both bars side by side. |
+| 6.1 | This chocolate bar is cut into 3. Tap two pieces to make two thirds. | Taps 2 of 3 pieces | Live count 1/3, **2/3**. *Chime.* |
+| 6.2 | Now cut every piece in two. Swipe across the bar. | Swipes along the dotted line across the bar | *Crunch.* 6 pieces; the child's own shading stays. |
+| 6.3 | How many sixths are dark? | Chooses 2 · **4** · 6 | Wrong: "Count again: one, two, three, four." |
+| 6.4 | Four sixths. Two thirds is the same as four over six! | — | **2/3 = 4/6**, both bars one above the other. |
 
 ### 7. Quick sort (~60 s)
 
@@ -103,9 +103,8 @@ compares like with like.
 | 9.3 | Which fraction is the same amount as three quarters? | Check item 2: 4/5 · **6/8** · 3/8 | Nothing shown. |
 | 9.4 | Well done! You finished lesson 2. | — | Confetti. |
 
-9.2 and 9.3 are the check's own items (`fr6.equiv_different.1` and `.2`). The
-child has now seen 3/4 = 6/8 in section 6, so 9.3 tests memory more than
-understanding; to decide below.
+9.2 and 9.3 are the check's own items (`fr6.equiv_different.1` and `.2`).
+Section 6 uses 2/3 = 4/6, so 3/4 = ? is a fresh case.
 
 ### 10. Rating and hand-back
 
@@ -133,23 +132,26 @@ player, voice, sounds, events). New:
   across three fractions.
 - **Pieces stack to compare** (4.1, 8.1 replies).
 
-## Recording
+## Voice
 
-About 30 lines and 12 cues, roughly 400 words, the same as lesson 1: one take
-from a recording sheet, split and cleaned by `scripts/split-recording.mjs`.
-The Hindi voice (Aarti) is made from a Hindi copy of the lines, as in lesson 1.
+61 clips in `src/lessons/lines/equivalent-fractions.json` (the code's lines are
+the source of truth; small wording fixes made while building are there, e.g.
+2.3 "swipe across it", 5.2-cue "the eaten pieces" so "Maya ate" isn't heard as
+"Maya eight"). English: Bhavesh, `node scripts/tts-elevenlabs.mjs
+equivalent-fractions` (218 s). Hindi: Aarti from the hand-written
+`equivalent-fractions.hi.json`, `node scripts/tts-sarvam.mjs
+equivalent-fractions --speaker aarti_hi_customer --model bulbul:v4-flash --pace
+0.9` (288 s). After changing a line, re-voice it with `--only <id>`.
 
-## To decide
+## Decided (19 Dec)
 
-- **Lesson 1 to pizza too?** The three free lessons are meant to feel like one
-  course with the same objects. Switching lesson 1 means redrawing the roti as
-  a pizza and re-recording about 25 of its 59 lines (the ones that say
-  "roti"); the Hindi voice is remade in minutes.
-- ~~**The guess's names**~~ **Maya and Sam** (19 Dec): short, easy to say, and
-  familiar both in India and abroad.
-- **9.3** repeats 3/4 = 6/8 from section 6. Swap 6.x to 2/3 = 4/6 (bar cut in
-  3, then 6) so the check is a fresh case, or keep the check identical to the
-  fractions check item. Recommended: swap section 6 to 2/3 = 4/6.
-- **How children get here**: a "Lesson 2" button at the end of lesson 1, or a
-  link the parent gets. Lesson 2 started, as a share of lesson 1 finished, is
-  a measure in the plan.
+- Lesson 1 switched to pizza too.
+- The guess's names: **Maya and Sam**, short, easy to say, and familiar both
+  in India and abroad.
+- Section 6 uses 2/3 = 4/6, so the check's 3/4 = ? is a fresh case.
+- Children get here from a "Start lesson 2" button on lesson 1's last screen
+  (event `lesson_next_clicked`). Lesson 2 started, as a share of lesson 1
+  finished, is a measure in the plan.
+
+Built at `/lesson/2` (`src/lessons/lesson2.tsx`, new touches in
+`src/lessons/blocks2.tsx`).

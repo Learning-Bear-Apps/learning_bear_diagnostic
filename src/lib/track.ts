@@ -30,6 +30,7 @@ export type FunnelEvent =
   | "lesson_finished"
   | "parent_rated"
   | "lesson_voice_changed"
+  | "lesson_next_clicked"
   | "client_error";
 
 declare global {

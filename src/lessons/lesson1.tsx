@@ -311,4 +311,11 @@ export const lesson1: Lesson = {
   sections: 10,
   steps,
   checkItems: ["check.1b", "check.2"],
+  parent: {
+    before: "A pizza is cut into 4 equal pieces. Eat 5 pieces: how much pizza is that?",
+    rightGuess: "5/4",
+    after: ["7 pieces, each 1/6 of a pizza:", "Can 9/4 of a pizza be real?"],
+    gotIt: "Many children think a fraction can never be more than 1. Your child now sees that 5 quarters of a pizza is 5/4: more than one whole.",
+  },
+  next: { number: 2, title: "Same amount, different pieces" },
 };

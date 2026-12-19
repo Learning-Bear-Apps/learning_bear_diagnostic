@@ -210,6 +210,10 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
     return <ParentView lesson={lesson} memory={memory} done={phase === "end"} onRated={(v) => {
       track("parent_rated", { ...base, enjoyed: v });
       setPhase("end");
+    }} onNext={() => {
+      if (!lesson.next) return;
+      track("lesson_next_clicked", { ...base, next: lesson.next.number });
+      router.push(`/lesson/${lesson.next.number}?v=${encodeURIComponent(variant)}`);
     }} />;
   }
 
@@ -252,7 +256,9 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
   );
 }
 
-function ParentView({ lesson, memory, done, onRated }: { lesson: Lesson; memory: Memory; done: boolean; onRated: (v: "yes" | "no") => void }) {
+function ParentView({ lesson, memory, done, onRated, onNext }: {
+  lesson: Lesson; memory: Memory; done: boolean; onRated: (v: "yes" | "no") => void; onNext: () => void;
+}) {
   const checks = lesson.checkItems.map((id) => memory[`check:${id}`] === true);
   const passed = checks.every(Boolean);
   return (
@@ -262,23 +268,31 @@ function ParentView({ lesson, memory, done, onRated }: { lesson: Lesson; memory:
       <div className="mt-5 space-y-3">
         <div className="rounded-2xl bg-white p-4 shadow-[0_2px_0_var(--lb-border)]">
           <p className="text-xs font-black tracking-[0.1em] text-[var(--lb-muted)]">BEFORE THE LESSON</p>
-          <p className="mt-1 text-base font-bold">A pizza is cut into 4 equal pieces. Eat 5 pieces: how much pizza is that?</p>
-          <p className="mt-1 text-base">Your child said: <b>{String(memory.guess ?? "–")}</b>{memory.guess === "5/4" ? " ✓" : ""}</p>
+          <p className="mt-1 text-base font-bold">{lesson.parent.before}</p>
+          <p className="mt-1 text-base">Your child said: <b>{String(memory.guess ?? "–")}</b>{memory.guess === lesson.parent.rightGuess ? " ✓" : ""}</p>
         </div>
         <div className="rounded-2xl bg-white p-4 shadow-[0_2px_0_var(--lb-border)]">
           <p className="text-xs font-black tracking-[0.1em] text-[var(--lb-muted)]">AFTER THE LESSON, WITH NO HELP</p>
-          <p className="mt-1 text-base">7 pieces, each 1/6 of a pizza: said <b>{String(memory["said:check.1b"] ?? "–")}</b> {checks[0] ? "✓" : "✗"}</p>
-          <p className="mt-1 text-base">Can 9/4 of a pizza be real? Said <b>{String(memory["said:check.2"] ?? "–")}</b> {checks[1] ? "✓" : "✗"}</p>
+          {lesson.checkItems.map((id, k) => (
+            <p key={id} className="mt-1 text-base">{lesson.parent.after[k]} Said <b>{String(memory[`said:${id}`] ?? "–")}</b> {checks[k] ? "✓" : "✗"}</p>
+          ))}
         </div>
         <p className="text-base text-[var(--lb-muted)]">
           {passed
-            ? "Many children think a fraction can never be more than 1. Your child now sees that 5 quarters of a pizza is 5/4: more than one whole."
+            ? lesson.parent.gotIt
             : "Not there yet. This idea usually takes a few short sessions."}
         </p>
       </div>
       <div className="mt-auto pt-6">
         {done ? (
-          <p className="rounded-2xl bg-[var(--lb-teal-soft)] p-4 text-center text-base font-bold">Thank you! Lessons 2 and 3 are coming soon.</p>
+          lesson.next ? (
+            <>
+              <p className="mb-3 text-center text-base font-bold">Thank you! Ready for the next one?</p>
+              <BigButton onClick={onNext}>Start lesson {lesson.next.number}: {lesson.next.title}</BigButton>
+            </>
+          ) : (
+            <p className="rounded-2xl bg-[var(--lb-teal-soft)] p-4 text-center text-base font-bold">Thank you! The next lesson is coming soon.</p>
+          )
         ) : (
           <>
             <p className="mb-3 text-center text-lg font-extrabold">Did your child enjoy this?</p>

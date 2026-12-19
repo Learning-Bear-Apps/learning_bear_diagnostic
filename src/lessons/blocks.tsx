@@ -13,7 +13,7 @@ import {
 } from "./art";
 import type { StepApi } from "./types";
 
-function Stage({ children, svgRef, height = STAGE_H, ...handlers }: {
+export function Stage({ children, svgRef, height = STAGE_H, ...handlers }: {
   children: ReactNode; svgRef?: React.Ref<SVGSVGElement>; height?: number;
   onPointerDown?: React.PointerEventHandler<SVGSVGElement>;
   onPointerMove?: React.PointerEventHandler<SVGSVGElement>;
@@ -121,9 +121,9 @@ const smallPieceAt = (x: number, y: number, size = 26) => ({ cx: x - size / 2, c
  * - select: tap to choose pieces (tap again to put back) until exactly `target`
  * - addPizza: tap the empty plate to bring a second pizza
  */
-export function PizzaTable({ api, mode, pizzas, eaten: eatenAtStart = 0, labelled: labelledAtStart = 0, target = 0, cues, hideCount, tray = true }: {
+export function PizzaTable({ api, mode, pizzas, eaten: eatenAtStart = 0, labelled: labelledAtStart = 0, target = 0, cues, hideCount, tray = true, trayTitle }: {
   api: StepApi; mode: TableMode; pizzas: 1 | 2; eaten?: number; labelled?: number; target?: number;
-  cues?: string[]; hideCount?: boolean; tray?: boolean;
+  cues?: string[]; hideCount?: boolean; tray?: boolean; trayTitle?: string;
 }) {
   const n = 4;
   const [gone, setGone] = useState<boolean[]>(() => Array.from({ length: pizzas * n }, (_, g) => g < eatenAtStart));
@@ -226,20 +226,20 @@ export function PizzaTable({ api, mode, pizzas, eaten: eatenAtStart = 0, labelle
         </g>
       )}
 
-      {tray && mode !== "select" && <EatenTray count={eatenCount} label={hideCount ? "?" : eatenCount > 0 ? `${eatenCount}/4` : ""} />}
+      {tray && mode !== "select" && <EatenTray count={eatenCount} label={hideCount ? "?" : eatenCount > 0 ? `${eatenCount}/4` : ""} title={trayTitle} />}
       <Hand gesture={gesture} tick={api.hintTick} />
     </Stage>
   );
 }
 
 /** The "You ate" tray: the eaten quarters in a row. */
-export function EatenTray({ count, label, y = 316, glow }: { count: number; label: string; y?: number; glow?: "one" | "all" }) {
+export function EatenTray({ count, label, y = 316, glow, title = "YOU ATE" }: { count: number; label: string; y?: number; glow?: "one" | "all"; title?: string }) {
   const step = 42;
   const x0 = 180 - ((count - 1) * step) / 2 - 20;
   return (
     <g>
       <rect x={10} y={y} width={340} height={112} rx={20} fill="#fff" stroke="#dbe7e4" strokeWidth={2} />
-      <text x={28} y={y + 26} fontSize={13} fontWeight={900} letterSpacing={1} fill="#4d605c">YOU ATE</text>
+      <text x={28} y={y + 26} fontSize={13} fontWeight={900} letterSpacing={1} fill="#4d605c">{title}</text>
       {label && (
         label.includes("/")
           ? <FracTag x={318} y={y + 34} n={label.split("/")[0]} d={label.split("/")[1]} size={15} />
@@ -455,18 +455,26 @@ export function Assemble({ api, count, finale }: { api: StepApi; count: number; 
 
 // ---- sort cards into baskets ---------------------------------------------------
 
-type Card = { n: number; d: number };
-const basketOf = (c: Card) => (c.n < c.d ? 0 : c.n === c.d ? 1 : 2);
-const BASKETS = ["Less than 1", "Exactly 1", "More than 1"];
+export type Card = { n: number; d: number };
+const byOne = (c: Card) => (c.n < c.d ? 0 : c.n === c.d ? 1 : 2);
+const BY_ONE = ["Less than 1", "Exactly 1", "More than 1"];
 
-/** Drag each fraction card into "less than 1", "exactly 1" or "more than 1". */
-export function SortGame({ api, cards }: { api: StepApi; cards: Card[] }) {
+/**
+ * Drag each fraction card into its basket: by default "less than 1",
+ * "exactly 1" or "more than 1"; or pass two or three baskets and a rule.
+ */
+export function SortGame({ api, cards, baskets: BASKETS = BY_ONE, basketOf = byOne }: {
+  api: StepApi; cards: Card[]; baskets?: string[]; basketOf?: (c: Card) => number;
+}) {
   const svg = useRef<SVGSVGElement>(null);
   const [sorted, setSorted] = useState<(number | null)[]>(() => cards.map(() => null));
   const [drag, setDrag] = useState<{ k: number; dx: number; dy: number; x: number; y: number } | null>(null);
   const [wrong, setWrong] = useState<number | null>(null);
   const home = (k: number): [number, number] => [62 + (k % 3) * 118, 58 + Math.floor(k / 3) * 104];
-  const basketX = (b: number) => 8 + b * 116;
+  const nb = BASKETS.length;
+  const bw = (344 - (nb - 1) * 8) / nb;
+  const basketX = (b: number) => 8 + b * (bw + 8);
+  const basketAt = (x: number) => Math.max(0, Math.min(nb - 1, Math.floor((x - 8) / (bw + 8))));
 
   const down = (k: number) => (e: React.PointerEvent) => {
     if (!svg.current || sorted[k] !== null) return;
@@ -485,7 +493,7 @@ export function SortGame({ api, cards }: { api: StepApi; cards: Card[] }) {
     const { k, x, y } = drag;
     setDrag(null);
     if (y < 228) return; // not over a basket: it goes back
-    const b = Math.max(0, Math.min(2, Math.floor((x - 8) / 116)));
+    const b = basketAt(x);
     const right = basketOf(cards[k]) === b;
     api.answered({ card: `${cards[k].n}/${cards[k].d}`, basket: b, correct: right });
     if (right) {
@@ -507,16 +515,16 @@ export function SortGame({ api, cards }: { api: StepApi; cards: Card[] }) {
     <Stage svgRef={svg} onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)}>
       {BASKETS.map((label, b) => {
         const x = basketX(b);
-        const hot = drag && drag.y >= 228 && Math.floor((drag.x - 8) / 116) === b;
+        const hot = drag && drag.y >= 228 && basketAt(drag.x) === b;
         return (
           <g key={b}>
-            <rect x={x} y={232} width={108} height={200} rx={20} fill={hot ? "var(--lb-teal-soft)" : "#fff"} stroke={hot ? TEAL : "#dbe7e4"} strokeWidth={3} />
-            <text x={x + 54} y={258} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>{label.split(" ").slice(0, -1).join(" ")}</text>
-            <text x={x + 54} y={276} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>{label.split(" ").slice(-1)}</text>
+            <rect x={x} y={232} width={bw} height={200} rx={20} fill={hot ? "var(--lb-teal-soft)" : "#fff"} stroke={hot ? TEAL : "#dbe7e4"} strokeWidth={3} />
+            <text x={x + bw / 2} y={258} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>{label.split(" ").slice(0, -1).join(" ")}</text>
+            <text x={x + bw / 2} y={276} textAnchor="middle" fontSize={15} fontWeight={900} fill={INK}>{label.split(" ").slice(-1)}</text>
             {inBasket(b).map(({ c, k }, j) => (
-              <g key={k} transform={`translate(${x + 54} ${308 + j * 62})`}>
+              <g key={k} transform={`translate(${x + bw / 2} ${(nb === 2 ? 304 : 308) + j * (nb === 2 ? 46 : 62)})`}>
                 <g className="lb-pop">
-                  <MiniFraction x={-16} y={0} n={c.n} d={c.d} size={c.d === 4 ? 13 : 11} />
+                  <MiniFraction x={-16} y={0} n={c.n} d={c.d} size={nb === 2 ? 10 : c.d === 4 ? 13 : 11} />
                   <text x={36} y={7} textAnchor="middle" fontSize={17} fontWeight={900} fill={INK}>{c.n}/{c.d}</text>
                 </g>
               </g>
@@ -544,7 +552,7 @@ export function SortGame({ api, cards }: { api: StepApi; cards: Card[] }) {
           </g>
         );
       })}
-      <Hand gesture={firstLeft < 0 || drag ? null : { type: "drag", from: home(firstLeft), to: [basketX(basketOf(cards[firstLeft])) + 54, 330] }} tick={api.hintTick} />
+      <Hand gesture={firstLeft < 0 || drag ? null : { type: "drag", from: home(firstLeft), to: [basketX(basketOf(cards[firstLeft])) + bw / 2, 330] }} tick={api.hintTick} />
     </Stage>
   );
 }

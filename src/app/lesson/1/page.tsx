@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LessonView } from "./LessonView";
+import { LessonView } from "../LessonView";
 
 export const metadata: Metadata = {
   title: "Lesson 1: Fractions bigger than 1 | Learning Bear",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function Lesson1() {
   return (
     <Suspense fallback={<div className="min-h-dvh" />}>
-      <LessonView />
+      <LessonView n={1} />
     </Suspense>
   );
 }

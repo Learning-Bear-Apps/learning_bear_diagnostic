@@ -46,4 +46,17 @@ export interface Lesson {
   steps: Step[];
   /** Ids of the scored end-of-lesson check items. */
   checkItems: string[];
+  /** The parent's before/after screen. */
+  parent: {
+    /** The guess question, as the parent should read it. */
+    before: string;
+    /** The guess that was right. */
+    rightGuess: string;
+    /** One row per check item, in checkItems order. */
+    after: string[];
+    /** Shown when every check item is right. */
+    gotIt: string;
+  };
+  /** The next lesson, offered at the very end. */
+  next?: { number: number; title: string };
 }

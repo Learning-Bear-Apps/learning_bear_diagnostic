@@ -168,8 +168,8 @@ Intent to buy is the one thing the ad test hasn't measured: the 14% who left a
 number did it before seeing a lesson and with "No payment now". Only real money
 answers it, so the pay step asks for a real payment.
 
-**What they buy: an honest pre-order.** The rest of the program isn't built
-yet, so say so plainly:
+**What they buy: an honest pre-order** (or "starts today"; see "Open
+questions"). The rest of the program isn't built yet, so say so plainly:
 - "The full fractions program: the remaining lessons, 2 weeks of daily practice
   and a re-check that proves the gaps are gone. Starts on [date]."
 - Pay now by UPI or card.
@@ -224,3 +224,15 @@ Clicks show what happened, not why. Message the parents who gave WhatsApp:
 - Whether to keep the practice sheet once lessons exist, or drop it.
 - The targets for the key early numbers above, including the share who pay.
 - The program's start date, and what exactly is delivered by then.
+- **Pre-order or "starts today"?** Decide after stage 0, once it's known how
+  long one lesson takes to make.
+  - **Starts today:** payment unlocks lesson 4 at once, then a new lesson every
+    few days until the program is complete. Needs 4 lessons built before launch
+    and a release pace Siva can keep. Better if a lesson takes a day or two.
+  - **Pre-order:** a firm start date and a full refund promise (as in "The pay
+    step"). Better if a lesson takes about a week. Expect fewer payers.
+  - Why it matters: with a pre-order, a "no" can't be told apart from "I won't
+    pay for something that doesn't exist yet", so it doesn't say whether the
+    lessons or the price failed. "Starts today" removes that reason. Paying
+    before something starts is normal in India (tuition, coaching batches); the
+    barrier is trust in an unknown brand, which the free lessons address.

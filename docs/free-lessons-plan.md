@@ -1,7 +1,9 @@
-# Plan: free lessons after the price click (draft, 15 Dec 2026)
+# Plan: free lessons after the price click (draft, 15 Dec 2026; updated 19 Dec)
 
-**Status:** plan only. Nothing is built. Lesson work stays on hold until Siva
-decides the demand test has enough data (see `ad-campaign-1.md`). This plan
+**Status:** planning. Nothing is built. The demand test is effectively a pass:
+on 19 Dec, 21 of 148 finished `child` checks (14.2%) led to a sign-up, against
+a pass mark of 8% at 150 (see `ad-campaign-1.md`, 17 Dec). Building starts after
+the formal read on Sunday 20 Dec. This plan
 replaces the 5-minute tap-and-choose fix in `free-first-fix.md` as the next step;
 that doc's data on which gaps to fix first still applies.
 
@@ -48,12 +50,70 @@ Lessons must be audio-visual and animated, not tap-and-choose screens.
 Ten to twelve lessons (about an hour) is the eventual free part. Don't build them
 all first.
 
-- **Stage 1:** the introduction plus **2–3 lessons** for the most common gaps
-  (see `free-first-fix.md`, "Which gap to fix first"). Show them to ad
-  traffic and measure.
+- **Stage 0:** make **one lesson (Fractions above 1) plus the introduction** end
+  to end. This shows how long a lesson takes to make before committing to three.
+- **Stage 1:** the introduction plus **3 lessons** (see "The first three
+  lessons"). Show them to ad traffic and measure.
 - **Stage 2:** if children finish lesson 1 and start lesson 2 at good rates,
   build the rest. If they drop out partway through lesson 1, fix engagement
   first. Building more lessons won't help.
+
+## The first three lessons
+
+Gaps found in the 147 `child` reports from ad traffic, 14–19 Dec (a child can
+have several):
+
+| Gap | Children | Share |
+|---|---|---|
+| FR.NOT_ABOVE_ONE: a fraction can't be more than 1 | 65 | 44% |
+| FR.ADD_ACROSS: adds tops and bottoms | 63 | 43% |
+| FR.EQUIV_DIFFERENT: 1/2 and 2/4 are different amounts | 48 | 33% |
+| FR.TWO_NUMBERS: a fraction is two numbers, not one | 45 | 31% |
+| FR.BIGGER_DENOM: 1/8 is bigger than 1/4 | 38 | 26% |
+| FR.UNEQUAL_PARTS | 21 | 14% |
+| FR.PART_PART | 11 | 7% |
+
+28 of the 147 (19%) had no gap. The Q6 item behind FR.NOT_ABOVE_ONE was reworded
+on 11 Dec, so these counts use the new item.
+
+The order:
+1. **Fractions above 1** (FR.NOT_ABOVE_ONE). The most common gap and the easiest
+   win; many Class 6 children simply haven't met it yet.
+2. **Equivalent fractions** (FR.EQUIV_DIFFERENT). Needed before adding makes sense.
+3. **Adding fractions** (FR.ADD_ACROSS). Builds directly on lesson 2, and it's the
+   mistake parents recognise (ad B's hook).
+
+Lessons 2 and 3 tell one story: "same amount, different pieces, so make the
+pieces the same, then add". That makes the free part feel like a course, not
+separate videos.
+
+To decide:
+- Does every child get all three in this order, or only the ones for their own
+  gaps? The same three for everyone is simpler to build and compare.
+- What children with no gaps get (19%): perhaps the next topic, or a harder
+  version.
+
+## Making the lessons
+
+This decides how long each lesson takes, so settle it first.
+
+- **Voice:** Siva, a hired voice, or an AI voice. Siva's voice ties the lessons
+  to the introduction and the trust it builds.
+- **Animation:** Manim (already set up in `learning-bear-tools`), a video tool,
+  or animation built into the app.
+- **Hands-on parts:** these must be interactive, so they can't be inside a video.
+  They sit between the video clips. The scene DSL (`learning-bear-scene-dsl`) could
+  run them; it needs to play the clips and audio in between, or the lessons need
+  another format.
+- **Where it runs:** in the diagnostic site (Next.js), straight after the price
+  click, so ad traffic reaches it with no app install.
+
+**Before building (Siva):**
+- Write down the true story of your child's struggle with fractions, for the
+  introduction.
+- Decide whether to voice the lessons yourself.
+- Message a few parents who signed up: what do they expect to get? Their answers
+  should shape the lessons.
 
 ## What to measure
 
@@ -104,8 +164,7 @@ Clicks show what happened, not why. Message the parents who gave WhatsApp:
 
 ## Open questions
 
-- Who records the voice and makes the animations, and how long does one lesson take to make?
-- The format the lessons are built in. The scene DSL in `learning-bear-scene-dsl`
-  needs to support audio and animation, or the lessons need another format.
+- Who records the voice and makes the animations, and how long does one lesson
+  take to make? Stage 0 answers the second part. See "Making the lessons".
 - Whether to keep the practice sheet once lessons exist, or drop it.
 - The targets for the key early numbers above.

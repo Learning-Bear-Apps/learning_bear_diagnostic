@@ -218,4 +218,5 @@ export const lesson2: Lesson = {
     after: ["Which shows more pizza, 1/2 or 2/4?", "Which is the same amount as 3/4?"],
     gotIt: "Many children think 2/4 is more than 1/2 because it has more pieces. Your child now sees they're the same amount: cutting the pieces smaller doesn't change how much there is. Lesson 3 builds on this to add fractions.",
   },
+  next: { number: 3, title: "Adding fractions" },
 };

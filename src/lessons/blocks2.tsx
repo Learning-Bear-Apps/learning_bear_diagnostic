@@ -337,12 +337,12 @@ export function TapNumbers({ api, row, cue, doneBefore }: { api: StepApi; row: "
 // ---- 6.1, 6.2: shade a chocolate bar, then cut every piece in two -------------------
 
 const BAR = { x: 30, y: 70, w: 300, h: 130 };
-const CHOC = "#7a4a2a";
-const CHOC_EDGE = "#5a341c";
+export const CHOC = "#7a4a2a";
+export const CHOC_EDGE = "#5a341c";
 
 /** A bar of `cols` columns and `rows` rows; columns in `dark` are chocolate. */
 export function GridBar({ x, y, w, h, cols, rows, dark, gap = 0 }: {
-  x: number; y: number; w: number; h: number; cols: number; rows: number; dark: (c: number) => boolean; gap?: number;
+  x: number; y: number; w: number; h: number; cols: number; rows: number; dark: (c: number, r: number) => boolean; gap?: number;
 }) {
   const cw = w / cols;
   const rh = h / rows;
@@ -353,7 +353,7 @@ export function GridBar({ x, y, w, h, cols, rows, dark, gap = 0 }: {
         const r = Math.floor(k / cols);
         return (
           <rect key={k} x={x + c * cw + gap / 2} y={y + r * rh + gap / 2} width={cw - gap} height={rh - gap} rx={4}
-            fill={dark(c) ? CHOC : "#fff"} stroke={CHOC_EDGE} strokeWidth={2.5} />
+            fill={dark(c, r) ? CHOC : "#fff"} stroke={CHOC_EDGE} strokeWidth={2.5} />
         );
       })}
     </g>

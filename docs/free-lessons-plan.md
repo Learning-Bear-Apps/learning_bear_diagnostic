@@ -143,6 +143,8 @@ ideas underneath the first three, so they also shore up lessons 1–3:
    FR.PART_PART 7%): fair cuts, and counting the shaded part against all the
    pieces.
 
+**Built 20 Dec** at `/lesson/4`, `/lesson/5` and `/lesson/6` (docs in `lessons/`), voiced in English and Hindi. Still locked on the course view: nothing links to them until payment opens them.
+
 To decide: whether a child who doesn't have one of these gaps still gets that
 lesson (simplest: yes, as practice), and what comes after lesson 6.
 

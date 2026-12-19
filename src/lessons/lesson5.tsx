@@ -249,4 +249,5 @@ export const lesson5: Lesson = {
     after: ["Which is bigger: 1/9 or 1/7?", "Anil gets 1/5 of a pizza, Meera 1/3 of the same pizza. Who gets more?"],
     gotIt: "Many children think 1/8 is more than 1/4 because 8 is more than 4. Your child now knows that more pieces means smaller pieces: the idea behind comparing, ordering and adding fractions.",
   },
+  next: { number: 6, title: "Equal parts" },
 };

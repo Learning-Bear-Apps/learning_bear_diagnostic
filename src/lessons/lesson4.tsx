@@ -216,4 +216,5 @@ export const lesson4: Lesson = {
     after: ["Which is bigger: 5/8 or 3/4?", "Which is bigger: 2/5 or 1/2?"],
     gotIt: "Many children read 3/8 as \"a 3 and an 8\" and think it beats 1/2 because the numbers are bigger. Your child now sees a fraction as one number with its own place on the number line, and compares by where it sits, not by its digits.",
   },
+  next: { number: 5, title: "Comparing fractions" },
 };

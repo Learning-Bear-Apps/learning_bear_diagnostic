@@ -33,3 +33,21 @@ CREATE TABLE IF NOT EXISTS funnel_events (
 );
 CREATE INDEX IF NOT EXISTS funnel_events_event_created ON funnel_events (event, created_at);
 CREATE INDEX IF NOT EXISTS funnel_events_sid ON funnel_events (sid);
+
+-- Razorpay payments for the fractions program. One row per order; `status`
+-- goes created -> paid once the checkout's signature checks out.
+CREATE TABLE IF NOT EXISTS payments (
+  id            bigserial PRIMARY KEY,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  paid_at       timestamptz,
+  order_id      text        NOT NULL UNIQUE,         -- Razorpay order_…
+  payment_id    text,                                -- Razorpay pay_…
+  status        text        NOT NULL DEFAULT 'created' CHECK (status IN ('created', 'paid', 'failed')),
+  mode          text        NOT NULL CHECK (mode IN ('test', 'live')),
+  amount        integer     NOT NULL,                -- rupees
+  currency      text        NOT NULL DEFAULT 'INR',
+  method        text,                                -- upi, card, …
+  variant       text,
+  sid           text,
+  after_lesson  integer
+);

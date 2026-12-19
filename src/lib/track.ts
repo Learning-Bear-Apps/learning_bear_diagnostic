@@ -37,6 +37,8 @@ export type FunnelEvent =
   | "checkout_contact_started"
   | "checkout_contact_saved"
   | "checkout_contact_failed"
+  | "payment_succeeded"
+  | "payment_failed"
   | "client_error";
 
 declare global {

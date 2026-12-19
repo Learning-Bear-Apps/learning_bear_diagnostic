@@ -249,6 +249,15 @@ finished, or null on `/lessons`), `price` and `variant`: `course_viewed`,
 (`from`: course, course_row, course_redo). Count the plan's "Pay pressed after
 lesson 3" with `after = 3`; taps after lessons 1 and 2 are counted apart.
 
+**Razorpay, test mode (19 Dec).** For test visitors (`?v=test-…`), "Pay"
+opens Razorpay Standard Checkout instead of the no-charge screen:
+`/api/pay/order` makes an order at the parent's price, `/api/pay/verify`
+checks the signature and the payment with Razorpay, and the `payments` table
+records it (`mode` test or live). Everyone else still gets the no-charge
+screen; the server refuses their orders. Going live: put live keys in
+`RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` on Vercel and set `PAYMENTS_OPEN=1`,
+only once lessons 4–6 exist. Events: `payment_succeeded`, `payment_failed`.
+
 **Not a payment that fails on purpose.** Sending parents to Razorpay for a
 payment designed to fail was considered and rejected:
 - Parents would believe they were paying, then think the payment or the

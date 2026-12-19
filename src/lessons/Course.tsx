@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { getSessionId, track } from "@/lib/track";
 import { assignedPrice, hasSignedUp, lessonsDone, markSignedUp, rupees } from "@/lib/price";
 import { lessons } from "./index";
+import { markPaid, payWithRazorpay } from "./pay";
 
 const FREE = [1, 2, 3];
 const LOCKED: { n: number; title: string }[] = [
@@ -20,13 +21,15 @@ const LOCKED: { n: number; title: string }[] = [
 ];
 const SOON = [7, 8, 9, 10];
 
-type View = "list" | "checkout" | "paid";
+type View = "list" | "checkout" | "paid" | "bought";
 
 export function Course({ after, variant }: { after?: number; variant: string }) {
   const router = useRouter();
   const [price] = useState(assignedPrice);
   const [done] = useState(lessonsDone);
   const [view, setView] = useState<View>("list");
+  const [payState, setPayState] = useState<"idle" | "opening" | "failed">("idle");
+  const [payMode, setPayMode] = useState<string>("");
   const base = { variant, price, currency: "INR", after: after ?? null };
   const label = rupees(price);
   const next = FREE.find((n) => !done.includes(n));
@@ -49,7 +52,19 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
   if (view === "checkout") {
     return (
       <Page footer={
-        <Btn onClick={() => { track("checkout_pay_tapped", base); setView("paid"); }}>Pay {label} with UPI</Btn>
+        <div>
+          {payState === "failed" && <p className="mb-2 text-center text-sm font-semibold text-red-600">The payment didn&apos;t go through, and you weren&apos;t charged. Please try again.</p>}
+          <Btn disabled={payState === "opening"} onClick={() => {
+            track("checkout_pay_tapped", base);
+            if (!variant.startsWith("test-")) { setView("paid"); return; }
+            setPayState("opening");
+            void payWithRazorpay({ price, variant, after: after ?? null }).then((r) => {
+              track(r.ok ? "payment_succeeded" : "payment_failed", { ...base, reason: r.reason });
+              if (r.ok) { setPayMode(r.mode ?? ""); markPaid(); setView("bought"); setPayState("idle"); }
+              else setPayState(r.reason === "dismissed" ? "idle" : "failed");
+            });
+          }}>{payState === "opening" ? "Opening…" : `Pay ${label} with UPI`}</Btn>
+        </div>
       }>
         <BackLink onClick={() => setView("list")} />
         <p className="mt-4 text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">UNLOCK LESSONS 4–10</p>
@@ -66,6 +81,19 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
             <li key={t} className="flex gap-3"><Tick /> <span>{t}</span></li>
           ))}
         </ul>
+      </Page>
+    );
+  }
+
+  if (view === "bought") {
+    return (
+      <Page footer={<Btn kind="ghost" onClick={() => setView("list")}>Back to the lessons</Btn>}>
+        <div className="mt-6 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--lb-teal-soft)] text-3xl">🎉</div>
+        <h1 className="mt-4 text-2xl font-extrabold">Payment received{payMode === "test" ? " (test)" : ""}</h1>
+        <p className="mt-3 text-lg">
+          Thank you! You&apos;ve paid <b>{label}</b> for the full fractions program. Lessons 4–6 open on this phone as soon as they&apos;re ready, and we&apos;ll message you each time a new one opens.
+        </p>
+        <Contact base={base} />
       </Page>
     );
   }

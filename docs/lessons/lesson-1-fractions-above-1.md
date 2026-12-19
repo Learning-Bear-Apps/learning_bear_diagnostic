@@ -2,8 +2,14 @@
 
 **Pizza, not roti (19 Dec 2026):** the lesson now uses a pizza, like lessons 2
 and 3 (understood everywhere, so the lessons also work for ads outside India).
-The script below still says roti. The 14 English lines that said "roti" are
-re-recorded from `lesson-1-pizza-rerecord.md`.
+The script below still says roti.
+
+**Voices (19 Dec 2026):** English is ElevenLabs' "Bhavesh - Indian English &
+Hindi" (Eleven v4, stability 0.5, similarity 0.75), made with
+`scripts/tts-elevenlabs.mjs` on the Starter plan (commercial licence; library
+voices need a paid plan for the API). Hindi is Sarvam's Aarti
+(`scripts/tts-sarvam.mjs`). Siva's own recording is kept for the introduction.
+Change a line in the JSON, then re-run the script with `--only <id>`.
 
 Gap: **FR.NOT_ABOVE_ONE**, a fraction can't be more than 1 (44% of children from
 the ads). Stage 0 of `../free-lessons-plan.md`: this one lesson, made end to

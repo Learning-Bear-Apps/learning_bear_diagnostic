@@ -1,6 +1,7 @@
 // The lesson's voice and sounds.
 //
-// Voice: Siva's recording of a line when there is one (public/lessons/<lesson>/<line id>.m4a,
+// Voice: the lesson's recorded clip of a line when there is one (English: ElevenLabs,
+// Hindi: Sarvam; see docs/lessons) (public/lessons/<lesson>/<line id>.m4a,
 // listed in the lesson's `recorded`), otherwise the browser's own speech as a
 // stand-in. speak() always resolves, even where the browser has no speech (some
 // in-app browsers): then it waits about as long as the line would take to say,

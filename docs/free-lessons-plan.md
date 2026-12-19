@@ -37,7 +37,7 @@ This tests two things, one after the other:
 2. **Save progress:** parent gives WhatsApp (or email): "Save your child's
    progress and get the practice sheet." This replaces today's sign-up form, so
    we can still reach the parents whose child engaged.
-3. **Siva's introduction**, 60–90 seconds, voice over simple visuals (no face on
+3. **Siva's introduction**, under a minute (made last; see "Build in stages"), voice over simple visuals (no face on
    camera): an engineer who has been teaching his own child Class 6 maths,
    learned where his child struggled with fractions, and what turned it around.
    Include one real, specific detail of that struggle. It must be true. This is
@@ -69,10 +69,14 @@ Lessons must be audio-visual and animated, not tap-and-choose screens.
 lessons 4, 5 and 6 at once, so they must be built before the pay step goes live.
 After that, a new lesson comes out every few days until the program is complete.
 
-- **Stage 0:** make **one lesson (Fractions above 1) plus the introduction** end
+- **Stage 0:** make **one lesson (Fractions above 1)** end
   to end. This shows how long a lesson takes to make, and so how often new
   lessons can come out after lesson 6.
-- **Stage 1:** the introduction plus **free lessons 1–3**, shown to ad traffic.
+- **Stage 1:** **free lessons 1–3**, plus the introduction, shown to ad traffic.
+  Lessons 1–3 decide whether children like it, so they get the attention first:
+  the look and feel, how each idea is taught, and what the child touches and
+  does. The introduction is a standard format and is made last (decided
+  19 Dec).
   No real payment yet: parents whose child finishes lesson 3 see the
   locked-lessons checkout (see "Stage 1 checkout"). Measure engagement, the
   end-of-lesson checks and the parent signals (see "What to measure"). Build

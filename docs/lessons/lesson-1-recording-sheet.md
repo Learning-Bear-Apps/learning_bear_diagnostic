@@ -18,6 +18,9 @@ and put into the lesson.
   short cues ("Two quarters.", "Too big!") can be lively.
 - A quiet room with soft things around (a bedroom, not a kitchen), phone about
   a hand's width away. About 7 minutes in all.
+- Fan and AC off, door closed. Start recording, then stay silent for 5 seconds
+  before the first label: the clean-up learns the room's noise from that pause.
+  A voice memo works better than a screen recording.
 
 **Lines in *italics*** are what plays if the child is stuck, or a short
 reaction to what they just did.

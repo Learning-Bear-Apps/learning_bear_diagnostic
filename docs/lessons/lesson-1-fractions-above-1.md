@@ -8,6 +8,28 @@ end, to learn how long a lesson takes and to watch real children use it.
 seconds before touching anything. Here the voice asks the child to do each
 step, and the idea comes from what their own hands just did.
 
+## Built (19 Dec 2026): test link only
+
+**https://fractions.learningbear.app/lesson/1?v=test-siva** (nothing on the
+site links to it yet, and search engines are told to skip it). A computer voice
+reads the lines until Siva's recordings arrive: put each file at
+`public/lessons/fractions-above-1/<step id>.m4a` (e.g. `2.1.m4a`) and list the
+id in `recorded` in `src/lessons/lesson1.tsx`. On test links, `&at=7.1` opens
+the lesson at a given step.
+
+Code: `src/lessons/` (the player, the four touches, the voice and sounds,
+lesson 1's steps); page `src/app/lesson/1/`. Events, each with `lesson` and the
+link's `v` as `variant`: `lesson_started`, `lesson_step` (step, ms, hints),
+`lesson_hint_shown` (step: where children get stuck), `lesson_answered`
+(every choice, sort drop and rating; check items have `mode: "check"`),
+`lesson_finished` (passed, guess), `parent_rated` (enjoyed yes/no).
+
+Changes from the script while building: 6.1 is "choose seven quarters" (tap to
+pick, tap again to put back) rather than "eat"; 7.2 and 7.3 are one line; the
+check's 7/6 is drawn as rotis ("How much roti is there?") and 8.1 as chocolate
+bars, so the lesson keeps the same objects throughout. If a phone has no
+working voice, each line stays up for as long as it takes to read.
+
 ## Rules for every lesson
 
 1. **Never more than ~15 seconds without the child touching something.** No

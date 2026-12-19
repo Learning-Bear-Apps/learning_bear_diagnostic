@@ -23,6 +23,12 @@ export type FunnelEvent =
   | "fix_answered"
   | "fix_finished"
   | "fix_skipped"
+  | "lesson_started"
+  | "lesson_step"
+  | "lesson_hint_shown"
+  | "lesson_answered"
+  | "lesson_finished"
+  | "parent_rated"
   | "client_error";
 
 declare global {

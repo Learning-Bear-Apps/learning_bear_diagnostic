@@ -1,5 +1,5 @@
-// When the checkout gave us no email: the parent types one on the "paid"
-// screen, and we send the access link there. Only for an order with no email yet.
+// When the checkout gave us no email, or the send failed: the parent types one
+// on the "paid" screen, and we send the access link there. Only until it's sent.
 
 import { EMAIL, grantAccess, TOKEN } from "@/lib/access";
 import { sql } from "@/lib/db";
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   try {
     const rows = await db`
       UPDATE payments p SET email = ${email} FROM access a
-      WHERE a.token = ${token} AND p.order_id = a.order_id AND p.email IS NULL
+      WHERE a.token = ${token} AND p.order_id = a.order_id AND a.emailed_at IS NULL
       RETURNING p.order_id` as { order_id: string }[];
     if (!rows.length) return Response.json({ ok: false, error: "taken" }, { status: 409 });
     const access = await grantAccess(rows[0].order_id);

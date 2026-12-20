@@ -29,6 +29,6 @@ export function LessonView({ n }: { n: number }) {
   }, [n, variant]);
 
   if (gate === "checking") return <div className="min-h-dvh" />;
-  if (gate === "locked") return <Course variant={variant} locked={n} />;
+  if (gate === "locked") return <Course variant={variant} locked={n} onUnlocked={() => setGate("open")} />;
   return <LessonPlayer lesson={lessons[n]} variant={variant} startAt={at} voiceParam={sp.get("voice") ?? undefined} />;
 }

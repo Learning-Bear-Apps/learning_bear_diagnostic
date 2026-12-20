@@ -21,7 +21,7 @@ const PAID = [4, 5, 6, 7, 8, 9, 10];
 
 type View = "list" | "checkout" | "paid" | "bought";
 
-export function Course({ after, variant, locked }: { after?: number; variant: string; locked?: number }) {
+export function Course({ after, variant, locked, onUnlocked }: { after?: number; variant: string; locked?: number; onUnlocked?: () => void }) {
   const router = useRouter();
   const [price] = useState(assignedPrice);
   const [done] = useState(lessonsDone);
@@ -44,6 +44,8 @@ export function Course({ after, variant, locked }: { after?: number; variant: st
 
   const start = (n: number, from: string) => {
     track("lesson_next_clicked", { ...base, next: n, from });
+    // Paid on the locked lesson's own page: the URL is already right, so open it here.
+    if (n === locked && onUnlocked) { onUnlocked(); return; }
     router.push(`/lesson/${n}?v=${encodeURIComponent(variant)}`);
   };
   const unlock = (how: string, lesson?: number) => {

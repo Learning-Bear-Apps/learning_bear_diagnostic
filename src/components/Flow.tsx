@@ -186,7 +186,7 @@ export function Flow() {
     track("lessons_clicked", { ...base, found: result?.found.map((f) => f.code), from });
     router.push(`/lessons${price.variant ? `?v=${encodeURIComponent(price.variant)}` : ""}`);
   };
-  const priceLine = <p className="pt-1 text-center text-sm text-[var(--lb-muted)]">3 free lessons, then the full program for {price.label}</p>;
+  const priceLine = <p className="pt-1 text-center text-sm text-[var(--lb-muted)]">Then the full program for {price.label}, if you want it</p>;
 
   useEffect(() => {
     if (step === "report" && result) {
@@ -353,11 +353,11 @@ export function Flow() {
       canFix ? (
         <div className="space-y-1">
           <Button onClick={() => setStep("fix_handoff")}>Fix the first gap now, free</Button>
-          <Button kind="ghost" onClick={() => { track("fix_skipped", { ...base, code: fixCode }); goLessons("report_skip_fix"); }}>Skip. Start lesson 1 free</Button>
+          <Button kind="ghost" onClick={() => { track("fix_skipped", { ...base, code: fixCode }); goLessons("report_skip_fix"); }}>Skip. Start the 3 free lessons</Button>
         </div>
       ) : (
         <div>
-          <Button onClick={() => goLessons("report")}>{n > 0 ? "Start fixing them: lesson 1 free" : "Start lesson 1 free"}</Button>
+          <Button onClick={() => goLessons("report")}>{n > 0 ? "Start fixing them: 3 free lessons" : "Start the 3 free lessons"}</Button>
           {priceLine}
         </div>
       )
@@ -548,7 +548,7 @@ export function Flow() {
     return (
       <Screen footer={
         <div className="space-y-1">
-          <Button onClick={() => goLessons("fix_result")}>Keep going: lesson 1 free</Button>
+          <Button onClick={() => goLessons("fix_result")}>Keep going: 3 free lessons</Button>
           <Button kind="ghost" onClick={() => setStep("report")}>Back to the report</Button>
         </div>
       }>

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import logo from "@/assets/logo.png";
 import itemsJson from "@/content/fractions-g6.items.json";
 import { CURES } from "@/content/cures";
@@ -11,12 +11,11 @@ import { MISCONCEPTION_BY_CODE, type MisconceptionCode } from "@/content/misconc
 import { FractionVisualizer } from "@/components/FractionVisualizer";
 import { MathText } from "@/components/MathText";
 import { Plan } from "@/components/Plan";
-import { PracticeSheet } from "@/components/PracticeSheet";
 import { SceneView } from "@/components/SceneView";
 import { diagnose, isCorrect, type Answer } from "@/lib/diagnose";
 import type { Beat, FractionProps, FractionValue, OptionWidget, Scene, SelectState } from "@/lib/scene";
-import { getSessionId, track, watchErrors } from "@/lib/track";
-import { assignedPrice, keepPrice, markSignedUp, rememberedVariant } from "@/lib/price";
+import { track, watchErrors } from "@/lib/track";
+import { assignedPrice, keepPrice, rememberedVariant } from "@/lib/price";
 
 const ITEMS = itemsJson as Scene[];
 
@@ -25,7 +24,7 @@ const ITEMS = itemsJson as Scene[];
 const FIX_LIVE = false;
 
 type Step =
-  | "landing" | "who" | "grade" | "handoff" | "test" | "done" | "report" | "early" | "thanks"
+  | "landing" | "who" | "grade" | "handoff" | "test" | "done" | "report"
   // Free first fix (docs/free-first-fix.md): the child fixes one gap right after the report.
   | "fix_handoff" | "fix" | "fix_done" | "fix_result";
 
@@ -143,6 +142,7 @@ const sameValue = (a: FractionValue | null, b: FractionValue) =>
   !!a && a.numerator === b.numerator && a.denominator === b.denominator;
 
 export function Flow() {
+  const router = useRouter();
   const price = usePrice();
   const [step, setStep] = useState<Step>("landing");
   const [taker, setTaker] = useState<Taker | null>(null);
@@ -173,7 +173,7 @@ export function Flow() {
     if (step === "test" || step === "fix") shownAt.current = performance.now();
   }, [step, index, fixIndex]);
 
-  const result = useMemo(() => (step === "report" || step === "early" || step === "thanks" || step.startsWith("fix_") || step === "fix" ? diagnose(ITEMS, answers) : null), [step, answers]);
+  const result = useMemo(() => (step === "report" || step.startsWith("fix_") || step === "fix" ? diagnose(ITEMS, answers) : null), [step, answers]);
 
   // The gap the free fix targets: the first one in the report that has a cure. Children only,
   // and until FIX_LIVE is switched on, only for test links (?v=test-…).
@@ -181,9 +181,20 @@ export function Flow() {
   const fixCode: MisconceptionCode | null = fixEnabled && isChild && result ? (result.found.find((f) => CURES[f.code])?.code ?? null) : null;
   const cure = fixCode ? CURES[fixCode]! : null;
 
+  // The report leads straight to the free lessons; the price is at the bottom of the course.
+  const goLessons = (from: string) => {
+    track("lessons_clicked", { ...base, found: result?.found.map((f) => f.code), from });
+    router.push(`/lessons${price.variant ? `?v=${encodeURIComponent(price.variant)}` : ""}`);
+  };
+  const priceLine = <p className="pt-1 text-center text-sm text-[var(--lb-muted)]">3 free lessons, then the full program for {price.label}</p>;
+
   useEffect(() => {
     if (step === "report" && result) {
       track("report_viewed", { ...base, found: result.found.map((f) => f.code), correct: result.correct });
+      // Lesson 10 (the re-check) shows these next to the child's new answers.
+      if (isChild) {
+        try { localStorage.setItem("lb_check_found", JSON.stringify(result.found.map((f) => f.code))); } catch { /* private mode */ }
+      }
       if (fixCode && !fixOffered.current) {
         fixOffered.current = true;
         track("fix_offered", { ...base, code: fixCode });
@@ -333,11 +344,6 @@ export function Flow() {
   if (step === "report" && result) {
     const n = result.found.length;
     const fixed = fixOutcome === "passed";
-    const left = fixed ? n - 1 : n;
-    const cta = fixed
-      ? left > 0 ? `Fix the other ${left === 1 ? "one" : left} in 2 weeks: ${price.label}` : `Make it stick in 2 weeks: ${price.label}`
-      : n > 0 ? `Fix ${n === 1 ? "this" : "these"} in 2 weeks: ${price.label}` : `Keep them ahead: ${price.label}`;
-    const clickPrice = () => { track("price_clicked", { ...base, found: result.found.map((f) => f.code) }); setStep("early"); };
     const canFix = !!cure && !fixOutcome;
     const shareLater = () => {
       track("later_shared", base);
@@ -347,15 +353,18 @@ export function Flow() {
       canFix ? (
         <div className="space-y-1">
           <Button onClick={() => setStep("fix_handoff")}>Fix the first gap now, free</Button>
-          <Button kind="ghost" onClick={() => { track("fix_skipped", { ...base, code: fixCode }); clickPrice(); }}>Skip. See the program: {price.label}</Button>
+          <Button kind="ghost" onClick={() => { track("fix_skipped", { ...base, code: fixCode }); goLessons("report_skip_fix"); }}>Skip. Start lesson 1 free</Button>
         </div>
       ) : (
-        <Button onClick={clickPrice}>{cta}</Button>
+        <div>
+          <Button onClick={() => goLessons("report")}>{n > 0 ? "Start fixing them: lesson 1 free" : "Start lesson 1 free"}</Button>
+          {priceLine}
+        </div>
       )
     ) : (
       <div className="space-y-1">
         <Button onClick={shareLater}>Send the check to my WhatsApp for later</Button>
-        <Button kind="ghost" onClick={clickPrice}>See the program: {price.label}</Button>
+        <Button kind="ghost" onClick={() => goLessons("report_adult")}>See the free lessons</Button>
       </div>
     );
     return (
@@ -536,15 +545,10 @@ export function Flow() {
     const afterScene = checks[0].scene;
     const after = fixAnswers.find((a) => a.itemId === afterScene.id);
     const others = result.found.filter((f) => f.code !== fixCode);
-    const left = passed ? others.length : result.found.length;
-    const cta = !passed
-      ? `Fix ${left === 1 ? "it" : "them"} in 2 weeks: ${price.label}`
-      : left > 0 ? `Fix the other ${left === 1 ? "one" : left} in 2 weeks: ${price.label}` : `Make it stick in 2 weeks: ${price.label}`;
-    const clickPrice = () => { track("price_clicked", { ...base, found: result.found.map((f) => f.code), from: "fix_result" }); setStep("early"); };
     return (
       <Screen footer={
         <div className="space-y-1">
-          <Button onClick={clickPrice}>{cta}</Button>
+          <Button onClick={() => goLessons("fix_result")}>Keep going: lesson 1 free</Button>
           <Button kind="ghost" onClick={() => setStep("report")}>Back to the report</Button>
         </div>
       }>
@@ -577,196 +581,5 @@ export function Flow() {
     );
   }
 
-  if (step === "early" && result) {
-    return <EarlyAccess price={price} base={base} found={result.found.map((f) => f.code)} onDone={() => setStep("thanks")} />;
-  }
-
-  if (step === "thanks" && result) {
-    const codes = result.found.map((f) => f.code);
-    return <Thanks price={price} base={base} codes={codes} onBack={() => setStep("report")} />;
-  }
-
   return null;
-}
-
-type Base = Record<string, unknown>;
-
-function practiceUrl(codes: string[]): string {
-  return `https://fractions.learningbear.app/practice${codes.length ? `?c=${codes.join(",")}` : ""}`;
-}
-
-function Thanks({ price, base, codes, onBack }: {
-  price: ReturnType<typeof usePrice>; base: Base; codes: string[]; onBack: () => void;
-}) {
-  useEffect(() => {
-    track("practice_opened", { ...base, found: codes, from: "signup" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const save = () => {
-    track("practice_saved", { ...base, found: codes });
-    const text = `Fractions practice sheet from Learning Bear: ${practiceUrl(codes)}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-  };
-  return (
-    <Screen footer={<Button onClick={save}>Save this sheet to my WhatsApp</Button>}>
-      <Brand />
-      <h1 className="mt-4 text-2xl font-extrabold">Here&apos;s your free practice sheet</h1>
-      <p className="mt-1 text-[var(--lb-muted)]">
-        About 10 minutes each. Do one a day. Ask &quot;how do you know?&quot; more than you tell.
-      </p>
-      <p className="mt-3 rounded-2xl bg-[var(--lb-teal-soft)] p-3 text-sm">
-        You&apos;re also on the early list for the full program at <strong>{price.label}</strong>. We&apos;ll send one WhatsApp message when it opens.
-      </p>
-      <div className="mt-6"><PracticeSheet codes={codes} /></div>
-      <div className="mt-6"><Button kind="ghost" onClick={onBack}>Back to the report</Button></div>
-    </Screen>
-  );
-}
-
-const SIGNUP_TRIES = 3;
-const SIGNUP_TIMEOUT_MS = 10_000;
-
-/**
- * Save a sign-up, retrying dropped connections and server errors: each one costs
- * real ad money. Safe to repeat, because the API keeps one row per contact.
- * Returns null once saved, or why it failed (never includes the contact).
- */
-async function saveSignup(body: Record<string, unknown>): Promise<{ reason: "server" | "network"; detail: string } | null> {
-  let failure: { reason: "server" | "network"; detail: string } | null = null;
-  for (let i = 0; i < SIGNUP_TRIES; i++) {
-    if (i > 0) await new Promise((r) => setTimeout(r, i * 1000));
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), SIGNUP_TIMEOUT_MS);
-    try {
-      const res = await fetch("/api/early-access", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: abort.signal,
-      });
-      if (res.ok) return null;
-      failure = { reason: "server", detail: String(res.status) };
-      if (res.status < 500) break; // the same request would be refused again
-    } catch (e) {
-      failure = { reason: "network", detail: String(e).slice(0, 120) };
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  return failure;
-}
-
-function EarlyAccess({ price, base, found, onDone }: {
-  price: ReturnType<typeof usePrice>; base: Base; found: string[]; onDone: () => void;
-}) {
-  const [mode, setMode] = useState<"whatsapp" | "email">("whatsapp");
-  const [contact, setContact] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "invalid" | "error">("idle");
-  const typed = useRef(false);
-
-  useEffect(() => {
-    track("signup_viewed", { ...base, found });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const digits = contact.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
-  const phoneOk = /^[6-9]\d{9}$/.test(digits);
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim());
-  const valid = mode === "whatsapp" ? phoneOk : emailOk;
-
-  const onType = (v: string) => {
-    if (!typed.current && v) {
-      typed.current = true;
-      track("contact_started", { ...base, contactType: mode });
-    }
-    setContact(v);
-    if (state === "invalid") setState("idle");
-  };
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!valid) {
-      setState("invalid");
-      track("signup_failed", { ...base, reason: "invalid", contactType: mode });
-      return;
-    }
-    setState("sending");
-    const failure = await saveSignup({
-      contact: mode === "whatsapp" ? `+91${digits}` : contact.trim(),
-      contactType: mode,
-      consent: true, // given by tapping the button under the consent line
-      grade: base.grade,
-      found,
-      price: price.amount,
-      currency: price.currency,
-      variant: price.variant,
-      sid: getSessionId(),
-    });
-    if (failure) {
-      setState("error");
-      track("signup_failed", { ...base, ...failure, contactType: mode });
-      return;
-    }
-    markSignedUp();
-    track("signup_submitted", { ...base, contactType: mode });
-    onDone();
-  };
-
-  const n = found.length;
-  return (
-    <form onSubmit={submit} className="contents">
-      <Screen footer={
-        <div>
-          <p className="mb-3 text-center text-xs text-[var(--lb-muted)]">
-            By tapping, you confirm you&apos;re the parent or guardian and agree Learning Bear may message you about this program. No spam, no calls. <Link href="/privacy" target="_blank" className="underline">Privacy</Link>
-          </p>
-          <Button type="submit" disabled={state === "sending"}>{state === "sending" ? "Saving…" : "Get my free practice sheet"}</Button>
-        </div>
-      }>
-        <Brand />
-        <h1 className="mt-4 text-2xl font-extrabold">
-          {n > 0 ? `Start today: a free practice sheet for ${n === 1 ? "this gap" : "these gaps"}` : "Start today: a free practice sheet"}
-        </h1>
-        <p className="mt-2 text-lg text-[var(--lb-muted)]">
-          Short activities with things you have at home, like a roti and a strip of paper. About 10 minutes a day.
-        </p>
-        <p className="mt-3 rounded-2xl bg-[var(--lb-teal-soft)] p-3">
-          The full 2-week program opens soon to a small group of families. Early families get it at <strong>{price.label}</strong>. <strong>No payment now.</strong>
-        </p>
-
-        <label className="mt-6 block font-semibold" htmlFor="contact">
-          {mode === "whatsapp" ? "Your WhatsApp number" : "Your email"}
-        </label>
-        {mode === "whatsapp" ? (
-          <div className="mt-2 flex items-stretch rounded-2xl border-2 border-[var(--lb-border)] bg-[var(--lb-card)] focus-within:border-[var(--lb-teal)]">
-            <span className="flex items-center pl-4 pr-2 text-lg font-semibold text-[var(--lb-muted)]">+91</span>
-            <input
-              id="contact" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={14}
-              value={contact} onChange={(e) => onType(e.target.value)} placeholder="98xxx xxxxx"
-              className="w-full rounded-r-2xl bg-transparent py-4 pr-4 text-lg outline-none"
-            />
-          </div>
-        ) : (
-          <input
-            id="contact" type="email" inputMode="email" autoComplete="email"
-            value={contact} onChange={(e) => onType(e.target.value)} placeholder="you@email.com"
-            className="mt-2 w-full rounded-2xl border-2 border-[var(--lb-border)] bg-[var(--lb-card)] px-4 py-4 text-lg outline-none focus:border-[var(--lb-teal)]"
-          />
-        )}
-        {state === "invalid" && (
-          <p className="mt-2 text-sm font-semibold text-red-600">
-            {mode === "whatsapp" ? "Please enter a 10-digit mobile number." : "Please enter a valid email."}
-          </p>
-        )}
-        <button type="button" className="mt-3 self-start text-sm font-semibold text-[var(--lb-teal-dark)] underline"
-          onClick={() => { setMode(mode === "whatsapp" ? "email" : "whatsapp"); setContact(""); setState("idle"); }}>
-          {mode === "whatsapp" ? "Use email instead" : "Use WhatsApp instead"}
-        </button>
-        <p className="mt-4 text-sm text-[var(--lb-muted)]">
-          What happens next: you see the sheet right away. We send one message when the program opens. That&apos;s it.
-        </p>
-        {state === "error" && <p className="mt-3 text-sm font-semibold text-red-600">That didn&apos;t save. Please try again.</p>}
-      </Screen>
-    </form>
-  );
 }

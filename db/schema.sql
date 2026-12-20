@@ -51,3 +51,28 @@ CREATE TABLE IF NOT EXISTS payments (
   sid           text,
   after_lesson  integer
 );
+
+-- Paid access (20 Dec 2026). The checkout's email goes on the payment; each
+-- paid order gets one access token. The phone that paid keeps the token, and
+-- the parent is emailed a link (/access/<token>) to open the lessons elsewhere.
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS email text;
+
+CREATE TABLE IF NOT EXISTS access (
+  id          bigserial PRIMARY KEY,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  token       text        NOT NULL UNIQUE,
+  order_id    text        NOT NULL UNIQUE REFERENCES payments (order_id),
+  mode        text        NOT NULL CHECK (mode IN ('test', 'live')),
+  emailed_at  timestamptz,
+  revoked     boolean     NOT NULL DEFAULT false        -- set by hand after a refund
+);
+
+-- Phones that have opened the lessons with a token (visitor id, lb_vid), to see
+-- whether links get shared.
+CREATE TABLE IF NOT EXISTS access_devices (
+  token       text        NOT NULL,
+  device      text        NOT NULL,
+  first_seen  timestamptz NOT NULL DEFAULT now(),
+  last_seen   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (token, device)
+);

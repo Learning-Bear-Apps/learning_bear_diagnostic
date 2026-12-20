@@ -39,6 +39,10 @@ export type FunnelEvent =
   | "checkout_contact_failed"
   | "payment_succeeded"
   | "payment_failed"
+  | "lessons_clicked"
+  | "access_opened"
+  | "access_email_saved"
+  | "lesson_locked"
   | "client_error";
 
 declare global {
@@ -63,12 +67,30 @@ export function getSessionId(): string {
   return sessionId;
 }
 
+/**
+ * Lasting visitor id (localStorage), next to the per-tab session id, so one
+ * child's check and lessons join up across visits.
+ */
+let vid: string | null = null;
+export function visitorId(): string {
+  if (vid) return vid;
+  try {
+    vid = localStorage.getItem("lb_vid");
+    if (!vid) {
+      vid = crypto.randomUUID();
+      localStorage.setItem("lb_vid", vid);
+    }
+  } catch {
+    vid = getSessionId();
+  }
+  return vid;
+}
+
 // Meta standard events, so ad sets can optimise for them.
 const META_EVENTS: Partial<Record<FunnelEvent, string>> = {
   test_started: "ViewContent",
-  test_finished: "CompleteRegistration", // all 14 answered; an ad goal with more volume than sign-ups
-  price_clicked: "InitiateCheckout",
-  signup_submitted: "Lead",
+  test_finished: "CompleteRegistration", // all 14 answered
+  checkout_pay_tapped: "InitiateCheckout",
 };
 
 /**
@@ -86,6 +108,7 @@ export function track(event: FunnelEvent, props: Record<string, unknown> = {}) {
   const body = JSON.stringify({
     event,
     sid: getSessionId(),
+    vid: visitorId(),
     ts: Date.now(),
     path: (location.pathname + location.search).slice(0, 300),
     ...browserInfo(),
@@ -98,7 +121,10 @@ export function track(event: FunnelEvent, props: Record<string, unknown> = {}) {
   } catch {
     // Tracking must never break the test.
   }
-  const meta = META_EVENTS[event];
+  // Lesson 1 finished is the new ad goal (free trial taken); a live payment is a purchase.
+  const meta = event === "lesson_finished" && props.n === 1 ? "StartTrial"
+    : event === "payment_succeeded" && props.mode === "live" ? "Purchase"
+    : META_EVENTS[event];
   // "Just curious" adults are not who the ads should look for, so their
   // finishes are not reported to Meta as an ad goal.
   if (event === "test_finished" && props.taker === "curious") return;

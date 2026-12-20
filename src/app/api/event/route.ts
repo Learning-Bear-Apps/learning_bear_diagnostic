@@ -41,6 +41,10 @@ const EVENTS = new Set([
   "checkout_contact_failed",
   "payment_succeeded",
   "payment_failed",
+  "lessons_clicked",
+  "access_opened",
+  "access_email_saved",
+  "lesson_locked",
   "client_error",
 ]);
 

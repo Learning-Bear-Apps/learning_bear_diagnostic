@@ -1,41 +1,43 @@
 "use client";
 
 // The course view, shown to the parent after every lesson (and at /lessons):
-// lessons 1–3 free, 4–6 locked, 7–10 coming soon. "Unlock" leads to a checkout
-// that takes no money: lessons 4–10 aren't open yet, and the screen after
-// "Pay" says so (stage 1 checkout in docs/free-lessons-plan.md).
+// lessons 1–3 free, 4–10 locked until paid. "Unlock" opens the checkout; a
+// verified payment stores an access token on this phone and emails the parent a
+// link that opens the lessons on another phone (src/lib/access.ts). While
+// payments are closed to ad visitors (PAYMENTS_OPEN unset), "Pay" takes no money
+// and asks for a WhatsApp number instead.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getSessionId, track } from "@/lib/track";
 import { assignedPrice, hasSignedUp, lessonsDone, markSignedUp, rupees } from "@/lib/price";
+import { hasAccess, saveToken, savedToken } from "./access";
 import { lessons } from "./index";
-import { markPaid, payWithRazorpay } from "./pay";
+import { payWithRazorpay } from "./pay";
 
 const FREE = [1, 2, 3];
-const LOCKED: { n: number; title: string }[] = [
-  { n: 4, title: "A fraction is one number" },
-  { n: 5, title: "Comparing fractions" },
-  { n: 6, title: "Equal parts" },
-];
-const SOON = [7, 8, 9, 10];
+const PAID = [4, 5, 6, 7, 8, 9, 10];
 
 type View = "list" | "checkout" | "paid" | "bought";
 
-export function Course({ after, variant }: { after?: number; variant: string }) {
+export function Course({ after, variant, locked }: { after?: number; variant: string; locked?: number }) {
   const router = useRouter();
   const [price] = useState(assignedPrice);
   const [done] = useState(lessonsDone);
-  const [view, setView] = useState<View>("list");
+  const [view, setView] = useState<View>(locked ? "checkout" : "list");
   const [payState, setPayState] = useState<"idle" | "opening" | "failed">("idle");
   const [payMode, setPayMode] = useState<string>("");
+  const [emailed, setEmailed] = useState(false);
+  const [access, setAccess] = useState<"checking" | "yes" | "no">(() => (savedToken() ? "checking" : "no"));
   const base = { variant, price, currency: "INR", after: after ?? null };
   const label = rupees(price);
-  const next = FREE.find((n) => !done.includes(n));
+  const open = access === "yes";
+  const next = [...FREE, ...(open ? PAID : [])].find((n) => !done.includes(n));
 
   useEffect(() => {
-    track("course_viewed", { ...base, done });
+    track("course_viewed", { ...base, done, ...(locked ? { locked } : {}) });
+    if (savedToken()) void hasAccess().then((a) => setAccess(a === "no" ? "no" : "yes"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { window.scrollTo(0, 0); }, [view]);
@@ -56,12 +58,14 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
           {payState === "failed" && <p className="mb-2 text-center text-sm font-semibold text-red-600">The payment didn&apos;t go through, and you weren&apos;t charged. Please try again.</p>}
           <Btn disabled={payState === "opening"} onClick={() => {
             track("checkout_pay_tapped", base);
-            if (!variant.startsWith("test-")) { setView("paid"); return; }
             setPayState("opening");
             void payWithRazorpay({ price, variant, after: after ?? null }).then((r) => {
-              track(r.ok ? "payment_succeeded" : "payment_failed", { ...base, reason: r.reason });
-              if (r.ok) { setPayMode(r.mode ?? ""); markPaid(); setView("bought"); setPayState("idle"); }
-              else setPayState(r.reason === "dismissed" ? "idle" : "failed");
+              if (r.reason === "closed") { track("payment_failed", { ...base, reason: "closed" }); setPayState("idle"); setView("paid"); return; }
+              track(r.ok ? "payment_succeeded" : "payment_failed", { ...base, reason: r.reason, mode: r.mode });
+              if (r.ok && r.token) {
+                saveToken(r.token);
+                setAccess("yes"); setEmailed(!!r.emailed); setPayMode(r.mode ?? ""); setView("bought"); setPayState("idle");
+              } else setPayState(r.reason === "dismissed" ? "idle" : "failed");
             });
           }}>{payState === "opening" ? "Opening…" : `Pay ${label} with UPI`}</Btn>
         </div>
@@ -69,31 +73,36 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
         <BackLink onClick={() => setView("list")} />
         <p className="mt-4 text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">UNLOCK LESSONS 4–10</p>
         <h1 className="mt-1 text-2xl font-extrabold">The full fractions program</h1>
+        {locked && <p className="mt-2 text-base text-[var(--lb-muted)]">Lesson {locked} is part of the full program.</p>}
         <p className="mt-4 text-4xl font-extrabold">{label}</p>
         <p className="text-base text-[var(--lb-muted)]">One payment. No subscription.</p>
         <ul className="mt-6 space-y-3 text-lg">
           {[
-            "Lessons 4, 5 and 6 straight away",
-            "A new lesson every few days, up to lesson 10",
-            "A re-check at the end that shows the gaps are gone",
-            "Full refund if a lesson is late, or if you're not happy",
+            "All 7 lessons, 4 to 10, open straight away",
+            "A re-check at the end that shows which gaps are gone",
+            "Works on any phone: we email you a link",
+            "Full refund if you're not happy",
           ].map((t) => (
             <li key={t} className="flex gap-3"><Tick /> <span>{t}</span></li>
           ))}
         </ul>
+        <ol className="mt-6 space-y-1 text-base text-[var(--lb-muted)]">
+          {PAID.map((n) => <li key={n}>Lesson {n}: {lessons[n].title}</li>)}
+        </ol>
       </Page>
     );
   }
 
   if (view === "bought") {
+    const first = PAID.find((n) => !done.includes(n)) ?? 4;
     return (
-      <Page footer={<Btn kind="ghost" onClick={() => setView("list")}>Back to the lessons</Btn>}>
+      <Page footer={<Btn onClick={() => start(first, "bought")}>Start lesson {first}: {lessons[first].title}</Btn>}>
         <div className="mt-6 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--lb-teal-soft)] text-3xl">🎉</div>
         <h1 className="mt-4 text-2xl font-extrabold">Payment received{payMode === "test" ? " (test)" : ""}</h1>
         <p className="mt-3 text-lg">
-          Thank you! You&apos;ve paid <b>{label}</b> for the full fractions program. Lessons 4–6 open on this phone as soon as they&apos;re ready, and we&apos;ll message you each time a new one opens.
+          Thank you! Lessons 4 to 10 are now open on this phone.
         </p>
-        <Contact base={base} />
+        <AccessLink base={base} emailed={emailed} />
       </Page>
     );
   }
@@ -104,7 +113,7 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
         <div className="mt-6 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--lb-teal-soft)] text-3xl">🔔</div>
         <h1 className="mt-4 text-2xl font-extrabold">You haven&apos;t been charged</h1>
         <p className="mt-3 text-lg">
-          Lessons 4–10 aren&apos;t open yet, so no payment was taken. We&apos;ll message you on WhatsApp the day they open, at <b>{label}</b>, the price you saw today.
+          Payments open in a few days, so no money was taken. We&apos;ll message you on WhatsApp the day they open, at <b>{label}</b>, the price you saw today.
         </p>
         <Contact base={base} />
       </Page>
@@ -113,7 +122,8 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
 
   return (
     <Page footer={
-      next ? (
+      open ? (next ? <Btn onClick={() => start(next, "course")}>Start lesson {next}: {lessons[next].title}</Btn> : null)
+      : next ? (
         <div className="space-y-2">
           <Btn onClick={() => start(next, "course")}>Start lesson {next}: {lessons[next].title}</Btn>
           <Btn kind="ghost" onClick={() => unlock("button")}>Unlock lessons 4–10: {label}</Btn>
@@ -123,10 +133,12 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
       <p className="text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">FRACTIONS · CLASS 6</p>
       <h1 className="mt-1 text-2xl font-extrabold">{after ? `Lesson ${after} done!` : "Your fractions course"}</h1>
       <p className="mt-1 text-base text-[var(--lb-muted)]">
-        {next ? "Three free lessons, then the full program." : "That's all three free lessons. Unlock the rest of the program."}
+        {open ? "The full program is open on this phone."
+          : next ? "Three free lessons, then the full program."
+          : "That's all three free lessons. Unlock the rest of the program."}
       </p>
       <ol className="mt-5 space-y-2">
-        {FREE.map((n) => {
+        {[...FREE, ...(open ? PAID : [])].map((n) => {
           const isDone = done.includes(n);
           const isNext = n === next;
           return (
@@ -135,7 +147,7 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
                 className={`flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-[0_2px_0_var(--lb-border)] ${isNext ? "border-2 border-[var(--lb-teal)]" : "border-2 border-transparent"}`}>
                 <Badge kind={isDone ? "done" : "open"} n={n} />
                 <span className="flex-1">
-                  <span className="block text-xs font-black tracking-[0.08em] text-[var(--lb-muted)]">LESSON {n} · FREE</span>
+                  <span className="block text-xs font-black tracking-[0.08em] text-[var(--lb-muted)]">LESSON {n}{n <= 3 && !open ? " · FREE" : ""}</span>
                   <span className="block font-bold">{lessons[n].title}</span>
                 </span>
                 {isDone ? <span className="text-sm font-bold text-[var(--lb-teal-dark)]">Done</span>
@@ -144,28 +156,68 @@ export function Course({ after, variant }: { after?: number; variant: string }) 
             </li>
           );
         })}
-        {LOCKED.map(({ n, title }) => (
+        {!open && PAID.map((n) => (
           <li key={n}>
             <button onClick={() => unlock("locked_row", n)}
               className="flex w-full items-center gap-3 rounded-2xl border-2 border-transparent bg-[#eef2f1] p-3 text-left text-[#7d8c89]">
               <Badge kind="locked" n={n} />
               <span className="flex-1">
                 <span className="block text-xs font-black tracking-[0.08em]">LESSON {n}</span>
-                <span className="block font-bold">{title}</span>
+                <span className="block font-bold">{lessons[n].title}</span>
               </span>
-              <span className="text-sm font-bold">Locked</span>
+              <span className="text-sm font-bold">{access === "checking" ? "…" : "Locked"}</span>
             </button>
           </li>
         ))}
-        {SOON.map((n) => (
-          <li key={n} className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-[#d5dfdd] p-3 text-[#9aa7a4]">
-            <Badge kind="soon" n={n} />
-            <span className="flex-1 text-xs font-black tracking-[0.08em]">LESSON {n}</span>
-            <span className="text-sm font-bold">Coming soon</span>
-          </li>
-        ))}
       </ol>
+      {!open && <p className="mt-5 text-center text-base text-[var(--lb-muted)]">Lessons 4–10: <b className="text-[var(--lb-ink,inherit)]">{label}</b>, one payment</p>}
     </Page>
+  );
+}
+
+/** After paying: the emailed link, or a box to email it, plus "send to my WhatsApp". */
+function AccessLink({ base, emailed }: { base: Record<string, unknown>; emailed: boolean }) {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "invalid" | "error" | "sent">(emailed ? "sent" : "idle");
+  const token = savedToken();
+  const link = token ? `https://fractions.learningbear.app/access/${token}` : "";
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email.trim())) { setState("invalid"); return; }
+    setState("sending");
+    const res = await fetch("/api/access/email", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, email: email.trim() }),
+    }).catch(() => null);
+    const ok = res?.ok && (await res.json().catch(() => null))?.ok;
+    track("access_email_saved", { ...base, ok: !!ok });
+    setState(ok ? "sent" : "error");
+  };
+
+  return (
+    <div className="mt-5 space-y-4">
+      {state === "sent" ? (
+        <p className="rounded-2xl bg-[var(--lb-teal-soft)] p-4 text-base">
+          We&apos;ve emailed you a link that opens the lessons on any phone or tablet. Check your inbox (and spam) for &quot;Your Learning Bear lessons are unlocked&quot;.
+        </p>
+      ) : (
+        <form onSubmit={submit}>
+          <label htmlFor="em" className="block font-semibold">Your email, for a link that opens the lessons on another phone</label>
+          <input id="em" type="email" inputMode="email" autoComplete="email" value={email}
+            onChange={(e) => { setEmail(e.target.value); if (state === "invalid") setState("idle"); }}
+            placeholder="you@example.com"
+            className="mt-2 w-full rounded-2xl border-2 border-[var(--lb-border)] bg-white px-4 py-4 text-lg outline-none focus:border-[var(--lb-teal)]" />
+          {state === "invalid" && <p className="mt-2 text-sm font-semibold text-red-600">Please check the email address.</p>}
+          {state === "error" && <p className="mt-2 text-sm font-semibold text-red-600">That didn&apos;t send. Please try again, or use WhatsApp below.</p>}
+          <div className="mt-3"><Btn type="submit" kind="ghost" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Email me the link"}</Btn></div>
+        </form>
+      )}
+      {link && (
+        <a href={`https://wa.me/?text=${encodeURIComponent(`My Learning Bear lessons: ${link}`)}`} target="_blank" rel="noopener"
+          className="block text-center text-base font-bold text-[var(--lb-teal-dark)] underline">Send the link to my WhatsApp</a>
+      )}
+    </div>
   );
 }
 

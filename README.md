@@ -6,12 +6,29 @@ A mobile-first page for ad traffic:
 
 ```
 landing → class → hand phone to child → 14 questions → report (misconceptions found)
-        → "Fix these in 2 weeks: ₹X" → early-access sign-up (no payment) → thanks
+        → "lesson 1 free" → /lessons (1–3 free) → "Unlock lessons 4–10: ₹X" → Razorpay
+        → lessons 4–10 open on this phone + access link emailed
 ```
 
-The question is whether parents will pay to fix what the check finds. There is
-no product behind the price button yet. The early-access page says so plainly
-and takes no money.
+The demand test (early-access sign-ups, no payment) passed on 20 Dec 2026 at
+14.8% of children's finished checks (`docs/ad-campaign-1.md`). Now the question is
+whether parents pay after the free lessons.
+
+## Payments and access (no login)
+
+- `POST /api/pay/order` creates a Razorpay order; `POST /api/pay/verify` checks the
+  signature and the payment with Razorpay, marks it paid and returns an access token.
+  `POST /api/pay/webhook` (`payment.captured`, secret `RAZORPAY_WEBHOOK_SECRET`) does
+  the same for a phone that closed before the checkout reported back.
+- Each paid order gets one token (`access` table). The paying phone keeps it in
+  `localStorage` (`lb_access`); the parent is emailed `/access/<token>` through
+  ZeptoMail (`ZEPTOMAIL_TOKEN`), which stores it on another phone. If Razorpay gave
+  no email, the "paid" screen asks for one. `access_devices` records which phones
+  (`lb_vid`) used each token. After a refund, set `access.revoked = true`.
+- `/lesson/4`–`/lesson/10` ask `POST /api/access/check`; without access they show
+  the checkout. Test-mode payments open the lessons only while the keys are test keys.
+- Until `PAYMENTS_OPEN=1`, only `?v=test-…` visitors reach the checkout; others see
+  "you haven't been charged" and leave a WhatsApp number.
 
 ## Run
 

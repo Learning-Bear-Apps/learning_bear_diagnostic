@@ -41,7 +41,7 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
   const hints = useRef(0);
 
   const step = lesson.steps[index];
-  const base = useMemo(() => ({ lesson: lesson.id, variant, voice: voiceLang }), [lesson.id, variant, voiceLang]);
+  const base = useMemo(() => ({ lesson: lesson.id, n: lesson.number, variant, voice: voiceLang }), [lesson.id, lesson.number, variant, voiceLang]);
   const lineOf = useCallback((i: number, m: Memory) => {
     const s = lesson.steps[i];
     return typeof s.say === "function" ? s.say(m) : s.say;

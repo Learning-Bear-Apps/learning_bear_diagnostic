@@ -3,7 +3,7 @@
 
 import { getSessionId } from "@/lib/track";
 
-type Result = { ok: boolean; reason?: string; mode?: string };
+type Result = { ok: boolean; reason?: string; mode?: string; token?: string; emailed?: boolean };
 type RzpResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RzpInstance = { open: () => void; on: (e: string, f: (r: { error?: { reason?: string } }) => void) => void };
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => RzpInstance } }
@@ -26,6 +26,7 @@ export async function payWithRazorpay({ price, variant, after }: { price: number
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ price, variant, after, sid: getSessionId() }),
   }).catch(() => null);
+  if (res?.status === 403) return { ok: false, reason: "closed" };
   const order = res?.ok ? await res.json() : null;
   if (!order?.ok) return { ok: false, reason: "order" };
 
@@ -46,7 +47,8 @@ export async function payWithRazorpay({ price, variant, after }: { price: number
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(r),
         }).catch(() => null);
-        done(v?.ok ? { ok: true, mode: order.mode } : { ok: false, reason: "verify" });
+        const out = v?.ok ? await v.json().catch(() => null) : null;
+        done(out?.ok ? { ok: true, mode: order.mode, token: out.token, emailed: out.emailed } : { ok: false, reason: "verify" });
       },
       modal: { ondismiss: () => done({ ok: false, reason: lastError ?? "dismissed" }) },
     });
@@ -55,8 +57,4 @@ export async function payWithRazorpay({ price, variant, after }: { price: number
     rzp.on("payment.failed", (r) => { lastError = r.error?.reason ?? "failed"; });
     rzp.open();
   });
-}
-
-export function markPaid() {
-  try { localStorage.setItem("lb_paid", "1"); } catch { /* private mode */ }
 }

@@ -20,7 +20,7 @@ export function Plan({ gaps, fixed }: { gaps: MisconceptionCode[]; fixed: Miscon
       <h2 className="text-lg font-extrabold">Your child&apos;s 2-week plan</h2>
       <p className="mt-1 text-sm text-[var(--lb-muted)]">
         {gaps.length > 0
-          ? "10 minutes a day, built from this check. Hands-on, with rotis, bars and number lines, not worksheets."
+          ? "10 minutes a day, built from this check. Hands-on, with pizzas, bars and number lines, not worksheets."
           : "10 minutes a day. No gaps to fix, so the plan builds the ideas Class 7 depends on."}
       </p>
       <ol className="mt-4 space-y-3">

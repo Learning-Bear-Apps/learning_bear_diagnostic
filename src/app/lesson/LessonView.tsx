@@ -1,8 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { LessonPlayer } from "@/lessons/LessonPlayer";
 import { lessons } from "@/lessons";
+import { hasAccess } from "@/lessons/access";
+import { track } from "@/lib/track";
+
+// The course reads the phone's price and progress, so it's drawn there only.
+const Course = dynamic(() => import("@/lessons/Course").then((m) => m.Course), { ssr: false });
 
 export function LessonView({ n }: { n: number }) {
   const sp = useSearchParams();
@@ -10,5 +17,18 @@ export function LessonView({ n }: { n: number }) {
   const variant = v && /^[\w-]{1,40}$/.test(v) ? v : "test-lesson";
   // ?at=7.1 starts at a step, for testing (test variants only).
   const at = variant.startsWith("test-") ? sp.get("at") ?? undefined : undefined;
+  // Lessons 4–10 need this phone's paid access. If the server can't be reached,
+  // a phone that has a token is let in rather than locked out.
+  const [gate, setGate] = useState<"checking" | "open" | "locked">(n <= 3 ? "open" : "checking");
+  useEffect(() => {
+    if (n <= 3) return;
+    void hasAccess().then((a) => {
+      setGate(a === "no" ? "locked" : "open");
+      if (a === "no") track("lesson_locked", { variant, lesson: n });
+    });
+  }, [n, variant]);
+
+  if (gate === "checking") return <div className="min-h-dvh" />;
+  if (gate === "locked") return <Course variant={variant} locked={n} />;
   return <LessonPlayer lesson={lessons[n]} variant={variant} startAt={at} voiceParam={sp.get("voice") ?? undefined} />;
 }

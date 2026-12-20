@@ -255,6 +255,8 @@ clearly ahead, a price that kills clicks), not small ones.
   FROM s WHERE taker = 'child';
   ```
 
+- **20 Dec ~10:00 IST: demand test passed; campaign paused.** Since `2026-12-14 11:32+00`, `child` takers: 182 finished, 67 price clicks, 27 sign-ups = **14.8%** (pass mark 8%). By price (finished / price clicks / sign-ups): ₹499 61/20/9, ₹999 53/20/8, ₹1,499 68/27/10. Other takers: curious 153 finished / 5 sign-ups, parent_preview 133 / 3. Meta 17–20 Dec: ₹3,295 spent, 57 checkouts initiated. Siva asked to stop here and run new ads that test the lessons and real payments; campaign 120253240612120626 paused.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

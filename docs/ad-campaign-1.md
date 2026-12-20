@@ -257,6 +257,8 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - **20 Dec ~10:00 IST: demand test passed; campaign paused.** Since `2026-12-14 11:32+00`, `child` takers: 182 finished, 67 price clicks, 27 sign-ups = **14.8%** (pass mark 8%). By price (finished / price clicks / sign-ups): ₹499 61/20/9, ₹999 53/20/8, ₹1,499 68/27/10. Other takers: curious 153 finished / 5 sign-ups, parent_preview 133 / 3. Meta 17–20 Dec: ₹3,295 spent, 57 checkouts initiated. Siva asked to stop here and run new ads that test the lessons and real payments; campaign 120253240612120626 paused.
 
+- **20 Dec ~13:30 IST: relaunched as "Fractions – lessons and payments".** Same campaign 120253240612120626 (₹1,000/day campaign budget), renamed. Old ad set 120253240613470626 ("price clicked", InitiateCheckout) paused. New ad set **120253332049550626** "India – parents – lesson 1 finished": OFFSITE_CONVERSIONS on pixel StartTrial (lesson 1 finished), India, age_min 25 with age_range 28–45 as a suggestion, Advantage+ audience and placements, 7d click / 1d view. New ad **120253332049960626** "L – Which is bigger (quiz) – India – lessons", creative 1507592434856329: same images and copy as ad A, link `?v=ad-l-quiz`. Payments open to everyone (`PAYMENTS_OPEN=1`, live keys). Read after ~7 days / ₹7,000: cost per Pay tap and actual payments (variant `ad-l-quiz`, joined by `props->>'vid'`). If it barely spends in the first 2 days, switch the optimisation to CompleteRegistration. Ignore Siva's own ₹1,499 test payment (variant test-siva, refunded) in any read.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

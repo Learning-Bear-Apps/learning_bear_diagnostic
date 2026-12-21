@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getSessionId, track } from "@/lib/track";
-import { assignedPrice, hasSignedUp, lessonsDone, markSignedUp, rupees } from "@/lib/price";
+import { assignedPrice, hasSignedUp, lessonsDone, markSignedUp, rememberedTaker, rupees } from "@/lib/price";
 import { hasAccess, saveToken, savedToken } from "./access";
 import { lessons } from "./index";
 import { payWithRazorpay } from "./pay";
@@ -25,6 +25,7 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
   const router = useRouter();
   const [price] = useState(assignedPrice);
   const [done] = useState(lessonsDone);
+  const [who] = useState(rememberedTaker);
   const [view, setView] = useState<View>(locked ? "checkout" : "list");
   const [payState, setPayState] = useState<"idle" | "opening" | "failed">("idle");
   const [payMode, setPayMode] = useState<string>("");
@@ -132,13 +133,14 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
         </div>
       ) : <Btn onClick={() => unlock("button")}>Unlock lessons 4–10: {label}</Btn>
     }>
-      <p className="text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">FRACTIONS · CLASS 6</p>
+      <p className="text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">FRACTIONS · CLASS {who.grade ?? "6–7"}</p>
       <h1 className="mt-1 text-2xl font-extrabold">{after ? `Lesson ${after} done!` : "Your fractions course"}</h1>
       <p className="mt-1 text-base text-[var(--lb-muted)]">
         {open ? "The full program is open on this phone."
           : next ? "Three free lessons, then the full program."
           : "That's all three free lessons. Unlock the rest of the program."}
       </p>
+      {!open && done.length === 0 && who.taker && who.taker !== "child" && <ForTheChild base={base} />}
       <ol className="mt-5 space-y-2">
         {[...FREE, ...(open ? PAID : [])].map((n) => {
           const isDone = done.includes(n);
@@ -174,6 +176,26 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
       </ol>
       {!open && <p className="mt-5 text-center text-base text-[var(--lb-muted)]">Lessons 4–10: <b className="text-[var(--lb-ink,inherit)]">{label}</b>, one payment</p>}
     </Page>
+  );
+}
+
+/** A parent who took the check alone: the lessons are for the child, so offer a link for later. */
+function ForTheChild({ base }: { base: Record<string, unknown> }) {
+  const send = () => {
+    track("lessons_link_shared", base);
+    const url = `https://fractions.learningbear.app/lessons?v=${encodeURIComponent(String(base.variant ?? "later"))}`;
+    const text = `Free fractions lessons for my child, about 5 minutes each (turn the sound on): ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+  return (
+    <div className="mt-4 rounded-2xl bg-[var(--lb-teal-soft)] p-4">
+      <p className="text-base">
+        <b>These lessons are for your child:</b> about 5 minutes each, with sound. Do lesson 1 together now, or send yourself the link for tonight.
+      </p>
+      <button onClick={send} className="mt-3 w-full rounded-2xl border-2 border-[var(--lb-border)] bg-white px-5 py-3 text-base font-bold text-[var(--lb-teal-dark)]">
+        Send me the link on WhatsApp
+      </button>
+    </div>
   );
 }
 

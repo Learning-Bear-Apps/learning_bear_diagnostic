@@ -15,7 +15,7 @@ import { SceneView } from "@/components/SceneView";
 import { diagnose, isCorrect, type Answer } from "@/lib/diagnose";
 import type { Beat, FractionProps, FractionValue, OptionWidget, Scene, SelectState } from "@/lib/scene";
 import { track, watchErrors } from "@/lib/track";
-import { assignedPrice, keepPrice, rememberedVariant } from "@/lib/price";
+import { assignedPrice, keepPrice, rememberTaker, rememberedVariant } from "@/lib/price";
 
 const ITEMS = itemsJson as Scene[];
 
@@ -184,6 +184,7 @@ export function Flow() {
   // The report leads straight to the free lessons; the price is at the bottom of the course.
   const goLessons = (from: string) => {
     track("lessons_clicked", { ...base, found: result?.found.map((f) => f.code), from });
+    rememberTaker(taker, grade);
     router.push(`/lessons${price.variant ? `?v=${encodeURIComponent(price.variant)}` : ""}`);
   };
   const priceLine = <p className="pt-1 text-center text-sm text-[var(--lb-muted)]">Then the full program for {price.label}, if you want it</p>;

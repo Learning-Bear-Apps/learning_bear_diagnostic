@@ -13,6 +13,7 @@ export type FunnelEvent =
   | "price_clicked"
   | "signup_submitted"
   | "later_shared"
+  | "lessons_link_shared"
   | "signup_viewed"
   | "contact_started"
   | "signup_failed"

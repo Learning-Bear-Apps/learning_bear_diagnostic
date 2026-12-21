@@ -63,3 +63,15 @@ export function rememberedVariant(fromUrl: string | null): string | undefined {
     return fromUrl ?? undefined;
   }
 }
+
+/** Who took the check on this phone, and the class picked (none for "just curious"), for the course page. */
+export function rememberTaker(taker: string | null, grade: string | null) {
+  try {
+    if (taker) localStorage.setItem("lb_taker", taker);
+    if (grade) localStorage.setItem("lb_grade", grade); else localStorage.removeItem("lb_grade");
+  } catch { /* private mode */ }
+}
+export function rememberedTaker(): { taker: string | null; grade: string | null } {
+  try { return { taker: localStorage.getItem("lb_taker"), grade: localStorage.getItem("lb_grade") }; }
+  catch { return { taker: null, grade: null }; }
+}

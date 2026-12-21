@@ -179,6 +179,7 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
             <SpeakerIcon className="h-8 w-8 flex-none text-[var(--lb-teal-dark)]" />
             <p className="text-base font-bold">Turn your sound on. I&apos;ll talk you through it.</p>
           </div>
+          <p className="mt-3 text-sm text-[var(--lb-muted)]">No sound right now? The words show on screen too.</p>
           {hasHindi && (
             <label className="mt-5 flex items-center gap-3 text-base font-bold">
               Voice

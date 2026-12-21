@@ -263,6 +263,8 @@ clearly ahead, a price that kills clicks), not small ones.
   - Ad **120253332067520626** "L – Which is bigger (quiz) – India – lessons", creative 1507592434856329: same images and copy as ad A, link `?v=ad-l-quiz`.
   - Payments open to everyone (`PAYMENTS_OPEN=1`, live keys). Read after ~7 days / ₹7,000: cost per Pay tap and actual payments (variant `ad-l-quiz`, joined by `props->>'vid'`). If it barely spends in the first 2 days, switch the optimisation to CompleteRegistration. Ignore Siva's own ₹1,499 test payment (variant test-siva, refunded) in any read.
 
+- 21 Dec: lessons page change (commit 99c1921). Of the first 19 people to reach the lessons page, 6 of 9 adults who took the check alone left without starting a lesson. They now see that the lessons are for the child, with a "Send me the link on WhatsApp" button (event `lessons_link_shared`). The lesson start screen says the words show on screen too, and the label shows the class picked. Compare lessons page → lesson started before and after this change.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

@@ -272,7 +272,7 @@ clearly ahead, a price that kills clicks), not small ones.
   - Everyone with the label `ad-l-99` sees ₹99 (`AD_PRICE` in `src/lib/price.ts`), including on a phone the link is shared to. Random prices stay ₹499/₹999/₹1,499.
   - Read (variant `ad-l-99`, about ₹5,000, expect ~17 Unlock taps): 3+ payments = parents will pay something, find what is worth more; 1–2 = a hint, talk to them; 0 = price is not the main problem, stop price tests.
   - Not a clean price comparison: most `ad-l-quiz` results came before the parent step. Ignore `ad-l-99` events before the ad's first delivery (tests and Meta's link checks) and unpaid `test-claude` orders.
-  - The ₹499–1,499 campaign (120253332067320626) is paused once this one is running; it also has an end time of 27 Dec 09:00.
+  - The ₹499–1,499 campaign (120253332067320626) was paused at 24 Dec 23:44 IST, after the ₹99 ad passed review.
 
 ## Still open
 

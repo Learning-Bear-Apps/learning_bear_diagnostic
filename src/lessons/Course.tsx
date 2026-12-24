@@ -28,7 +28,7 @@ type View = "list" | "parent" | "checkout" | "paid" | "bought";
 
 export function Course({ after, variant, locked, onUnlocked }: { after?: number; variant: string; locked?: number; onUnlocked?: () => void }) {
   const router = useRouter();
-  const [price] = useState(assignedPrice);
+  const [price] = useState(() => assignedPrice(variant));
   const [done] = useState(lessonsDone);
   const [who] = useState(rememberedTaker);
   const [view, setView] = useState<View>(locked ? "parent" : "list");

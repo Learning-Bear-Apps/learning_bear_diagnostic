@@ -4,12 +4,17 @@
 /** Price test: each visitor without ?p= is given one of these, at random, once. */
 export const INR_PRICES = [499, 999, 1499];
 
-/** Prices only given by an ad link (?p=99), never at random. The server's list is in src/lib/razorpay.ts. */
+/** Prices only given by an ad (?p=99 or AD_PRICE), never at random. The server's list is in src/lib/razorpay.ts. */
 const LINK_PRICES = [99];
 const known = (amount: number) => INR_PRICES.includes(amount) || LINK_PRICES.includes(amount);
 
-/** This phone's price: the one already given, or a new random one, saved. */
-export function assignedPrice(): number {
+/** Ads with one fixed price. Tied to the ad label, so a link shared to another phone shows the same price. */
+const AD_PRICE: Record<string, number> = { "ad-l-99": 99 };
+
+/** This phone's price: the ad's fixed one, the one already given, or a new random one, saved. */
+export function assignedPrice(variant?: string | null): number {
+  const fixed = variant ? AD_PRICE[variant] : undefined;
+  if (fixed) { keepPrice(fixed); return fixed; }
   try {
     const saved = Number(localStorage.getItem("lb_price"));
     if (known(saved)) return saved;

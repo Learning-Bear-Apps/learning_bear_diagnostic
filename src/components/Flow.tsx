@@ -47,7 +47,7 @@ function usePrice() {
   const [random] = useState(() => {
     if (currency !== "INR") return null;
     if (fromUrl !== null) { keepPrice(fromUrl); return null; }
-    return assignedPrice();
+    return assignedPrice(sp.get("v"));
   });
   const amount = fromUrl ?? random ?? 19;
   const label = currency === "USD" ? `$${amount}` : `₹${amount.toLocaleString("en-IN")}`;

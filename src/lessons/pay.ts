@@ -1,26 +1,32 @@
 // Razorpay Standard Checkout: create an order on our server, open Razorpay's
 // sheet, then have the server check the result before calling it paid.
 
-import { getSessionId } from "@/lib/track";
+import { getSessionId, track } from "@/lib/track";
 
 type Result = { ok: boolean; reason?: string; mode?: string; token?: string; emailed?: boolean };
 type RzpResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RzpInstance = { open: () => void; on: (e: string, f: (r: { error?: { reason?: string } }) => void) => void };
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => RzpInstance } }
 
-function loadScript(): Promise<boolean> {
+let loading: Promise<boolean> | null = null;
+
+/** Load Razorpay's script once. Called early (on the parent step), so the payment screen opens sooner. */
+export function loadRazorpay(): Promise<boolean> {
   if (window.Razorpay) return Promise.resolve(true);
-  return new Promise((resolve) => {
+  loading ??= new Promise((resolve) => {
     const s = document.createElement("script");
     s.src = "https://checkout.razorpay.com/v1/checkout.js";
     s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
+    s.onerror = () => { loading = null; s.remove(); resolve(false); };
     document.body.appendChild(s);
   });
+  return loading;
 }
 
-export async function payWithRazorpay({ price, variant, after }: { price: number; variant: string; after: number | null }): Promise<Result> {
-  if (!(await loadScript()) || !window.Razorpay) return { ok: false, reason: "script" };
+export async function payWithRazorpay({ price, variant, after, base }: { price: number; variant: string; after: number | null; base: Record<string, unknown> }): Promise<Result> {
+  const tapped = performance.now();
+  const since = () => Math.round(performance.now() - tapped);
+  if (!(await loadRazorpay()) || !window.Razorpay) return { ok: false, reason: "script" };
   const res = await fetch("/api/pay/order", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -32,7 +38,25 @@ export async function payWithRazorpay({ price, variant, after }: { price: number
 
   return new Promise<Result>((resolve) => {
     let settled = false;
-    const done = (r: Result) => { if (!settled) { settled = true; resolve(r); } };
+    let shown = false;
+    // Razorpay's frame posts "render" when its screen is drawn (undocumented, so only used for tracking).
+    const onMessage = (e: MessageEvent) => {
+      if (shown || e.origin !== "https://api.razorpay.com") return;
+      let d: unknown = e.data;
+      try { if (typeof d === "string") d = JSON.parse(d); } catch { return; }
+      if ((d as { event?: string } | null)?.event !== "render") return;
+      shown = true;
+      track("checkout_shown", { ...base, ms: since() });
+    };
+    // Closing the tab or the in-app browser never reaches ondismiss.
+    const onLeave = () => track("checkout_left", { ...base, ms: since(), shown });
+    window.addEventListener("message", onMessage);
+    window.addEventListener("pagehide", onLeave);
+    const done = (r: Result) => {
+      window.removeEventListener("message", onMessage);
+      window.removeEventListener("pagehide", onLeave);
+      if (!settled) { settled = true; resolve(r); }
+    };
     const rzp = new window.Razorpay!({
       key: order.key,
       order_id: order.orderId,

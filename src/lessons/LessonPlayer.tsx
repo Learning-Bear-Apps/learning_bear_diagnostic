@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { track } from "@/lib/track";
-import { markLessonDone } from "@/lib/price";
+import { markLessonDone, rememberLessonResult } from "@/lib/price";
 import { Course } from "./Course";
 import type { Lesson, Memory, StepApi } from "./types";
 import { loadClip, play, speak, stopVoice, unlockAudio } from "./voice";
@@ -77,7 +77,9 @@ export function LessonPlayer({ lesson, variant, startAt, voiceParam }: { lesson:
     clearTimeout(stuckTimer.current);
     if (index + 1 < lesson.steps.length) { setIndex(index + 1); return; }
     const m = memoryRef.current;
-    track("lesson_finished", { ...base, passed: lesson.checkItems.every((id) => m[`check:${id}`] === true), guess: m.guess });
+    const right = lesson.checkItems.filter((id) => m[`check:${id}`] === true).length;
+    track("lesson_finished", { ...base, passed: right === lesson.checkItems.length, right, total: lesson.checkItems.length, guess: m.guess });
+    if (lesson.checkItems.length) rememberLessonResult(lesson.number, { right, total: lesson.checkItems.length });
     markLessonDone(lesson.number);
     setPhase("handback");
     void say(lesson.lines.handback ?? "Now give the phone back to your mum or dad.");

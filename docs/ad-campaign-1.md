@@ -265,6 +265,8 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - 21 Dec: lessons page change (commit 99c1921). Of the first 19 people to reach the lessons page, 6 of 9 adults who took the check alone left without starting a lesson. They now see that the lessons are for the child, with a "Send me the link on WhatsApp" button (event `lessons_link_shared`). The lesson start screen says the words show on screen too, and the label shows the class picked. Compare lessons page → lesson started before and after this change.
 
+- 24 Dec ~22:30 IST: parent step before the price. All 6 Pay taps so far came within about 2 seconds of the offer appearing, and Razorpay shows no payment attempts, so those taps say little about price. Unlock now opens "Please give the phone to your mum or dad" (`parent_step_viewed`), then an offer page with the child's results (`offer_viewed`), Pay under the price and a 1-second guard against double taps. `checkout_shown` (ms from tap) and `checkout_left` show whether Razorpay appeared. Read Pay taps before and after this change separately; expect fewer.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

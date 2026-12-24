@@ -11,22 +11,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getSessionId, track } from "@/lib/track";
-import { assignedPrice, hasSignedUp, lessonsDone, markSignedUp, rememberedTaker, rupees } from "@/lib/price";
+import { assignedPrice, checkGaps, hasSignedUp, lessonResults, lessonsDone, markSignedUp, rememberedTaker, rupees } from "@/lib/price";
 import { hasAccess, saveToken, savedToken } from "./access";
 import { lessons } from "./index";
-import { payWithRazorpay } from "./pay";
+import { GAP_TOPICS } from "@/content/plan";
+import { MISCONCEPTIONS } from "@/content/misconceptions";
+import { loadRazorpay, payWithRazorpay } from "./pay";
 
 const FREE = [1, 2, 3];
 const PAID = [4, 5, 6, 7, 8, 9, 10];
 
-type View = "list" | "checkout" | "paid" | "bought";
+/** Taps this soon after the offer appears are a double tap on the button before it, not a decision. */
+const TAP_GUARD_MS = 1000;
+
+type View = "list" | "parent" | "checkout" | "paid" | "bought";
 
 export function Course({ after, variant, locked, onUnlocked }: { after?: number; variant: string; locked?: number; onUnlocked?: () => void }) {
   const router = useRouter();
   const [price] = useState(assignedPrice);
   const [done] = useState(lessonsDone);
   const [who] = useState(rememberedTaker);
-  const [view, setView] = useState<View>(locked ? "checkout" : "list");
+  const [view, setView] = useState<View>(locked ? "parent" : "list");
   const [payState, setPayState] = useState<"idle" | "opening" | "failed">("idle");
   const [payMode, setPayMode] = useState<string>("");
   const [emailed, setEmailed] = useState(false);
@@ -41,7 +46,14 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
     if (savedToken()) void hasAccess().then((a) => setAccess(a === "no" ? "no" : "yes"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { window.scrollTo(0, 0); }, [view]);
+  const shownAt = useRef(0);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    shownAt.current = performance.now();
+    if (view === "parent") { track("parent_step_viewed", { ...base, ...(locked ? { locked } : {}) }); void loadRazorpay(); }
+    if (view === "checkout") track("offer_viewed", base);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
 
   const start = (n: number, from: string) => {
     track("lesson_next_clicked", { ...base, next: n, from });
@@ -51,34 +63,55 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
   };
   const unlock = (how: string, lesson?: number) => {
     track("unlock_tapped", { ...base, how, ...(lesson ? { lesson } : {}) });
-    setView("checkout");
+    setView("parent");
   };
 
-  if (view === "checkout") {
+  // The child is often still holding the phone here. The button sits mid-screen,
+  // away from "Unlock" at the bottom, so a double tap can't skip this step.
+  if (view === "parent") {
     return (
-      <Page footer={
-        <div>
-          {payState === "failed" && <p className="mb-2 text-center text-sm font-semibold text-red-600">The payment didn&apos;t go through, and you weren&apos;t charged. Please try again.</p>}
-          <Btn disabled={payState === "opening"} onClick={() => {
-            track("checkout_pay_tapped", base);
-            setPayState("opening");
-            void payWithRazorpay({ price, variant, after: after ?? null }).then((r) => {
-              if (r.reason === "closed") { track("payment_failed", { ...base, reason: "closed" }); setPayState("idle"); setView("paid"); return; }
-              track(r.ok ? "payment_succeeded" : "payment_failed", { ...base, reason: r.reason, mode: r.mode });
-              if (r.ok && r.token) {
-                saveToken(r.token);
-                setAccess("yes"); setEmailed(!!r.emailed); setPayMode(r.mode ?? ""); setView("bought"); setPayState("idle");
-              } else setPayState(r.reason === "dismissed" ? "idle" : "failed");
-            });
-          }}>{payState === "opening" ? "Opening…" : `Pay ${label} with UPI`}</Btn>
-        </div>
-      }>
+      <Page footer={null}>
         <BackLink onClick={() => setView("list")} />
-        <p className="mt-4 text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">UNLOCK LESSONS 4–10</p>
+        <div className="mt-24 text-center">
+          <p className="text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">FOR PARENTS</p>
+          <h1 className="mt-2 text-2xl font-extrabold">Please give the phone to your mum or dad</h1>
+          <p className="mt-3 text-lg text-[var(--lb-muted)]">The next page shows them how you did, and the price of lessons 4–10.</p>
+          <div className="mt-8"><Btn onClick={() => { if (performance.now() - shownAt.current >= TAP_GUARD_MS) setView("checkout"); }}>I&apos;m the parent</Btn></div>
+        </div>
+      </Page>
+    );
+  }
+
+  if (view === "checkout") {
+    const pay = () => {
+      if (performance.now() - shownAt.current < TAP_GUARD_MS) return;
+      track("checkout_pay_tapped", { ...base, read_ms: Math.round(performance.now() - shownAt.current) });
+      setPayState("opening");
+      void payWithRazorpay({ price, variant, after: after ?? null, base }).then((r) => {
+        if (r.reason === "closed") { track("payment_failed", { ...base, reason: "closed" }); setPayState("idle"); setView("paid"); return; }
+        track(r.ok ? "payment_succeeded" : "payment_failed", { ...base, reason: r.reason, mode: r.mode });
+        if (r.ok && r.token) {
+          saveToken(r.token);
+          setAccess("yes"); setEmailed(!!r.emailed); setPayMode(r.mode ?? ""); setView("bought"); setPayState("idle");
+        } else setPayState(r.reason === "dismissed" ? "idle" : "failed");
+      });
+    };
+    return (
+      <Page footer={null}>
+        <BackLink onClick={() => setView("list")} />
+        <p className="mt-4 text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">FOR THE PARENT</p>
         <h1 className="mt-1 text-2xl font-extrabold">The full fractions program</h1>
         {locked && <p className="mt-2 text-base text-[var(--lb-muted)]">Lesson {locked} is part of the full program.</p>}
-        <p className="mt-4 text-4xl font-extrabold">{label}</p>
-        <p className="text-base text-[var(--lb-muted)]">One payment. No subscription.</p>
+        <SoFar />
+        <p className="mt-5 text-4xl font-extrabold">{label}</p>
+        <p className="text-base text-[var(--lb-muted)]">One payment for lessons 4–10. No subscription.</p>
+        <div className="mt-4">
+          {payState === "failed" && <p className="mb-2 text-center text-sm font-semibold text-red-600">The payment didn&apos;t go through, and you weren&apos;t charged. Please try again.</p>}
+          <Btn disabled={payState === "opening"} onClick={pay}>{payState === "opening" ? "Opening secure payment…" : `Pay ${label}`}</Btn>
+          <p className="mt-3 text-center text-sm text-[var(--lb-muted)]">
+            {payState === "opening" ? "This can take a few seconds." : "Next: enter your mobile number, then pay by UPI. Payments are handled by Razorpay."}
+          </p>
+        </div>
         <ul className="mt-6 space-y-3 text-lg">
           {[
             "All 7 lessons, 4 to 10, open straight away",
@@ -176,6 +209,30 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
       </ol>
       {!open && <p className="mt-5 text-center text-base text-[var(--lb-muted)]">Lessons 4–10: <b className="text-[var(--lb-ink,inherit)]">{label}</b>, one payment</p>}
     </Page>
+  );
+}
+
+/** What this phone knows about the child: gaps from the check, and the questions at the end of each free lesson. */
+function SoFar() {
+  const [results] = useState(lessonResults);
+  const [gaps] = useState(() => MISCONCEPTIONS.filter((m) => checkGaps().includes(m.code)).map((m) => GAP_TOPICS[m.code].title));
+  const rows = FREE.filter((n) => results[n]);
+  if (!rows.length && !gaps.length) return null;
+  return (
+    <div className="mt-4 rounded-2xl bg-white p-4 shadow-[0_2px_0_var(--lb-border)]">
+      <p className="text-xs font-black tracking-[0.1em] text-[var(--lb-muted)]">YOUR CHILD SO FAR</p>
+      {gaps.length > 0 && <p className="mt-2 text-base">Gaps the check found: <b>{gaps.join(", ")}</b></p>}
+      {rows.length > 0 && (
+        <ul className="mt-2 space-y-1 text-base">
+          {rows.map((n) => (
+            <li key={n} className="flex justify-between gap-3">
+              <span>{lessons[n].title}</span>
+              <b className="flex-none">{results[n].right} of {results[n].total} right</b>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -306,7 +363,7 @@ function Page({ children, footer }: { children: React.ReactNode; footer: React.R
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-6 pb-[max(20px,env(safe-area-inset-bottom))]">
       <div className="flex-1">{children}</div>
-      <div className="sticky bottom-0 bg-[var(--lb-bg)] pt-4 pb-1">{footer}</div>
+      {footer && <div className="sticky bottom-0 bg-[var(--lb-bg)] pt-4 pb-1">{footer}</div>}
     </main>
   );
 }

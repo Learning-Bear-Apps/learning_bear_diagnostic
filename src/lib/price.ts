@@ -75,3 +75,24 @@ export function rememberedTaker(): { taker: string | null; grade: string | null 
   try { return { taker: localStorage.getItem("lb_taker"), grade: localStorage.getItem("lb_grade") }; }
   catch { return { taker: null, grade: null }; }
 }
+
+/** End-of-lesson questions right, by lesson (the latest try), for the parent's offer page. */
+export type LessonResult = { right: number; total: number };
+export function rememberLessonResult(n: number, r: LessonResult) {
+  try { localStorage.setItem("lb_lesson_results", JSON.stringify({ ...lessonResults(), [n]: r })); } catch { /* private mode */ }
+}
+export function lessonResults(): Record<string, LessonResult> {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem("lb_lesson_results") ?? "{}");
+    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    return Object.fromEntries(Object.entries(v).filter(([, r]) => typeof r?.right === "number" && typeof r?.total === "number"));
+  } catch { return {}; }
+}
+
+/** Gap codes from the child's check on this phone. */
+export function checkGaps(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem("lb_check_found") ?? "[]");
+    return Array.isArray(v) ? v.filter((c): c is string => typeof c === "string") : [];
+  } catch { return []; }
+}

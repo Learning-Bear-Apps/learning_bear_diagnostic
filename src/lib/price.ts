@@ -4,11 +4,15 @@
 /** Price test: each visitor without ?p= is given one of these, at random, once. */
 export const INR_PRICES = [499, 999, 1499];
 
+/** Prices only given by an ad link (?p=99), never at random. The server's list is in src/lib/razorpay.ts. */
+const LINK_PRICES = [99];
+const known = (amount: number) => INR_PRICES.includes(amount) || LINK_PRICES.includes(amount);
+
 /** This phone's price: the one already given, or a new random one, saved. */
 export function assignedPrice(): number {
   try {
     const saved = Number(localStorage.getItem("lb_price"));
-    if (INR_PRICES.includes(saved)) return saved;
+    if (known(saved)) return saved;
     const pick = INR_PRICES[Math.floor(Math.random() * INR_PRICES.length)];
     localStorage.setItem("lb_price", String(pick));
     return pick;
@@ -19,7 +23,7 @@ export function assignedPrice(): number {
 
 /** Keep a price that came from the ad link, so the lessons show the same one. */
 export function keepPrice(amount: number) {
-  try { if (INR_PRICES.includes(amount)) localStorage.setItem("lb_price", String(amount)); } catch { /* private mode */ }
+  try { if (known(amount)) localStorage.setItem("lb_price", String(amount)); } catch { /* private mode */ }
 }
 
 export const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;

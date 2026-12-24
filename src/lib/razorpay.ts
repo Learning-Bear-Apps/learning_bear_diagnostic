@@ -4,7 +4,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export const INR_PRICES = [499, 999, 1499];
+export const INR_PRICES = [99, 499, 999, 1499]; // 99 comes only from the ₹99 ad link
 
 export function keys() {
   const id = process.env.RAZORPAY_KEY_ID;

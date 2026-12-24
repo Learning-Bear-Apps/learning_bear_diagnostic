@@ -267,6 +267,13 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - 24 Dec ~22:30 IST: parent step before the price. All 6 Pay taps so far came within about 2 seconds of the offer appearing, and Razorpay shows no payment attempts, so those taps say little about price. Unlock now opens "Please give the phone to your mum or dad" (`parent_step_viewed`), then an offer page with the child's results (`offer_viewed`), Pay under the price and a 1-second guard against double taps. `checkout_shown` (ms from tap) and `checkout_left` show whether Razorpay appeared. Read Pay taps before and after this change separately; expect fewer.
 
+- **24 Dec ~22:55 IST: separate ₹99 campaign.** Question: will anyone pay at all? ₹99 is not the business (ads cost about ₹560 per family finishing three lessons).
+  - Campaign **120253390317120626** "Fractions – lessons and payments – ₹99", ₹1,000/day; ad set **120253390317530626**, same audience and goal (StartTrial), ends 29 Dec 23:00 IST; ad **120253390322640626**, creative 1197480279527476, same images and copy, link `?v=ad-l-99&p=99`.
+  - Everyone with the label `ad-l-99` sees ₹99 (`AD_PRICE` in `src/lib/price.ts`), including on a phone the link is shared to. Random prices stay ₹499/₹999/₹1,499.
+  - Read (variant `ad-l-99`, about ₹5,000, expect ~17 Unlock taps): 3+ payments = parents will pay something, find what is worth more; 1–2 = a hint, talk to them; 0 = price is not the main problem, stop price tests.
+  - Not a clean price comparison: most `ad-l-quiz` results came before the parent step. Ignore `ad-l-99` events before the ad's first delivery (tests and Meta's link checks) and unpaid `test-claude` orders.
+  - The ₹499–1,499 campaign (120253332067320626) is paused once this one is running; it also has an end time of 27 Dec 09:00.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

@@ -1,35 +1,11 @@
-// The parent's price and progress, kept on the phone so the check, the lessons
-// and the course view all show the same price.
+// The price, and the parent's progress kept on the phone, shared by the check,
+// the lessons and the course view.
 
-/** Price test: each visitor without ?p= is given one of these, at random, once. */
-export const INR_PRICES = [499, 999, 1499];
+/** One price for everyone since 25 Dec 2026. Before that each phone got ₹499, ₹999 or ₹1,499 at random. */
+export const PRICE = 99;
 
-/** Prices only given by an ad (?p=99 or AD_PRICE), never at random. The server's list is in src/lib/razorpay.ts. */
-const LINK_PRICES = [99];
-const known = (amount: number) => INR_PRICES.includes(amount) || LINK_PRICES.includes(amount);
-
-/** Ads with one fixed price. Tied to the ad label, so a link shared to another phone shows the same price. */
-const AD_PRICE: Record<string, number> = { "ad-l-99": 99 };
-
-/** This phone's price: the ad's fixed one, the one already given, or a new random one, saved. */
-export function assignedPrice(variant?: string | null): number {
-  const fixed = variant ? AD_PRICE[variant] : undefined;
-  if (fixed) { keepPrice(fixed); return fixed; }
-  try {
-    const saved = Number(localStorage.getItem("lb_price"));
-    if (known(saved)) return saved;
-    const pick = INR_PRICES[Math.floor(Math.random() * INR_PRICES.length)];
-    localStorage.setItem("lb_price", String(pick));
-    return pick;
-  } catch {
-    return 999;
-  }
-}
-
-/** Keep a price that came from the ad link, so the lessons show the same one. */
-export function keepPrice(amount: number) {
-  try { if (known(amount)) localStorage.setItem("lb_price", String(amount)); } catch { /* private mode */ }
-}
+/** Shown crossed out next to PRICE. Must be a price people were really offered: ₹999 was, until 24 Dec 2026. */
+export const WAS_PRICE = 999;
 
 export const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 

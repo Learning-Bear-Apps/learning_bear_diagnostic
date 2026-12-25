@@ -15,7 +15,7 @@ import { SceneView } from "@/components/SceneView";
 import { diagnose, isCorrect, type Answer } from "@/lib/diagnose";
 import type { Beat, FractionProps, FractionValue, OptionWidget, Scene, SelectState } from "@/lib/scene";
 import { track, watchErrors } from "@/lib/track";
-import { assignedPrice, keepPrice, rememberTaker, rememberedVariant } from "@/lib/price";
+import { PRICE, WAS_PRICE, rememberTaker, rememberedVariant, rupees } from "@/lib/price";
 
 const ITEMS = itemsJson as Scene[];
 
@@ -30,10 +30,8 @@ type Step =
 
 interface FixAnswer { itemId: string; beat: Beat; optionId: string | null; correct: boolean }
 
-/** Price comes from the ad URL, e.g. ?p=499 or ?p=19&c=USD, one value per ad set. */
-// Price test: with no ?p= in the link, each visitor is randomly given one of
-// INR_PRICES (src/lib/price.ts), kept in localStorage so a returning visitor
-// sees the same one, in the lessons too.
+// Rupee price: PRICE in src/lib/price.ts, the same for everyone. A dollar price
+// comes from the link, e.g. ?p=19&c=USD.
 
 // Ad label (?v=): remembered so a reload, back-navigation or a later return
 // without the query string is still credited to the ad the visitor came from.
@@ -43,13 +41,8 @@ function usePrice() {
   const sp = useSearchParams();
   const currency = sp.get("c")?.toUpperCase() === "USD" ? "USD" : "INR";
   const raw = Number(sp.get("p"));
-  const fromUrl = Number.isFinite(raw) && raw > 0 && raw < 100000 ? Math.round(raw) : null;
-  const [random] = useState(() => {
-    if (currency !== "INR") return null;
-    if (fromUrl !== null) { keepPrice(fromUrl); return null; }
-    return assignedPrice(sp.get("v"));
-  });
-  const amount = fromUrl ?? random ?? 19;
+  const usd = Number.isFinite(raw) && raw > 0 && raw < 100000 ? Math.round(raw) : 19;
+  const amount = currency === "USD" ? usd : PRICE;
   const label = currency === "USD" ? `$${amount}` : `₹${amount.toLocaleString("en-IN")}`;
   const v = sp.get("v");
   const [variant] = useState(() => adVariant(v));
@@ -187,7 +180,7 @@ export function Flow() {
     rememberTaker(taker, grade);
     router.push(`/lessons${price.variant ? `?v=${encodeURIComponent(price.variant)}` : ""}`);
   };
-  const priceLine = <p className="pt-1 text-center text-sm text-[var(--lb-muted)]">Then the full program for {price.label}, if you want it</p>;
+  const priceLine = <p className="pt-1 text-center text-sm text-[var(--lb-muted)]">Then the full program for {price.currency === "INR" && <><s><span className="sr-only">Earlier price </span>{rupees(WAS_PRICE)}</s>{" "}</>}<b>{price.label}</b>, if you want it</p>;
 
   useEffect(() => {
     if (step === "report" && result) {

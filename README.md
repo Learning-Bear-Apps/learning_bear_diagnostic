@@ -42,16 +42,15 @@ npm run build && npx next start
 
 - [Campaign 1](docs/ad-campaign-1.md): setup, what happened at launch, and what to track.
 
-## Price test
+## Price
 
-With no `?p=` in the link, each visitor is randomly shown ₹499, ₹999 or ₹1499
-(`INR_PRICES` in `Flow.tsx`). The pick is kept in `localStorage` (`lb_price`), so a
-returning visitor sees the same price. Every event records the price shown.
+Everyone sees ₹99 with ₹999 crossed out ("Launch price"): `PRICE` and `WAS_PRICE` in
+`src/lib/price.ts`. Only cross out a price people were really offered. Until 24 Dec 2026 each
+visitor was randomly shown ₹499, ₹999 or ₹1,499. Every event records the price shown.
 
 | URL | Button shows |
 |---|---|
-| `/?v=ad-quiz` | random ₹499 / ₹999 / ₹1499 |
-| `/?p=499&v=x` | ₹499 (fixed; overrides the random price) |
+| `/?v=ad-quiz` | ₹99 |
 | `/?p=19&c=USD&v=us-1` | $19 |
 
 `v` is a free-text label, one per ad, logged with every event. It is kept in

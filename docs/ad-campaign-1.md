@@ -269,10 +269,12 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - **24 Dec ~22:55 IST: separate ₹99 campaign.** Question: will anyone pay at all? ₹99 is not the business (ads cost about ₹560 per family finishing three lessons).
   - Campaign **120253390317120626** "Fractions – lessons and payments – ₹99", ₹1,000/day; ad set **120253390317530626**, same audience and goal (StartTrial), ends 29 Dec 23:00 IST; ad **120253390322640626**, creative 1197480279527476, same images and copy, link `?v=ad-l-99&p=99`.
-  - Everyone with the label `ad-l-99` sees ₹99 (`AD_PRICE` in `src/lib/price.ts`), including on a phone the link is shared to. Random prices stay ₹499/₹999/₹1,499.
+  - Everyone with the label `ad-l-99` sees ₹99 (`AD_PRICE` in `src/lib/price.ts`), including on a phone the link is shared to. (Random prices ended 25 Dec, see below.)
   - Read (variant `ad-l-99`, about ₹5,000, expect ~17 Unlock taps): 3+ payments = parents will pay something, find what is worth more; 1–2 = a hint, talk to them; 0 = price is not the main problem, stop price tests.
   - Not a clean price comparison: most `ad-l-quiz` results came before the parent step. Ignore `ad-l-99` events before the ad's first delivery (tests and Meta's link checks) and unpaid `test-claude` orders.
   - The ₹499–1,499 campaign (120253332067320626) was paused at 24 Dec 23:44 IST, after the ₹99 ad passed review.
+
+- **25 Dec: ₹99 for everyone, shown as ₹999 crossed out with "Launch price"** (Siva's ask). Random prices are gone, and phones that had seen a higher price now see ₹99 too. ₹999 is crossed out because it was really offered here until 24 Dec. Events carry `was: 999` from this change on: about the first 12 hours of `ad-l-99` saw a plain ₹99, so note which when reading.
 
 ## Still open
 

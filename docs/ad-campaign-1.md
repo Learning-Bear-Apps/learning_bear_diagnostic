@@ -276,6 +276,8 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - **25 Dec: ₹99 for everyone, shown as ₹999 crossed out with "Launch price"** (Siva's ask). Random prices are gone, and phones that had seen a higher price now see ₹99 too. ₹999 is crossed out because it was really offered here until 24 Dec. Events carry `was: 999` from this change on: about the first 12 hours of `ad-l-99` saw a plain ₹99, so note which when reading.
 
+- **25 Dec, later the same day: ₹99 is now a promo and ₹999 the regular price** (Siva's ask). Labels `ad-*`, `video` and `messenger` see ₹999 crossed out and ₹99; anyone else pays ₹999 and learningbear.app says ₹999. `ad-l-99` visitors see no difference. `lb_v` is now also saved when someone lands straight on a lesson.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

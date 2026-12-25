@@ -1,11 +1,20 @@
 // The price, and the parent's progress kept on the phone, shared by the check,
 // the lessons and the course view.
 
-/** One price for everyone since 25 Dec 2026. Before that each phone got ₹499, ₹999 or ₹1,499 at random. */
-export const PRICE = 99;
+/** The regular price in rupees. learningbear.app shows the same one (its src/site.ts). */
+export const PRICE = 999;
 
-/** Shown crossed out next to PRICE. Must be a price people were really offered: ₹999 was, until 24 Dec 2026. */
-export const WAS_PRICE = 999;
+/** The launch promo: PRICE is shown crossed out next to it. So people outside the promo must really pay PRICE. */
+export const PROMO_PRICE = 99;
+
+/** Labels (?v=) in the promo: every ad, plus these. "test-promo" is for trying it out. */
+const PROMO_LABELS = ["video", "messenger", "test-promo"];
+
+/** What a visitor with this label pays, and the price to cross out, if any. */
+export function priceFor(variant?: string | null): { price: number; was: number | null } {
+  const promo = !!variant && (variant.startsWith("ad-") || PROMO_LABELS.includes(variant));
+  return promo ? { price: PROMO_PRICE, was: PRICE } : { price: PRICE, was: null };
+}
 
 export const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 

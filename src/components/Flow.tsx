@@ -15,7 +15,7 @@ import { SceneView } from "@/components/SceneView";
 import { diagnose, isCorrect, type Answer } from "@/lib/diagnose";
 import type { Beat, FractionProps, FractionValue, OptionWidget, Scene, SelectState } from "@/lib/scene";
 import { track, watchErrors } from "@/lib/track";
-import { PRICE, WAS_PRICE, rememberTaker, rememberedVariant, rupees } from "@/lib/price";
+import { priceFor, rememberTaker, rememberedVariant, rupees } from "@/lib/price";
 
 const ITEMS = itemsJson as Scene[];
 
@@ -30,7 +30,7 @@ type Step =
 
 interface FixAnswer { itemId: string; beat: Beat; optionId: string | null; correct: boolean }
 
-// Rupee price: PRICE in src/lib/price.ts, the same for everyone. A dollar price
+// Rupee price: priceFor() in src/lib/price.ts, by ad label. A dollar price
 // comes from the link, e.g. ?p=19&c=USD.
 
 // Ad label (?v=): remembered so a reload, back-navigation or a later return
@@ -42,11 +42,14 @@ function usePrice() {
   const currency = sp.get("c")?.toUpperCase() === "USD" ? "USD" : "INR";
   const raw = Number(sp.get("p"));
   const usd = Number.isFinite(raw) && raw > 0 && raw < 100000 ? Math.round(raw) : 19;
-  const amount = currency === "USD" ? usd : PRICE;
-  const label = currency === "USD" ? `$${amount}` : `₹${amount.toLocaleString("en-IN")}`;
   const v = sp.get("v");
-  const [variant] = useState(() => adVariant(v));
-  return { amount, currency, label, variant: v ?? variant };
+  const [saved] = useState(() => adVariant(v));
+  const variant = v ?? saved;
+  const inr = priceFor(variant);
+  const amount = currency === "USD" ? usd : inr.price;
+  const was = currency === "USD" ? null : inr.was;
+  const label = currency === "USD" ? `$${amount}` : rupees(amount);
+  return { amount, was, currency, label, variant };
 }
 
 function Button({ children, onClick, disabled, kind = "primary", type = "button" }: {
@@ -180,7 +183,7 @@ export function Flow() {
     rememberTaker(taker, grade);
     router.push(`/lessons${price.variant ? `?v=${encodeURIComponent(price.variant)}` : ""}`);
   };
-  const priceLine = <p className="pt-1 text-center text-sm text-[var(--lb-muted)]">Then the full program for {price.currency === "INR" && <><s><span className="sr-only">Earlier price </span>{rupees(WAS_PRICE)}</s>{" "}</>}<b>{price.label}</b>, if you want it</p>;
+  const priceLine = <p className="pt-1 text-center text-sm text-[var(--lb-muted)]">Then the full program for {price.was && <><s><span className="sr-only">Regular price </span>{rupees(price.was)}</s>{" "}</>}<b>{price.label}</b>, if you want it</p>;
 
   useEffect(() => {
     if (step === "report" && result) {

@@ -44,13 +44,17 @@ npm run build && npx next start
 
 ## Price
 
-Everyone sees ₹99 with ₹999 crossed out ("Launch price"): `PRICE` and `WAS_PRICE` in
-`src/lib/price.ts`. Only cross out a price people were really offered. Until 24 Dec 2026 each
-visitor was randomly shown ₹499, ₹999 or ₹1,499. Every event records the price shown.
+`priceFor()` in `src/lib/price.ts` decides by ad label. In the launch promo (labels starting
+`ad-`, plus `video` and `messenger`) people see ₹99 with ₹999 crossed out. Everyone else really
+pays ₹999, which is also what learningbear.app says; keep it that way, or the crossed-out price
+isn't true. Until 24 Dec 2026 each visitor was randomly shown ₹499, ₹999 or ₹1,499. Every event
+records the price shown.
 
-| URL | Button shows |
+| URL | Price |
 |---|---|
-| `/?v=ad-quiz` | ₹99 |
+| `/?v=ad-l-99`, `/lesson/1?v=video` | ~~₹999~~ ₹99 |
+| `/` | ₹999 |
+| `/?v=test-promo` | ~~₹999~~ ₹99, for trying it out |
 | `/?p=19&c=USD&v=us-1` | $19 |
 
 `v` is a free-text label, one per ad, logged with every event. It is kept in

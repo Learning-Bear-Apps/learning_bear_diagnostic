@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getSessionId, track } from "@/lib/track";
-import { PRICE, WAS_PRICE, checkGaps, hasSignedUp, lessonResults, lessonsDone, markSignedUp, rememberedTaker, rupees } from "@/lib/price";
+import { checkGaps, hasSignedUp, lessonResults, lessonsDone, markSignedUp, priceFor, rememberedTaker, rupees } from "@/lib/price";
 import { hasAccess, saveToken, savedToken } from "./access";
 import { lessons } from "./index";
 import { GAP_TOPICS } from "@/content/plan";
@@ -28,7 +28,7 @@ type View = "list" | "parent" | "checkout" | "paid" | "bought";
 
 export function Course({ after, variant, locked, onUnlocked }: { after?: number; variant: string; locked?: number; onUnlocked?: () => void }) {
   const router = useRouter();
-  const price = PRICE;
+  const { price, was } = priceFor(variant);
   const [done] = useState(lessonsDone);
   const [who] = useState(rememberedTaker);
   const [view, setView] = useState<View>(locked ? "parent" : "list");
@@ -36,7 +36,7 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
   const [payMode, setPayMode] = useState<string>("");
   const [emailed, setEmailed] = useState(false);
   const [access, setAccess] = useState<"checking" | "yes" | "no">(() => (savedToken() ? "checking" : "no"));
-  const base = { variant, price, was: WAS_PRICE, currency: "INR", after: after ?? null };
+  const base = { variant, price, was, currency: "INR", after: after ?? null };
   const label = rupees(price);
   const open = access === "yes";
   const next = [...FREE, ...(open ? PAID : [])].find((n) => !done.includes(n));
@@ -104,8 +104,8 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
         {locked && <p className="mt-2 text-base text-[var(--lb-muted)]">Lesson {locked} is part of the full program.</p>}
         <SoFar />
         <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-4xl font-extrabold">
-          <Was className="text-2xl" /> {label}
-          <span className="rounded-full bg-[var(--lb-teal-soft)] px-3 py-1 text-sm font-extrabold text-[var(--lb-teal-dark)]">Launch price</span>
+          <Was amount={was} className="text-2xl" /> {label}
+          {was && <span className="rounded-full bg-[var(--lb-teal-soft)] px-3 py-1 text-sm font-extrabold text-[var(--lb-teal-dark)]">Launch price</span>}
         </p>
         <p className="text-base text-[var(--lb-muted)]">One payment for lessons 4–10. No subscription.</p>
         <div className="mt-4">
@@ -165,9 +165,9 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
       : next ? (
         <div className="space-y-2">
           <Btn onClick={() => start(next, "course")}>Start lesson {next}: {lessons[next].title}</Btn>
-          <Btn kind="ghost" onClick={() => unlock("button")}>Unlock lessons 4–10: <Was /> {label}</Btn>
+          <Btn kind="ghost" onClick={() => unlock("button")}>Unlock lessons 4–10: <Was amount={was} /> {label}</Btn>
         </div>
-      ) : <Btn onClick={() => unlock("button")}>Unlock lessons 4–10: <Was onDark /> {label}</Btn>
+      ) : <Btn onClick={() => unlock("button")}>Unlock lessons 4–10: <Was amount={was} onDark /> {label}</Btn>
     }>
       <p className="text-sm font-black tracking-[0.12em] text-[var(--lb-teal-dark)]">FRACTIONS · CLASS {who.grade ?? "6–7"}</p>
       <h1 className="mt-1 text-2xl font-extrabold">{after ? `Lesson ${after} done!` : "Your fractions course"}</h1>
@@ -210,16 +210,17 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
           </li>
         ))}
       </ol>
-      {!open && <p className="mt-5 text-center text-base text-[var(--lb-muted)]">Lessons 4–10: <Was /> <b className="text-[var(--lb-ink,inherit)]">{label}</b>, one payment</p>}
+      {!open && <p className="mt-5 text-center text-base text-[var(--lb-muted)]">Lessons 4–10: <Was amount={was} /> <b className="text-[var(--lb-ink,inherit)]">{label}</b>, one payment</p>}
     </Page>
   );
 }
 
-/** The earlier price, crossed out. */
-function Was({ className = "", onDark }: { className?: string; onDark?: boolean }) {
+/** The regular price, crossed out, for people in the promo. */
+function Was({ amount, className = "", onDark }: { amount: number | null; className?: string; onDark?: boolean }) {
+  if (!amount) return null;
   return (
     <s className={`font-semibold ${onDark ? "opacity-80" : "text-[var(--lb-muted)]"} ${className}`}>
-      <span className="sr-only">Earlier price </span>{rupees(WAS_PRICE)}
+      <span className="sr-only">Regular price </span>{rupees(amount)}
     </s>
   );
 }

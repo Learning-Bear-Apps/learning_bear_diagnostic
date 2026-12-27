@@ -278,6 +278,8 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - **25 Dec, later the same day: ₹99 is now a promo and ₹999 the regular price** (Siva's ask). Labels `ad-*`, `video` and `messenger` see ₹999 crossed out and ₹99; anyone else pays ₹999 and learningbear.app says ₹999. `ad-l-99` visitors see no difference. `lb_v` is now also saved when someone lands straight on a lesson.
 
+- **27 Dec: text under the Pay button now prepares parents for Instagram's "You're leaving our app" warning and for the payee name (N Siva Prasad).** One `ad-l-99` parent who had finished all three lessons started a ₹99 UPI payment on 26 Dec 17:31 and it timed out. Siva then paid ₹99 from Instagram's browser on Android (`test-promo`) and it worked end to end, so paying from the ad isn't blocked in general. That payment is a test, not a sale.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

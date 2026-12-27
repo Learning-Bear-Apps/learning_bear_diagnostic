@@ -112,7 +112,7 @@ export function Course({ after, variant, locked, onUnlocked }: { after?: number;
           {payState === "failed" && <p className="mb-2 text-center text-sm font-semibold text-red-600">The payment didn&apos;t go through, and you weren&apos;t charged. Please try again.</p>}
           <Btn disabled={payState === "opening"} onClick={pay}>{payState === "opening" ? "Opening secure payment…" : `Pay ${label}`}</Btn>
           <p className="mt-3 text-center text-sm text-[var(--lb-muted)]">
-            {payState === "opening" ? "This can take a few seconds." : "Next: enter your mobile number, then pay by UPI. Payments are handled by Razorpay."}
+            {payState === "opening" ? "This can take a few seconds." : <>Next: enter your mobile number and choose your UPI app. If Instagram or Facebook asks, tap <b>Continue</b>. The payment may show the name <b>N Siva Prasad</b>, the founder of Learning Bear. Payments are handled by Razorpay.</>}
           </p>
         </div>
         <ul className="mt-6 space-y-3 text-lg">

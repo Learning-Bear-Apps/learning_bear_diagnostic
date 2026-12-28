@@ -280,6 +280,8 @@ clearly ahead, a price that kills clicks), not small ones.
 
 - **27 Dec: text under the Pay button now prepares parents for Instagram's "You're leaving our app" warning and for the payee name (N Siva Prasad).** One `ad-l-99` parent who had finished all three lessons started a ₹99 UPI payment on 26 Dec 17:31 and it timed out. Siva then paid ₹99 from Instagram's browser on Android (`test-promo`) and it worked end to end, so paying from the ad isn't blocked in general. That payment is a test, not a sale.
 
+- **28 Dec 11:12 IST: ₹99 campaign paused early** (Siva's call; it was due to end 29 Dec 23:00). At 11:10: ₹3,769 spent, 1,794 clicks at ₹2.10; new visitors 1,180 landed, 194 finished the check, 59 started a lesson, 21 finished one, 5 finished all three, 7 tapped Unlock, 3 tapped Pay, 0 paid. Pay taps per visitor were about the same as at ₹499–1,499, so price isn't the main block. Lesson 1: 19 of 52 finished. Across both ads, 5 of the 13 people who finished all three free lessons tapped Pay. No more price tests; next is watching children do lesson 1 and talking to parents.
+
 ## Still open
 
 - Vercel Pro before treating this as commercial traffic (deferred until the work is commercial).

@@ -48,6 +48,7 @@ export type FunnelEvent =
   | "access_opened"
   | "access_email_saved"
   | "lesson_locked"
+  | "proof_step"
   | "client_error";
 
 declare global {

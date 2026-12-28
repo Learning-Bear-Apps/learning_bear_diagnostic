@@ -4,10 +4,11 @@ import { useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { track, watchErrors } from "@/lib/track";
 import { Figure, T_START, angleAtT, placeT } from "./Figure";
-import { FACTS, HINTS, MOVE, TOOLS, afterLine, endingFor, neededLines, nextFact, tryMove, whyNot, type FactId, type ToolId } from "./tangents";
+import { useNarrator, type Narrator } from "./narrate";
+import { FACTS, MOVE, RESULT, SAY, SHOW, TELL, TOOLS, afterLine, endingBeats, endingFor, endingHint, neededLines, nextFact, placeMarks, tryMove, whyNot, type Beat, type FactId, type Mark, type ToolId } from "./tangents";
 
 type Stage = "play" | "prove" | "read" | "write" | "alone" | "answer" | "end";
-type Note = { tone: "good" | "bad" | "hint" | "info"; text: string };
+type Note = { tone: "good" | "bad" | "hint" | "info"; text: string; again?: Beat[] };
 type Log = (action: string, props?: Record<string, unknown>) => void;
 
 const SELF = [
@@ -25,6 +26,7 @@ export function CircleProof() {
   const [T, setT] = useState(T_START);
   const [proof, setProof] = useState<{ facts: FactId[]; end: string[] }>({ facts: [], end: [] });
   const began = useRef(0);
+  const voice = useNarrator();
 
   const log: Log = (action, props = {}) =>
     track("proof_step", { variant, proof: "tangents-1", action, ms: began.current ? Date.now() - began.current : 0, ...props });
@@ -35,12 +37,23 @@ export function CircleProof() {
     return watchErrors(() => "proof");
   }, [variant]);
 
-  const go = (next: Stage) => { log(`stage_${next}`); setStage(next); window.scrollTo(0, 0); };
+  const go = (next: Stage) => {
+    log(`stage_${next}`);
+    setStage(next);
+    window.scrollTo(0, 0);
+    const line = { prove: SAY.intro, read: SAY.read, write: SAY.write, alone: SAY.alone }[next as string];
+    void voice.tell(line ? [{ say: line, show: next === "prove" ? ["∠PTQ", "∠OPQ"] : undefined }] : []);
+  };
 
-  if (stage === "play") return <Play T={T} setT={setT} log={log} onDone={() => go("prove")} />;
-  if (stage === "prove") return <Prove T={T} setT={setT} log={log} onDone={(facts, end) => { setProof({ facts, end }); go("read"); }} />;
-  if (stage === "read" || stage === "write") return <Write key={stage} T={T} proof={proof} hidden={stage === "write"} log={log} onHide={() => go("write")} onDone={() => go("alone")} />;
-  return <Alone stage={stage} log={log} go={go} />;
+  return (
+    <div onPointerUpCapture={voice.unlock} onClickCapture={voice.unlock}>
+      <button onClick={() => log("voice", { result: voice.toggle() ? "off" : "on" })} aria-label={voice.muted ? "Turn the voice on" : "Turn the voice off"} className="fixed top-2 right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[var(--lb-border)] bg-white text-lg">{voice.muted ? "🔇" : "🔊"}</button>
+      {stage === "play" ? <Play T={T} setT={setT} log={log} voice={voice} onDone={() => go("prove")} />
+        : stage === "prove" ? <Prove T={T} setT={setT} log={log} voice={voice} onDone={(facts, end) => { setProof({ facts, end }); go("read"); }} />
+        : stage === "read" || stage === "write" ? <Write key={stage} T={T} proof={proof} hidden={stage === "write"} log={log} onHide={() => go("write")} onDone={() => go("alone")} />
+        : <Alone stage={stage} log={log} go={go} />}
+    </div>
+  );
 }
 
 /* ---------- 1. Drag and notice ---------- */
@@ -51,7 +64,7 @@ const GUESSES = [
   { id: "ninety", label: "They always add up to 90°" },
 ];
 
-function Play({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T_START) => void; log: Log; onDone: () => void }) {
+function Play({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: typeof T_START) => void; log: Log; voice: Narrator; onDone: () => void }) {
   const [range, setRange] = useState(() => ({ lo: angleAtT(T_START), hi: angleAtT(T_START) }));
   const [guess, setGuess] = useState<string | null>(null);
   const half = Math.round(angleAtT(T) / 2);
@@ -62,20 +75,30 @@ function Play({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T_
     setT(p);
     setRange((r) => ({ lo: Math.min(r.lo, a), hi: Math.max(r.hi, a) }));
   };
-  const pick = (id: string) => { log("guess", { guess: id }); setGuess(id); };
+  const pick = (id: string) => {
+    log("guess", { guess: id });
+    setGuess(id);
+    void voice.tell([{ say: id === "double" ? SAY.right : SAY.check, show: ["∠PTQ", "∠OPQ"] }]);
+  };
+  const asked = useRef(false);
+  const ask = () => {
+    if (asked.current) return;
+    asked.current = true;
+    void voice.tell([{ say: SAY.notice, show: ["∠PTQ", "∠OPQ"] }]);
+  };
 
   return (
     <Page>
       <Kicker>Circles · Class 10</Kicker>
-      <h1 className="mt-1 text-2xl font-extrabold">Drag T. Watch the two angles.</h1>
+      <h1 className="mt-1 pr-8 text-2xl font-extrabold">Drag T. Watch the two angles.</h1>
       <p className="mt-1 text-[var(--lb-muted)]">TP and TQ are tangents. O is the centre.</p>
-      <Figure T={T} onMove={move} have={new Set()} pulse={!moved} className="mt-2 w-full" />
+      <div onPointerUp={() => { if (moved) ask(); }}><Figure T={T} onMove={move} have={new Set()} pulse={!moved} look={voice.look} className="mt-2 w-full" /></div>
       <div className="grid grid-cols-2 gap-3 text-center">
         <Reading color="#ffb020" name="∠PTQ" value={half * 2} />
         <Reading color="#3178d6" name="∠OPQ" value={half} />
       </div>
       {!moved ? (
-        <button onClick={() => { log("moved_for_me"); move(placeT({ x: 212, y: 60 })); }} className="mt-5 self-center p-2 font-bold text-[var(--lb-teal-dark)] underline underline-offset-4">Can&apos;t drag? Move T for me</button>
+        <button onClick={() => { log("moved_for_me"); move(placeT({ x: 212, y: 60 })); ask(); }} className="mt-5 self-center p-2 font-bold text-[var(--lb-teal-dark)] underline underline-offset-4">Can&apos;t drag? Move T for me</button>
       ) : (
         <div className="lb-fade mt-5">
           <h2 className="text-lg font-extrabold">What do you notice?</h2>
@@ -86,7 +109,7 @@ function Play({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T_
           </div>
           {guess && !right && <NoteBox note={{ tone: "bad", text: `Check the numbers: ${half * 2}° and ${half}°. Drag T somewhere else and look again.` }} />}
           {right && <>
-            <NoteBox note={{ tone: "good", text: "It's true everywhere you tried. But the examiner will ask: why must it always be true?" }} />
+            <NoteBox note={{ tone: "good", text: SAY.right }} />
             <Main onClick={onDone}>Prove it</Main>
           </>}
         </div>
@@ -106,10 +129,10 @@ function Reading({ color, name, value }: { color: string; name: string; value: n
 
 /* ---------- 2. Choose the next step ---------- */
 
-function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T_START) => void; log: Log; onDone: (facts: FactId[], end: string[]) => void }) {
+function Prove({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: typeof T_START) => void; log: Log; voice: Narrator; onDone: (facts: FactId[], end: string[]) => void }) {
   const [order, setOrder] = useState<FactId[]>([]);
   const [tool, setTool] = useState<ToolId | null>(null);
-  const [note, setNote] = useState<Note>({ tone: "info", text: "Link the orange angle to the blue one. Pick a tool to start: there's more than one good way." });
+  const [note, setNote] = useState<Note>({ tone: "info", text: SAY.intro });
   const [hint, setHint] = useState(0);
   const [misses, setMisses] = useState(0);
   const [done, setDone] = useState(false);
@@ -119,6 +142,14 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
   const ending = endingFor(have);
   const next = nextFact(have);
   const number = (id: FactId) => order.indexOf(id) + 1;
+  const { ready } = voice;
+  const answer = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => { if (next) ready([...SHOW[next], { say: TELL[next] }]); }, [next, ready]);
+  useEffect(() => { if (misses > 1) answer.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [misses]);
+
+  /** Show a message, say it, and blink what it's about. */
+  const tell = (tone: Note["tone"], text: string, show?: Mark[]) => { setNote({ tone, text }); void voice.tell([{ say: text, show }]); };
 
   useEffect(() => {
     const el = list.current;
@@ -130,7 +161,11 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
     setOrder([...order, id]);
     setHint(0);
     setTool(null);
-    setNote({ tone: "good", text: endingFor(now) ? "Yes! That's everything you need. One last step." : afterLine(id, now) });
+    const end = endingFor(now);
+    if (!end) { tell("good", afterLine(id, now), RESULT[id]); return; }
+    const beats = endingBeats(end);
+    setNote({ tone: "good", text: SAY.enough });
+    void voice.tell(beats, true);
   };
 
   const use = (place: string) => {
@@ -138,7 +173,7 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
     const r = tryMove(have, current.id, place);
     log("move", { tool: current.id, place, result: r.ok ? r.add : r.kind, lines: order.length });
     if (r.ok) addLine(r.add);
-    else setNote({ tone: "bad", text: r.say });
+    else tell("bad", r.say, placeMarks(current.id, place));
   };
 
   // The last step: which line can replace the angle we don't want?
@@ -146,31 +181,42 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
     if (!ending) return;
     const right = id === ending.from;
     log("finish", { into: ending.into, from: id, result: right ? "done" : "wrong" });
-    if (!right) { setMisses(misses + 1); setNote({ tone: "bad", text: whyNot(ending, id) }); return; }
+    if (!right) { setMisses(misses + 1); tell("bad", whyNot(ending, id), [ending.swap as Mark, ending.want as Mark]); return; }
     setDone(true);
-    setNote({ tone: "good", text: "Proved! It's true wherever T is." });
+    tell("good", SAY.proved, ["∠PTQ", "∠OPQ"]);
   };
 
+  // Hints: 1 shows why on the picture, 2 names the move, 3 does it.
   const showHint = () => {
+    if (ending) {
+      log("hint", { level: 1, lines: order.length, next: "finish" });
+      setMisses(2);
+      const b = endingHint(ending);
+      setNote({ tone: "hint", text: b.say, again: [b] });
+      void voice.tell([b], true);
+      return;
+    }
     if (!next) return;
     log("hint", { level: hint + 1, lines: order.length, next });
-    if (hint > 2) { addLine(next); return; }
+    if (hint > 1) { addLine(next); return; }
+    const beats: Beat[] = hint === 0 ? SHOW[next] : [{ say: TELL[next], show: [...new Set(SHOW[next].flatMap((b) => b.show ?? []))] }];
     setTool(null);
-    setNote({ tone: "hint", text: HINTS[next][hint] });
+    setNote({ tone: "hint", text: beats.map((b) => b.say).join(" "), again: beats });
+    void voice.tell(beats, true);
     setHint(hint + 1);
   };
 
   return (
     <main className="mx-auto flex h-dvh max-w-xl flex-col px-4 pt-3">
       <p className="text-center text-lg font-extrabold">Prove: <span className="text-[#a86400]"><Geo t="∠PTQ" /></span> = 2<span className="text-[#235fae]"><Geo t="∠OPQ" /></span></p>
-      <Figure T={T} onMove={setT} have={have} className="h-[30dvh] w-full flex-none" />
+      <Figure T={T} onMove={setT} have={have} look={voice.look} className="h-[30dvh] w-full flex-none" />
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-white px-3 py-2 shadow-[0_2px_0_var(--lb-border)]" aria-label="Your proof so far">
         {order.length === 0 && <p className="py-2 text-center text-[var(--lb-muted)]">Your proof will build up here.</p>}
         {order.map((id, i) => {
           const body = <><span className="block font-bold">{i + 1}. <Geo t={FACTS[id].line} /></span><span className="block text-sm text-[var(--lb-muted)]"><Geo t={FACTS[id].why} /></span></>;
           if (!ending || done) return <div key={id} className="lb-fade px-1 py-1.5">{body}</div>;
           const show = misses > 1 && id === ending.from;
-          return <button key={id} onClick={() => swapIn(id)} className={`my-1 block w-full rounded-xl border-2 px-3 py-1.5 text-left active:bg-[var(--lb-teal-soft)] ${show ? "border-[var(--lb-teal-dark)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)]"}`}>{body}</button>;
+          return <button key={id} ref={id === ending.from ? answer : undefined} onClick={() => swapIn(id)} className={`my-1 block w-full rounded-xl border-2 px-3 py-1.5 text-left active:bg-[var(--lb-teal-soft)] ${show ? "border-[var(--lb-teal-dark)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)]"}`}>{body}</button>;
         })}
         {ending && done && (
           <div className="lb-fade mt-1 rounded-xl bg-[var(--lb-good-bg)] px-3 py-2 font-bold">
@@ -180,10 +226,13 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
         )}
       </div>
       <div className="flex-none pb-4">
-        <NoteBox note={note} />
+        <NoteBox note={note} onAgain={note.again && (() => void voice.tell(note.again!, true))} />
         {ending && done ? <Main onClick={() => onDone(neededLines(order, ending), ending.lines)}>See the full proof</Main> : ending ? (
           <div className="lb-fade mt-2 rounded-xl border-2 border-[var(--lb-teal-dark)] bg-white px-3 py-2">
-            <p className="font-extrabold">Line {number(ending.into)}: <Geo t={FACTS[ending.into].line} /></p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-extrabold">Line {number(ending.into)}: <Geo t={FACTS[ending.into].line} /></p>
+              {misses < 2 && <HintBtn onClick={showHint}>Hint</HintBtn>}
+            </div>
             <p className="mt-1"><Geo t={`The answer can't have ${ending.swap} in it. `} /><b><Geo t={`Tap the line above that lets you swap ${ending.swap} for ${ending.want}.`} /></b></p>
           </div>
         ) : current ? (
@@ -194,7 +243,7 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
               {current.places.map((p) => {
                 const r = tryMove(have, current.id, p.id);
                 const got = !r.ok && r.kind === "again";
-                return <ToolBtn key={p.id} disabled={got} glow={hint > 2 && !!next && MOVE[next].tool === current.id && MOVE[next].place === p.id} onClick={() => use(p.id)}><Geo t={p.name} />{got && " ✓"}</ToolBtn>;
+                return <ToolBtn key={p.id} disabled={got} glow={hint > 1 && !!next && MOVE[next].tool === current.id && MOVE[next].place === p.id} onClick={() => use(p.id)}><Geo t={p.name} />{got && " ✓"}</ToolBtn>;
               })}
             </div>
           </div>
@@ -202,7 +251,7 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
           <div className="mt-2">
             <div className="mb-2 flex items-center justify-between">
               <p className="font-extrabold">Your next step?</p>
-              <button onClick={showHint} className="rounded-full border-2 border-[var(--lb-border)] bg-white px-4 py-1 font-bold text-[var(--lb-teal-dark)]">{hint > 2 ? "Do this step for me" : hint ? "Another hint" : "Hint"}</button>
+              <HintBtn onClick={showHint}>{hint > 1 ? "Do this step for me" : hint ? "Another hint" : "Hint"}</HintBtn>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {TOOLS.map((t, i) => <ToolBtn key={t.id} wide={i === TOOLS.length - 1} glow={hint > 1 && !!next && MOVE[next].tool === t.id} onClick={() => { log("tool", { tool: t.id }); setTool(t.id); }}>{t.name}</ToolBtn>)}
@@ -212,6 +261,10 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
       </div>
     </main>
   );
+}
+
+function HintBtn({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+  return <button onClick={onClick} className="flex-none rounded-full border-2 border-[var(--lb-border)] bg-white px-4 py-1 font-bold text-[var(--lb-teal-dark)]">{children}</button>;
 }
 
 function PanelHead({ title, onBack }: { title: string; onBack: () => void }) {
@@ -314,7 +367,7 @@ function Main({ children, onClick, kind = "primary" }: { children: React.ReactNo
 }
 
 function ToolBtn({ children, onClick, disabled, glow, wide }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; glow?: boolean; wide?: boolean }) {
-  return <button onClick={onClick} disabled={disabled} className={`min-h-12 rounded-xl border-2 px-2 py-1.5 text-[15px] leading-tight font-bold active:bg-[var(--lb-teal-soft)] disabled:opacity-50 ${wide ? "col-span-2" : ""} ${glow ? "border-[var(--lb-teal-dark)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)] bg-white"}`}>{children}</button>;
+  return <button onClick={onClick} disabled={disabled} className={`min-h-12 rounded-xl border-2 px-2 py-1.5 text-[15px] [@media(max-height:680px)]:min-h-11 [@media(max-height:680px)]:py-0.5 [@media(max-height:680px)]:text-sm leading-tight font-bold active:bg-[var(--lb-teal-soft)] disabled:opacity-50 ${wide ? "col-span-2" : ""} ${glow ? "border-[var(--lb-teal-dark)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)] bg-white"}`}>{children}</button>;
 }
 
 function Choice({ children, onClick, disabled, state }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; state?: "good" | "bad" }) {
@@ -322,7 +375,12 @@ function Choice({ children, onClick, disabled, state }: { children: React.ReactN
   return <button onClick={onClick} disabled={disabled} className={`block w-full rounded-2xl border-2 px-4 py-3 text-left text-lg font-bold ${look}`}>{children}</button>;
 }
 
-function NoteBox({ note }: { note: Note }) {
+function NoteBox({ note, onAgain }: { note: Note; onAgain?: () => void }) {
   const look = { good: "bg-[var(--lb-good-bg)]", bad: "bg-[var(--lb-bad-bg)]", hint: "bg-[var(--lb-warn-bg)]", info: "bg-[var(--lb-teal-soft)]" }[note.tone];
-  return <p key={note.text} role="status" className={`lb-fade mt-2 rounded-xl px-3 py-2 leading-snug ${look}`}><Geo t={note.text} /></p>;
+  return (
+    <div key={note.text} className={`lb-fade mt-2 flex items-center gap-2 rounded-xl px-3 py-2 leading-snug [@media(max-height:680px)]:py-1.5 [@media(max-height:680px)]:text-sm ${look}`}>
+      <p role="status" className="flex-1"><Geo t={note.text} /></p>
+      {onAgain && <button onClick={onAgain} className="flex-none rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[var(--lb-teal-dark)]">▶ Again</button>}
+    </div>
+  );
 }

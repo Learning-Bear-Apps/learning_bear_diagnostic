@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import type { FactId } from "./tangents";
+import type { FactId, Mark } from "./tangents";
 
 type Pt = { x: number; y: number };
 
@@ -42,18 +42,37 @@ function square(v: Pt, a: Pt, b: Pt, s = 11) {
 }
 
 /** Small strokes across the middle of a line: equal lengths get the same number. */
-function Ticks({ a, b, n }: { a: Pt; b: Pt; n: 1 | 2 }) {
+function Ticks({ a, b, n, big }: { a: Pt; b: Pt; n: 1 | 2; big?: boolean }) {
   const t = dir(a, b), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  return (n === 1 ? [0] : [-3, 3]).map((o) => {
-    const c = at(mid, t, o), p = at(c, t + Math.PI / 2, 6), q = at(c, t - Math.PI / 2, 6);
-    return <line key={o} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="var(--lb-fg)" strokeWidth="2.2" className="lb-fade" />;
+  return (n === 1 ? [0] : big ? [-4, 4] : [-3, 3]).map((o) => {
+    const c = at(mid, t, o), p = at(c, t + Math.PI / 2, big ? 11 : 6), q = at(c, t - Math.PI / 2, big ? 11 : 6);
+    return <line key={o} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="var(--lb-fg)" strokeWidth={big ? 4 : 2.2} strokeLinecap="round" className={big ? "" : "lb-fade"} />;
   });
 }
 
 const tri = (...p: Pt[]) => p.map(({ x, y }) => `${x},${y}`).join(" ");
 
-export function Figure({ T, onMove, have, pulse, bisector, className = "" }: {
-  T: Pt; onMove?: (p: Pt) => void; have: ReadonlySet<FactId>; pulse?: boolean; bisector?: boolean; className?: string;
+const ORANGE = "#ff9d00", BLUE = "#1f66d0", PINK = "#d6247f";
+
+/** What the voice is talking about, blinking. The two angles keep their own colours. */
+function Blink({ marks, T, P, Q }: { marks: Mark[]; T: Pt; P: Pt; Q: Pt }) {
+  const at: Record<string, Pt> = { O, P, Q, T };
+  return <g className="lb-blink" pointerEvents="none">{marks.map((m) => {
+    if (m === "=T" || m === "=O") {
+      const v = m === "=T" ? T : O, n = m === "=T" ? 1 : 2;
+      return <g key={m}><Ticks a={v} b={P} n={n} big /><Ticks a={v} b={Q} n={n} big /></g>;
+    }
+    const [a, b, c, d] = m.replace(/[∠△]/, "").split("").map((l) => at[l]);
+    if (!c) return <line key={m} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={PINK} strokeWidth="6" strokeLinecap="round" />;
+    if (!m.startsWith("∠")) return <polygon key={m} points={tri(...[a, b, c, d].filter(Boolean))} fill={PINK} fillOpacity=".14" stroke={PINK} strokeWidth="5" strokeLinejoin="round" />;
+    if (m === "∠OPT" || m === "∠OQT") return <path key={m} d={`M${b.x} ${b.y}L${square(b, a, c, 20).slice(1)}Z`} fill={PINK} fillOpacity=".45" stroke={PINK} strokeWidth="3" strokeLinejoin="round" />;
+    const colour = m === "∠PTQ" ? ORANGE : m === "∠OPQ" || m === "∠OQP" ? BLUE : PINK;
+    return <path key={m} d={arc(b, a, c, m === "∠PTQ" ? 50 : 32, true)} fill={colour} fillOpacity=".8" stroke={colour} strokeWidth="3" strokeLinejoin="round" />;
+  })}</g>;
+}
+
+export function Figure({ T, onMove, have, pulse, bisector, look = [], className = "" }: {
+  T: Pt; onMove?: (p: Pt) => void; have: ReadonlySet<FactId>; pulse?: boolean; bisector?: boolean; look?: Mark[]; className?: string;
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
@@ -98,6 +117,7 @@ export function Figure({ T, onMove, have, pulse, bisector, className = "" }: {
         {have.has("i1") && <><path d={arc(P, T, Q, 22)} className="lb-fade" /><path d={arc(Q, T, P, 22)} className="lb-fade" /></>}
         {have.has("i2") && [16, 20].map((r) => <path key={r} d={arc(P, O, Q, r) + arc(Q, O, P, r)} className="lb-fade" />)}
       </g>
+      {look.length > 0 && <Blink key={look.join()} marks={look} T={T} P={P} Q={Q} />}
       {[O, P, Q].map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="3.6" fill="var(--lb-fg)" />)}
       <g fontSize="17" fontWeight="800" fill="var(--lb-fg)" textAnchor="middle" dominantBaseline="central">
         <text x={O.x - 14} y={O.y}>O</text>

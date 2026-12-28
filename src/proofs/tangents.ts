@@ -124,17 +124,70 @@ export function nextFact(have: ReadonlySet<FactId>): FactId | null {
   return (two.length < one.length ? two : one)[0];
 }
 
-/** Three hints for each line: a question, then the tool, then the whole move. */
-export const HINTS: Record<FactId, [string, string, string]> = {
-  a: ["Look at T. What kind of lines leave it?", "Two tangents from the same point. Try “Equal tangents”.", "Use “Equal tangents” on TP and TQ."],
-  i1: ["You know TP = TQ. What kind of triangle does that make?", "Try “Equal sides, equal angles”.", "Use “Equal sides, equal angles” in △TPQ."],
-  s1: ["Two angles of △TPQ are equal. Can you write them using ∠PTQ?", "Try “Angles add up”.", "Use “Angles add up” in △TPQ."],
-  p: ["You need the angle where the circle and the tangent meet. What's special there?", "Try “Radius meets tangent at 90°”.", "Use “Radius meets tangent at 90°” at ∠OPT."],
-  d: ["Look at P. PQ cuts a 90° angle into two parts. Which ones?", "Try “Split an angle”.", "Use “Split an angle” on ∠OPT."],
-  i2: ["OP and OQ are both radii. What does that tell you about △OPQ?", "Try “Equal sides, equal angles”.", "Use “Equal sides, equal angles” in △OPQ."],
-  s2: ["Two angles of △OPQ are equal. What's left for ∠POQ?", "Try “Angles add up”.", "Use “Angles add up” in △OPQ."],
-  q: ["You know the angle at P. Is Q any different?", "Try “Radius meets tangent at 90°” again.", "Use “Radius meets tangent at 90°” at ∠OQT."],
-  k: ["You know two angles of the four-sided shape OPTQ. What about the other two?", "Try “Angles add up”.", "Use “Angles add up” in OPTQ."],
+/** Something on the picture that can blink: a side, an angle, a right angle, equal marks, or a shape. */
+export type Mark = "TP" | "TQ" | "OP" | "OQ" | "PQ" | "=T" | "=O" | "∠PTQ" | "∠OPQ" | "∠OQP" | "∠TPQ" | "∠TQP" | "∠POQ" | "∠OPT" | "∠OQT" | "△TPQ" | "△OPQ" | "△OPT" | "OPTQ";
+/** One thing said, and what blinks while it's said. */
+export interface Beat { say: string; show?: Mark[] }
+
+/** First hint: show why the next line is true, on the picture. Choosing the tool is left to the student. */
+export const SHOW: Record<FactId, [Beat, Beat]> = {
+  a: [{ say: "TP and TQ both start at T, and both just touch the circle.", show: ["TP", "TQ"] }, { say: "Tangents from the same point are equal.", show: ["TP", "TQ", "=T"] }],
+  i1: [{ say: "TP and TQ are equal.", show: ["TP", "TQ", "=T"] }, { say: "So the two angles opposite them are equal too.", show: ["∠TPQ", "∠TQP"] }],
+  s1: [{ say: "These two angles are equal.", show: ["∠TPQ", "∠TQP"] }, { say: "Together with the orange angle, they add up to 180°.", show: ["△TPQ", "∠PTQ"] }],
+  p: [{ say: "OP is a radius, and TP is a tangent.", show: ["OP", "TP"] }, { say: "They always meet at 90°.", show: ["∠OPT"] }],
+  d: [{ say: "This whole angle at P is 90°.", show: ["∠OPT"] }, { say: "The line PQ cuts it into two parts: the blue angle, and ∠TPQ.", show: ["PQ", "∠OPQ", "∠TPQ"] }],
+  i2: [{ say: "OP and OQ are both radii, so they're equal.", show: ["OP", "OQ", "=O"] }, { say: "So the two angles opposite them are equal too.", show: ["∠OPQ", "∠OQP"] }],
+  s2: [{ say: "These two angles are equal.", show: ["∠OPQ", "∠OQP"] }, { say: "Together with ∠POQ, they add up to 180°.", show: ["△OPQ", "∠POQ"] }],
+  q: [{ say: "OQ is a radius, and TQ is a tangent.", show: ["OQ", "TQ"] }, { say: "They meet at 90° too, just like at P.", show: ["∠OQT"] }],
+  k: [{ say: "OPTQ has four sides, so its angles add up to 360°.", show: ["OPTQ"] }, { say: "The ones at P and Q are 90° each, so the other two add up to 180°.", show: ["∠OPT", "∠OQT", "∠POQ", "∠PTQ"] }],
+};
+
+/** Second hint: the whole move. */
+export const TELL: Record<FactId, string> = {
+  a: "Use “Equal tangents” on TP and TQ.",
+  i1: "Use “Equal sides, equal angles” in △TPQ.",
+  s1: "Use “Angles add up” in △TPQ.",
+  p: "Use “Radius meets tangent at 90°” at ∠OPT.",
+  d: "Use “Split an angle” on ∠OPT.",
+  i2: "Use “Equal sides, equal angles” in △OPQ.",
+  s2: "Use “Angles add up” in △OPQ.",
+  q: "Use “Radius meets tangent at 90°” at ∠OQT.",
+  k: "Use “Angles add up” in OPTQ.",
+};
+
+/** What a proved line is about, to blink when it's added. */
+export const RESULT: Record<FactId, Mark[]> = {
+  a: ["TP", "TQ", "=T"], i1: ["∠TPQ", "∠TQP"], s1: ["∠TPQ", "∠PTQ"], p: ["∠OPT"], q: ["∠OQT"],
+  d: ["∠OPQ", "∠TPQ"], i2: ["OP", "OQ", "=O", "∠OPQ", "∠OQP"], s2: ["∠POQ", "∠OPQ"], k: ["∠POQ", "∠PTQ"],
+};
+
+/** The place a move was tried, so a wrong move can be seen too. */
+export function placeMarks(tool: ToolId, place: string): Mark[] {
+  if (tool === "tangents") return place.split("-") as Mark[];
+  if (place === "OPTQ") return ["OPTQ"];
+  return [`${tool === "radius" || tool === "split" ? "∠" : "△"}${place}` as Mark];
+}
+
+const colour = (angle: string) => (angle === "∠OPQ" ? "the blue angle" : "the orange angle");
+/** The last step, said and shown. */
+export const endingBeats = (e: Ending): Beat[] => [
+  { say: SAY.enough },
+  { say: `This line still has ${e.swap} in it.`, show: [e.swap as Mark] },
+  { say: `Tap the line that lets you swap ${e.swap} for ${colour(e.want)}.`, show: [e.swap as Mark, e.want as Mark] },
+];
+export const endingHint = (e: Ending): Beat => ({ say: `This line tells you what ${e.swap} is, using ${colour(e.want)}. Tap it.`, show: [e.swap as Mark, e.want as Mark] });
+
+/** Everything else the page says. */
+export const SAY = {
+  notice: "What do you notice about the two angles?",
+  check: "Check the numbers. Drag T somewhere else and look again.",
+  right: "It's true everywhere you tried. But the examiner will ask: why must it always be true?",
+  intro: "Link the orange angle to the blue one. Pick a tool to start, or tap Hint and I'll show you on the picture.",
+  enough: "Yes! That's everything you need. One last step.",
+  proved: "Proved! The orange angle is double the blue one, wherever T is.",
+  read: "This is how to write it in the exam. Read it once, then hide it.",
+  write: "Now write the whole proof in your notebook.",
+  alone: "Here's a new one. Do it on paper, on your own.",
 };
 
 /** The move that proves each line, so a hint can point at it, or do it. */

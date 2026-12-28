@@ -8,7 +8,7 @@ import { useNarrator, type Narrator } from "./narrate";
 import { FACTS, MOVE, RESULT, SAY, SHOW, TELL, TOOLS, afterLine, endingBeats, endingFor, endingHint, neededLines, nextFact, placeMarks, tryMove, whyNot, type Beat, type FactId, type Mark, type ToolId } from "./tangents";
 
 type Stage = "play" | "prove" | "read" | "write" | "alone" | "answer" | "end";
-type Note = { tone: "good" | "bad" | "hint" | "info"; text: string; again?: Beat[] };
+type Note = { tone: "good" | "bad" | "hint" | "info"; text: string; again: Beat[] };
 type Log = (action: string, props?: Record<string, unknown>) => void;
 
 const SELF = [
@@ -64,6 +64,9 @@ const GUESSES = [
   { id: "ninety", label: "They always add up to 90°" },
 ];
 
+/** A line about the two angles, with both blinking. */
+const said = (say: string): Beat[] => [{ say, show: ["∠PTQ", "∠OPQ"] }];
+
 function Play({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: typeof T_START) => void; log: Log; voice: Narrator; onDone: () => void }) {
   const [range, setRange] = useState(() => ({ lo: angleAtT(T_START), hi: angleAtT(T_START) }));
   const [guess, setGuess] = useState<string | null>(null);
@@ -78,13 +81,13 @@ function Play({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: ty
   const pick = (id: string) => {
     log("guess", { guess: id });
     setGuess(id);
-    void voice.tell([{ say: id === "double" ? SAY.right : SAY.check, show: ["∠PTQ", "∠OPQ"] }]);
+    void voice.tell(said(id === "double" ? SAY.right : SAY.check));
   };
   const asked = useRef(false);
   const ask = () => {
     if (asked.current) return;
     asked.current = true;
-    void voice.tell([{ say: SAY.notice, show: ["∠PTQ", "∠OPQ"] }]);
+    void voice.tell(said(SAY.notice));
   };
 
   return (
@@ -107,9 +110,9 @@ function Play({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: ty
               <Choice key={g.id} disabled={right} state={guess === g.id ? (right ? "good" : "bad") : undefined} onClick={() => pick(g.id)}>{g.label}</Choice>
             ))}
           </div>
-          {guess && !right && <NoteBox note={{ tone: "bad", text: `Check the numbers: ${half * 2}° and ${half}°. Drag T somewhere else and look again.` }} />}
+          {guess && !right && <NoteBox onAgain={() => void voice.tell(said(SAY.check))} note={{ tone: "bad", text: `Check the numbers: ${half * 2}° and ${half}°. Drag T somewhere else and look again.` }} />}
           {right && <>
-            <NoteBox note={{ tone: "good", text: SAY.right }} />
+            <NoteBox onAgain={() => void voice.tell(said(SAY.right))} note={{ tone: "good", text: SAY.right }} />
             <Main onClick={onDone}>Prove it</Main>
           </>}
         </div>
@@ -132,7 +135,7 @@ function Reading({ color, name, value }: { color: string; name: string; value: n
 function Prove({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: typeof T_START) => void; log: Log; voice: Narrator; onDone: (facts: FactId[], end: string[]) => void }) {
   const [order, setOrder] = useState<FactId[]>([]);
   const [tool, setTool] = useState<ToolId | null>(null);
-  const [note, setNote] = useState<Note>({ tone: "info", text: SAY.intro });
+  const [note, setNote] = useState<Note>({ tone: "info", text: SAY.intro, again: [{ say: SAY.intro, show: ["∠PTQ", "∠OPQ"] }] });
   const [hint, setHint] = useState(0);
   const [misses, setMisses] = useState(0);
   const [done, setDone] = useState(false);
@@ -149,7 +152,11 @@ function Prove({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: t
   useEffect(() => { if (misses > 1) answer.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [misses]);
 
   /** Show a message, say it, and blink what it's about. */
-  const tell = (tone: Note["tone"], text: string, show?: Mark[]) => { setNote({ tone, text }); void voice.tell([{ say: text, show }]); };
+  const tell = (tone: Note["tone"], text: string, show?: Mark[]) => {
+    const again = [{ say: text, show }];
+    setNote({ tone, text, again });
+    void voice.tell(again);
+  };
 
   useEffect(() => {
     const el = list.current;
@@ -164,7 +171,7 @@ function Prove({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: t
     const end = endingFor(now);
     if (!end) { tell("good", afterLine(id, now), RESULT[id]); return; }
     const beats = endingBeats(end);
-    setNote({ tone: "good", text: SAY.enough });
+    setNote({ tone: "good", text: SAY.enough, again: beats });
     void voice.tell(beats, true);
   };
 
@@ -226,7 +233,7 @@ function Prove({ T, setT, log, voice, onDone }: { T: typeof T_START; setT: (p: t
         )}
       </div>
       <div className="flex-none pb-4">
-        <NoteBox note={note} onAgain={note.again && (() => void voice.tell(note.again!, true))} />
+        <NoteBox note={note} onAgain={() => void voice.tell(note.again, true)} />
         {ending && done ? <Main onClick={() => onDone(neededLines(order, ending), ending.lines)}>See the full proof</Main> : ending ? (
           <div className="lb-fade mt-2 rounded-xl border-2 border-[var(--lb-teal-dark)] bg-white px-3 py-2">
             <div className="flex items-center justify-between gap-2">
@@ -375,12 +382,12 @@ function Choice({ children, onClick, disabled, state }: { children: React.ReactN
   return <button onClick={onClick} disabled={disabled} className={`block w-full rounded-2xl border-2 px-4 py-3 text-left text-lg font-bold ${look}`}>{children}</button>;
 }
 
-function NoteBox({ note, onAgain }: { note: Note; onAgain?: () => void }) {
+function NoteBox({ note, onAgain }: { note: Pick<Note, "tone" | "text">; onAgain: () => void }) {
   const look = { good: "bg-[var(--lb-good-bg)]", bad: "bg-[var(--lb-bad-bg)]", hint: "bg-[var(--lb-warn-bg)]", info: "bg-[var(--lb-teal-soft)]" }[note.tone];
   return (
     <div key={note.text} className={`lb-fade mt-2 flex items-center gap-2 rounded-xl px-3 py-2 leading-snug [@media(max-height:680px)]:py-1.5 [@media(max-height:680px)]:text-sm ${look}`}>
       <p role="status" className="flex-1"><Geo t={note.text} /></p>
-      {onAgain && <button onClick={onAgain} className="flex-none rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[var(--lb-teal-dark)]">▶ Again</button>}
+      <button onClick={onAgain} aria-label="Say it and show it again" className="flex-none rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[var(--lb-teal-dark)]">▶ Again</button>
     </div>
   );
 }

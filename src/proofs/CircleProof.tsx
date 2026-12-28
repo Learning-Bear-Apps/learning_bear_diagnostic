@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { track, watchErrors } from "@/lib/track";
 import { Figure, T_START, angleAtT, placeT } from "./Figure";
-import { FACTS, TOOLS, canFinish, finish, hintFor, neededLines, tryMove, type FactId, type ToolId } from "./tangents";
+import { FACTS, HINTS, MOVE, TOOLS, afterLine, endingFor, neededLines, nextFact, tryMove, whyNot, type FactId, type ToolId } from "./tangents";
 
 type Stage = "play" | "prove" | "read" | "write" | "alone" | "answer" | "end";
 type Note = { tone: "good" | "bad" | "hint" | "info"; text: string };
@@ -108,49 +108,56 @@ function Reading({ color, name, value }: { color: string; name: string; value: n
 
 function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T_START) => void; log: Log; onDone: (facts: FactId[], end: string[]) => void }) {
   const [order, setOrder] = useState<FactId[]>([]);
-  const [tool, setTool] = useState<ToolId | "join" | null>(null);
-  const [picked, setPicked] = useState<FactId[]>([]);
-  const [note, setNote] = useState<Note>({ tone: "info", text: "Pick a tool below. There's more than one good way to start." });
+  const [tool, setTool] = useState<ToolId | null>(null);
+  const [note, setNote] = useState<Note>({ tone: "info", text: "Link the orange angle to the blue one. Pick a tool to start: there's more than one good way." });
   const [hint, setHint] = useState(0);
-  const [ending, setEnding] = useState<{ facts: FactId[]; lines: string[] } | null>(null);
+  const [misses, setMisses] = useState(0);
+  const [done, setDone] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const have = new Set(order);
   const current = TOOLS.find((t) => t.id === tool);
+  const ending = endingFor(have);
+  const next = nextFact(have);
+  const number = (id: FactId) => order.indexOf(id) + 1;
 
-  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); }, [order.length, ending]);
+  useEffect(() => {
+    const el = list.current;
+    el?.scrollTo({ top: ending && !done ? 0 : el.scrollHeight, behavior: "smooth" });
+  }, [order.length, ending, done]);
+
+  const addLine = (id: FactId) => {
+    const now = new Set([...order, id]);
+    setOrder([...order, id]);
+    setHint(0);
+    setTool(null);
+    setNote({ tone: "good", text: endingFor(now) ? "Yes! That's everything you need. One last step." : afterLine(id, now) });
+  };
 
   const use = (place: string) => {
     if (!current) return;
     const r = tryMove(have, current.id, place);
     log("move", { tool: current.id, place, result: r.ok ? r.add : r.kind, lines: order.length });
-    if (!r.ok) { setNote({ tone: "bad", text: r.say }); return; }
-    const next = [...order, r.add];
-    setOrder(next);
-    setHint(0);
-    setTool(null);
-    setNote(canFinish(new Set(next))
-      ? { tone: "good", text: "You now have enough to finish. Can you see how?" }
-      : { tone: "good", text: "Yes. That line is in your proof. What does it let you do?" });
+    if (r.ok) addLine(r.add);
+    else setNote({ tone: "bad", text: r.say });
   };
 
-  const pickLine = (id: FactId) => {
-    if (picked.includes(id)) { setPicked(picked.filter((p) => p !== id)); return; }
-    const two = [...picked, id];
-    if (two.length < 2) { setPicked(two); return; }
-    const lines = finish(two[0], two[1]);
-    log("join", { lines: two.join("+"), result: lines ? "done" : "wrong" });
-    setPicked([]);
-    if (!lines) { setNote({ tone: "bad", text: "Those two don't lead straight to the answer. Look for two lines that share an angle, so one can go inside the other, and leave only ∠OPQ and ∠PTQ." }); return; }
-    setTool(null);
-    setEnding({ facts: neededLines(order, two[0], two[1]), lines });
+  // The last step: which line can replace the angle we don't want?
+  const swapIn = (id: FactId) => {
+    if (!ending) return;
+    const right = id === ending.from;
+    log("finish", { into: ending.into, from: id, result: right ? "done" : "wrong" });
+    if (!right) { setMisses(misses + 1); setNote({ tone: "bad", text: whyNot(ending, id) }); return; }
+    setDone(true);
     setNote({ tone: "good", text: "Proved! It's true wherever T is." });
   };
 
   const showHint = () => {
-    log("hint", { level: hint + 1, lines: order.length });
-    setTool(null); setPicked([]);
-    setNote({ tone: "hint", text: hintFor(have, hint) });
-    setHint(Math.min(hint + 1, 2));
+    if (!next) return;
+    log("hint", { level: hint + 1, lines: order.length, next });
+    if (hint > 2) { addLine(next); return; }
+    setTool(null);
+    setNote({ tone: "hint", text: HINTS[next][hint] });
+    setHint(hint + 1);
   };
 
   return (
@@ -161,36 +168,44 @@ function Prove({ T, setT, log, onDone }: { T: typeof T_START; setT: (p: typeof T
         {order.length === 0 && <p className="py-2 text-center text-[var(--lb-muted)]">Your proof will build up here.</p>}
         {order.map((id, i) => {
           const body = <><span className="block font-bold">{i + 1}. <Geo t={FACTS[id].line} /></span><span className="block text-sm text-[var(--lb-muted)]"><Geo t={FACTS[id].why} /></span></>;
-          return tool === "join"
-            ? <button key={id} aria-pressed={picked.includes(id)} onClick={() => pickLine(id)} className={`my-1 block w-full rounded-xl border-2 px-3 py-1.5 text-left ${picked.includes(id) ? "border-[var(--lb-teal-dark)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)]"}`}>{body}</button>
-            : <div key={id} className="lb-fade px-1 py-1.5">{body}</div>;
+          if (!ending || done) return <div key={id} className="lb-fade px-1 py-1.5">{body}</div>;
+          const show = misses > 1 && id === ending.from;
+          return <button key={id} onClick={() => swapIn(id)} className={`my-1 block w-full rounded-xl border-2 px-3 py-1.5 text-left active:bg-[var(--lb-teal-soft)] ${show ? "border-[var(--lb-teal-dark)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)]"}`}>{body}</button>;
         })}
-        {ending && <div className="lb-fade mt-1 rounded-xl bg-[var(--lb-good-bg)] px-3 py-2 font-bold">{ending.lines.map((l) => <p key={l}><Geo t={l} /></p>)}</div>}
+        {ending && done && (
+          <div className="lb-fade mt-1 rounded-xl bg-[var(--lb-good-bg)] px-3 py-2 font-bold">
+            <p className="text-sm font-normal text-[var(--lb-muted)]">Putting line {number(ending.from)} into line {number(ending.into)}:</p>
+            {ending.lines.map((l) => <p key={l}><Geo t={l} /></p>)}
+          </div>
+        )}
       </div>
       <div className="flex-none pb-4">
         <NoteBox note={note} />
-        {ending ? <Main onClick={() => onDone(ending.facts, ending.lines)}>See the full proof</Main> : current ? (
+        {ending && done ? <Main onClick={() => onDone(neededLines(order, ending), ending.lines)}>See the full proof</Main> : ending ? (
+          <div className="lb-fade mt-2 rounded-xl border-2 border-[var(--lb-teal-dark)] bg-white px-3 py-2">
+            <p className="font-extrabold">Line {number(ending.into)}: <Geo t={FACTS[ending.into].line} /></p>
+            <p className="mt-1"><Geo t={`The answer can't have ${ending.swap} in it. `} /><b><Geo t={`Tap the line above that lets you swap ${ending.swap} for ${ending.want}.`} /></b></p>
+          </div>
+        ) : current ? (
           <div className="mt-2">
             <PanelHead title={current.name} onBack={() => setTool(null)} />
             <p className="mb-2 font-bold">{current.ask}</p>
             <div className="grid grid-cols-3 gap-2">
-              {current.places.map((p) => <ToolBtn key={p.id} onClick={() => use(p.id)}><Geo t={p.name} /></ToolBtn>)}
+              {current.places.map((p) => {
+                const r = tryMove(have, current.id, p.id);
+                const got = !r.ok && r.kind === "again";
+                return <ToolBtn key={p.id} disabled={got} glow={hint > 2 && !!next && MOVE[next].tool === current.id && MOVE[next].place === p.id} onClick={() => use(p.id)}><Geo t={p.name} />{got && " ✓"}</ToolBtn>;
+              })}
             </div>
-          </div>
-        ) : tool === "join" ? (
-          <div className="mt-2">
-            <PanelHead title="Join two lines" onBack={() => { setTool(null); setPicked([]); }} />
-            <p className="font-bold">Tap two lines of your proof, above.</p>
           </div>
         ) : (
           <div className="mt-2">
             <div className="mb-2 flex items-center justify-between">
               <p className="font-extrabold">Your next step?</p>
-              <button onClick={showHint} className="rounded-full border-2 border-[var(--lb-border)] bg-white px-4 py-1 font-bold text-[var(--lb-teal-dark)]">{hint ? "Another hint" : "Hint"}</button>
+              <button onClick={showHint} className="rounded-full border-2 border-[var(--lb-border)] bg-white px-4 py-1 font-bold text-[var(--lb-teal-dark)]">{hint > 2 ? "Do this step for me" : hint ? "Another hint" : "Hint"}</button>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {TOOLS.map((t) => <ToolBtn key={t.id} onClick={() => { log("tool", { tool: t.id }); setTool(t.id); }}>{t.name}</ToolBtn>)}
-              <ToolBtn disabled={order.length < 2} onClick={() => { log("tool", { tool: "join" }); setTool("join"); }}>Join two lines</ToolBtn>
+              {TOOLS.map((t, i) => <ToolBtn key={t.id} wide={i === TOOLS.length - 1} glow={hint > 1 && !!next && MOVE[next].tool === t.id} onClick={() => { log("tool", { tool: t.id }); setTool(t.id); }}>{t.name}</ToolBtn>)}
             </div>
           </div>
         )}
@@ -278,12 +293,16 @@ function Alone({ stage, log, go }: { stage: Stage; log: Log; go: (s: Stage) => v
 
 /** Text with a drawn angle sign: many phones have no ∠ that matches the font, and show a tiny one. */
 function Geo({ t }: { t: string }) {
-  return t.split("∠").map((part, i) => (
-    <Fragment key={i}>
-      {i > 0 && <svg viewBox="0 0 14 14" role="img" aria-label="angle " className="mr-[0.06em] inline-block h-[0.72em] w-[0.72em] align-baseline"><path d="M12 1.5L2 12.5H13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>}
-      {part}
-    </Fragment>
-  ));
+  return t.split("∠").map((part, i) => {
+    if (i === 0) return <Fragment key={i}>{part}</Fragment>;
+    const name = part.match(/^\S*/)![0]; // keep the sign and its letters on one line
+    return (
+      <Fragment key={i}>
+        <span className="whitespace-nowrap"><svg viewBox="0 0 14 14" role="img" aria-label="angle " className="mr-[0.06em] inline-block h-[0.72em] w-[0.72em] align-baseline"><path d="M12 1.5L2 12.5H13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>{name}</span>
+        {part.slice(name.length)}
+      </Fragment>
+    );
+  });
 }
 
 const Page = ({ children }: { children: React.ReactNode }) => <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pt-5 pb-8">{children}</main>;
@@ -294,8 +313,8 @@ function Main({ children, onClick, kind = "primary" }: { children: React.ReactNo
   return <button onClick={onClick} className={`mt-4 mb-2 w-full rounded-2xl px-5 py-4 text-lg font-bold transition ${look}`}>{children}</button>;
 }
 
-function ToolBtn({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
-  return <button onClick={onClick} disabled={disabled} className="min-h-12 rounded-xl border-2 border-[var(--lb-border)] bg-white px-2 py-1.5 text-[15px] leading-tight font-bold active:bg-[var(--lb-teal-soft)] disabled:opacity-40">{children}</button>;
+function ToolBtn({ children, onClick, disabled, glow, wide }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; glow?: boolean; wide?: boolean }) {
+  return <button onClick={onClick} disabled={disabled} className={`min-h-12 rounded-xl border-2 px-2 py-1.5 text-[15px] leading-tight font-bold active:bg-[var(--lb-teal-soft)] disabled:opacity-50 ${wide ? "col-span-2" : ""} ${glow ? "border-[var(--lb-teal-dark)] bg-[var(--lb-teal-soft)]" : "border-[var(--lb-border)] bg-white"}`}>{children}</button>;
 }
 
 function Choice({ children, onClick, disabled, state }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; state?: "good" | "bad" }) {

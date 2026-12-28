@@ -31,7 +31,7 @@ export const TOOLS: { id: ToolId; name: string; ask: string; places: { id: strin
     { id: "OPT", name: "△OPT" }, { id: "TPQ", name: "△TPQ" }, { id: "OPQ", name: "△OPQ" } ] },
   { id: "sum", name: "Angles add up", ask: "In which shape?", places: [
     { id: "OPQ", name: "△OPQ" }, { id: "TPQ", name: "△TPQ" }, { id: "OPTQ", name: "OPTQ (4 sides)" } ] },
-  { id: "split", name: "Split a big angle", ask: "Which angle is made of two smaller ones?", places: [
+  { id: "split", name: "Split an angle", ask: "Which angle does the line PQ cut into two?", places: [
     { id: "PTQ", name: "∠PTQ" }, { id: "OPT", name: "∠OPT" }, { id: "OQT", name: "∠OQT" } ] },
 ];
 
@@ -71,24 +71,46 @@ export function tryMove(have: ReadonlySet<FactId>, tool: ToolId, place: string):
   return wrong("That doesn't work here.");
 }
 
-const PAIRS: { pair: [FactId, FactId]; lines: string[] }[] = [
-  { pair: ["s1", "d"], lines: ["∠OPQ = 90° − (90° − ½∠PTQ)", "∠OPQ = ½∠PTQ", "∴ ∠PTQ = 2∠OPQ"] },
-  { pair: ["s2", "k"], lines: ["(180° − 2∠OPQ) + ∠PTQ = 180°", "∴ ∠PTQ = 2∠OPQ"] },
+/**
+ * The last step: put one line inside another. `into` still has an angle the answer doesn't want
+ * (`swap`), and `from` says what that angle is in terms of the one it does (`want`).
+ */
+export interface Ending { into: FactId; from: FactId; swap: string; want: string; lines: string[] }
+const ENDINGS: Ending[] = [
+  { into: "k", from: "s2", swap: "∠POQ", want: "∠OPQ", lines: ["(180° − 2∠OPQ) + ∠PTQ = 180°", "∴ ∠PTQ = 2∠OPQ"] },
+  { into: "d", from: "s1", swap: "∠TPQ", want: "∠PTQ", lines: ["∠OPQ = 90° − (90° − ½∠PTQ)", "∠OPQ = ½∠PTQ", "∴ ∠PTQ = 2∠OPQ"] },
 ];
 
-/** The last step: two proved lines that together give the answer. Null if these two don't. */
-export function finish(x: FactId, y: FactId): string[] | null {
-  return PAIRS.find(({ pair: [a, b] }) => (a === x && b === y) || (a === y && b === x))?.lines ?? null;
+export const endingFor = (have: ReadonlySet<FactId>): Ending | null => ENDINGS.find((e) => have.has(e.into) && have.has(e.from)) ?? null;
+
+/** Why a line can't be used in the last step. */
+export function whyNot(e: Ending, id: FactId): string {
+  if (id === e.into) return `That's the line we're changing. Which other line tells you what ${e.swap} is?`;
+  if (FACTS[id].line.includes(e.swap)) return `It has ${e.swap}, but it doesn't bring in ${e.want}. Look for one with both.`;
+  return `That line doesn't have ${e.swap} in it. Look for one with ${e.swap} and ${e.want}.`;
 }
 
-export const canFinish = (have: ReadonlySet<FactId>) => PAIRS.some(({ pair }) => pair.every((f) => have.has(f)));
-
 /** Only the lines the ending really uses, in the order they were proved. */
-export function neededLines(order: readonly FactId[], x: FactId, y: FactId): FactId[] {
+export function neededLines(order: readonly FactId[], e: Ending): FactId[] {
   const used = new Set<FactId>();
   const walk = (id: FactId) => { used.add(id); FACTS[id].needs.forEach(walk); };
-  walk(x); walk(y);
+  walk(e.into); walk(e.from);
   return order.filter((id) => used.has(id));
+}
+
+/** What a new line is good for: says where the proof has got to, without naming the next tool. */
+export function afterLine(id: FactId, have: ReadonlySet<FactId>): string {
+  switch (id) {
+    case "a": return "Yes. So △TPQ has two equal sides.";
+    case "i1": return "Yes. So you can now write ∠TPQ using only the orange angle.";
+    case "s1": return "Yes! ∠TPQ is now linked to the orange angle. Link ∠TPQ to the blue one too, and you're nearly done.";
+    case "p": return "Yes. PQ cuts that 90° into two parts, and one of them is the blue angle.";
+    case "q": return have.has("p") ? "Yes. Now you know two angles of the four-sided shape OPTQ." : "Yes. The same thing happens at P.";
+    case "d": return "Yes! ∠TPQ is now linked to the blue angle. Link ∠TPQ to the orange one too, and you're nearly done.";
+    case "i2": return "Yes. So △OPQ has two equal angles, and one of them is the blue angle.";
+    case "s2": return "Yes! ∠POQ is now linked to the blue angle. Link ∠POQ to the orange one too, and you're nearly done.";
+    case "k": return "Yes! ∠POQ is now linked to the orange angle. Link ∠POQ to the blue one too, and you're nearly done.";
+  }
 }
 
 const ROUTE_1: FactId[] = ["a", "i1", "s1", "p", "d"];
@@ -96,30 +118,28 @@ const ROUTE_2: FactId[] = ["i2", "s2", "p", "q", "k"];
 
 /** The line to hint at next: the route with fewer lines left to prove. */
 export function nextFact(have: ReadonlySet<FactId>): FactId | null {
-  if (canFinish(have)) return null;
+  if (endingFor(have)) return null;
   const left = (r: FactId[]) => r.filter((f) => !have.has(f));
   const one = left(ROUTE_1), two = left(ROUTE_2);
   return (two.length < one.length ? two : one)[0];
 }
 
 /** Three hints for each line: a question, then the tool, then the whole move. */
-export const HINTS: Record<FactId | "finish", [string, string, string]> = {
+export const HINTS: Record<FactId, [string, string, string]> = {
   a: ["Look at T. What kind of lines leave it?", "Two tangents from the same point. Try “Equal tangents”.", "Use “Equal tangents” on TP and TQ."],
   i1: ["You know TP = TQ. What kind of triangle does that make?", "Try “Equal sides, equal angles”.", "Use “Equal sides, equal angles” in △TPQ."],
   s1: ["Two angles of △TPQ are equal. Can you write them using ∠PTQ?", "Try “Angles add up”.", "Use “Angles add up” in △TPQ."],
   p: ["You need the angle where the circle and the tangent meet. What's special there?", "Try “Radius meets tangent at 90°”.", "Use “Radius meets tangent at 90°” at ∠OPT."],
-  d: ["Look at P. PQ cuts a 90° angle into two parts. Which ones?", "Try “Split a big angle”.", "Use “Split a big angle” on ∠OPT."],
+  d: ["Look at P. PQ cuts a 90° angle into two parts. Which ones?", "Try “Split an angle”.", "Use “Split an angle” on ∠OPT."],
   i2: ["OP and OQ are both radii. What does that tell you about △OPQ?", "Try “Equal sides, equal angles”.", "Use “Equal sides, equal angles” in △OPQ."],
   s2: ["Two angles of △OPQ are equal. What's left for ∠POQ?", "Try “Angles add up”.", "Use “Angles add up” in △OPQ."],
   q: ["You know the angle at P. Is Q any different?", "Try “Radius meets tangent at 90°” again.", "Use “Radius meets tangent at 90°” at ∠OQT."],
   k: ["You know two angles of the four-sided shape OPTQ. What about the other two?", "Try “Angles add up”.", "Use “Angles add up” in OPTQ."],
-  finish: ["You have everything you need. Which two of your lines share an angle?", "Tap “Join two lines” and look for an angle you can replace.", ""],
 };
 
-export function hintFor(have: ReadonlySet<FactId>, level: number): string {
-  const next = nextFact(have);
-  if (next) return HINTS[next][Math.min(level, 2)];
-  if (level < 2) return HINTS.finish[level];
-  const pair = PAIRS.find(({ pair }) => pair.every((f) => have.has(f)))!.pair;
-  return `Join “${FACTS[pair[0]].line}” and “${FACTS[pair[1]].line}”.`;
-}
+/** The move that proves each line, so a hint can point at it, or do it. */
+export const MOVE: Record<FactId, { tool: ToolId; place: string }> = {
+  a: { tool: "tangents", place: "TP-TQ" }, p: { tool: "radius", place: "OPT" }, q: { tool: "radius", place: "OQT" },
+  i1: { tool: "isosceles", place: "TPQ" }, i2: { tool: "isosceles", place: "OPQ" },
+  s1: { tool: "sum", place: "TPQ" }, s2: { tool: "sum", place: "OPQ" }, k: { tool: "sum", place: "OPTQ" }, d: { tool: "split", place: "OPT" },
+};
